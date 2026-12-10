@@ -1,0 +1,63 @@
+package io.github.saltanovas.bpmnfmt.model;
+
+import java.util.List;
+import org.jspecify.annotations.Nullable;
+import org.operaton.bpm.model.bpmn.instance.BaseElement;
+import org.operaton.bpm.model.bpmn.instance.FlowElement;
+import org.operaton.bpm.model.bpmn.instance.FlowNode;
+import org.operaton.bpm.model.bpmn.instance.SequenceFlow;
+import org.operaton.bpm.model.bpmn.instance.SubProcess;
+
+/**
+ * A process or subprocess and the flow elements declared directly inside it, in declaration
+ * order. Nested subprocesses are flow nodes of their parent scope and scopes of their own.
+ *
+ * <p>Transactions and event subprocesses are subprocesses. Ad-hoc subprocesses are not: the
+ * Operaton model has no type for them (see {@code docs/known-limitations.md}).
+ *
+ * @param element the {@code process} or {@code subProcess} element (Operaton has no common
+ *     container type for the two)
+ * @param parentId id of the enclosing scope, or {@code null} for a process
+ * @param flowNodes flow nodes declared directly in this scope
+ * @param sequenceFlows sequence flows declared directly in this scope
+ */
+public record Scope(
+    BaseElement element,
+    @Nullable String parentId,
+    List<FlowNode> flowNodes,
+    List<SequenceFlow> sequenceFlows) {
+
+  /** Copies the lists so the scope stays immutable. */
+  public Scope {
+    flowNodes = List.copyOf(flowNodes);
+    sequenceFlows = List.copyOf(sequenceFlows);
+  }
+
+  static Scope of(BaseElement element, @Nullable String parentId) {
+    List<FlowElement> children = List.copyOf(element.getChildElementsByType(FlowElement.class));
+    return new Scope(
+        element,
+        parentId,
+        children.stream()
+            .filter(FlowNode.class::isInstance)
+            .map(FlowNode.class::cast)
+            .toList(),
+        children.stream()
+            .filter(SequenceFlow.class::isInstance)
+            .map(SequenceFlow.class::cast)
+            .toList());
+  }
+
+  /** The id of the process or subprocess. */
+  public String id() {
+    return element.getId();
+  }
+
+  /** Subprocesses declared directly in this scope. */
+  List<SubProcess> subProcesses() {
+    return flowNodes.stream()
+        .filter(SubProcess.class::isInstance)
+        .map(SubProcess.class::cast)
+        .toList();
+  }
+}

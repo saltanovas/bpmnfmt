@@ -12,7 +12,13 @@ bpmnfmt is a set of Java 17 libraries and tools for BPMN 2.0 files used with Cam
 
 ## Status
 
-Early development. The repository foundation (Iteration 1) is in place. **No formatting, layout or linting features are available yet.**
+Early development. **No formatting, layout or linting features are available yet.**
+
+| Iteration | State |
+|---|---|
+| 1. Repository foundation | Done |
+| 2. BPMN model foundation (`modules/bpmn-model`): safe reading, source positions, scopes, element lookup, byte-exact writing | Done |
+| 3. Graph foundation | Next |
 
 - [Architecture and roadmap](ARCHITECTURE.md)
 - [Iteration 0 technical validation](docs/iteration-0-technical-validation.md)

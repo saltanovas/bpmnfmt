@@ -20,6 +20,8 @@ What still applies: embedded scripts are preserved byte-for-byte by every operat
 
 - **The Operaton (formerly Camunda) BPMN Model API writer cannot be used for output.** It adds schema default attributes, sorts attributes, and inserts blank lines that multiply on every round trip. bpmnfmt writes by moving original source text instead (ADR 0001). Found in Iteration 0.
 - **Schema-invalid documents are refused.** This was decided on 10 December 2026. Operaton validates against the BPMN XSD, so a well-formed file with, for example, `<bpmn:message>` after `<bpmndi:BPMNDiagram>` is not formatted. The formatter reports the file, line and column, leaves the file unchanged and exits with a failure status. The engine refuses such files at deployment too, and Camunda Modeler never writes them. A lenient reading path may be added later for linting (broken references), and only then reconsidered for formatting. Found in the Python port evaluation.
+- **Only UTF-8 documents are accepted**, with or without a byte order mark. UTF-16, UTF-32 and other declared encodings are refused with a clear message. Camunda Modeler always writes UTF-8. Found in Iteration 2.
+- **Schema errors report a line but no column.** Operaton's validation messages carry only the line. Found in Iteration 2.
 - **Ad-hoc subprocesses are not modelled by Operaton**, so their contents cannot be ordered through the typed model. Found in the Python port evaluation.
 - **Avoid `getModelElementsByType` on whole documents.** It is quadratic in document size in Operaton and Camunda alike. Found in Iteration 0.
 
