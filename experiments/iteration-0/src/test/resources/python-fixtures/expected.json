@@ -1,0 +1,320 @@
+{
+  "01_linear": {
+    "Process_Linear": [
+      "Start",
+      "Task_A",
+      "Task_B",
+      "Task_C",
+      "End"
+    ]
+  },
+  "02_exclusive_gateway": {
+    "Process_Xor": [
+      "Start",
+      "Gw_Approved",
+      "Task_Ship",
+      "Task_Reject",
+      "Gw_Join",
+      "End"
+    ]
+  },
+  "03_parallel": {
+    "Process_Parallel": [
+      "Start",
+      "Fork",
+      "Task_A",
+      "Task_B",
+      "Task_C",
+      "Join",
+      "End"
+    ]
+  },
+  "04_inclusive": {
+    "Process_Inclusive": [
+      "Start",
+      "Or_Split",
+      "Task_A",
+      "Task_B",
+      "Task_B2",
+      "Or_Join",
+      "End"
+    ]
+  },
+  "05_branch_lengths": {
+    "Process_SpecExample": [
+      "Start",
+      "Gateway",
+      "Task_A",
+      "Task_B",
+      "Task_C",
+      "Task_D",
+      "End"
+    ]
+  },
+  "06_merge_into_task": {
+    "Process_MergeIntoTask": [
+      "Start",
+      "Gw",
+      "Task_A",
+      "Task_B1",
+      "Task_B2",
+      "Task_B3",
+      "Task_D",
+      "End"
+    ]
+  },
+  "07_nested_gateways": {
+    "Process_Nested": [
+      "Start",
+      "G1",
+      "G2",
+      "A1",
+      "A2",
+      "J2",
+      "C",
+      "J1",
+      "End"
+    ]
+  },
+  "08_independent_termination": {
+    "Process_IndependentEnds": [
+      "Start",
+      "Gw",
+      "Task_A",
+      "Task_B",
+      "Task_B2",
+      "End_A",
+      "End_B"
+    ]
+  },
+  "09_partial_merge": {
+    "Process_PartialMerge": [
+      "Start",
+      "Gw",
+      "A",
+      "B",
+      "J",
+      "D",
+      "C",
+      "C2",
+      "End_1",
+      "End_2"
+    ]
+  },
+  "10_simple_loop": {
+    "Process_Loop": [
+      "Start",
+      "Task_A",
+      "Task_B",
+      "Gw_Ok",
+      "End"
+    ]
+  },
+  "11_nested_loops": {
+    "Process_NestedLoops": [
+      "Start",
+      "M1",
+      "A",
+      "M2",
+      "B",
+      "G2",
+      "G1",
+      "End"
+    ]
+  },
+  "12_multiple_starts": {
+    "Process_MultiStart": [
+      "Start_Msg",
+      "Start_Timer",
+      "Task_A",
+      "Task_B",
+      "Join",
+      "Task_C",
+      "End"
+    ]
+  },
+  "13_multiple_ends": {
+    "Process_MultiEnd": [
+      "Start",
+      "Gw",
+      "Task_A",
+      "Task_B",
+      "Task_C",
+      "End_A",
+      "End_B",
+      "End_C"
+    ]
+  },
+  "14_boundary_events": {
+    "Process_Boundary": [
+      "Start",
+      "Task_Approve",
+      "Timer_Remind",
+      "Task_Book",
+      "Error_Book",
+      "Task_Handle",
+      "Task_Remind",
+      "End",
+      "End_Failed",
+      "End_Remind"
+    ]
+  },
+  "15_subprocesses": {
+    "Process_Sub": [
+      "Start",
+      "Sub",
+      "Task_After",
+      "Event_Sub",
+      "End"
+    ],
+    "Sub": [
+      "Sub_Start",
+      "Sub_A",
+      "Sub_B",
+      "Sub_End"
+    ],
+    "Event_Sub": [
+      "ESub_Start",
+      "ESub_Handle",
+      "ESub_End"
+    ]
+  },
+  "16_multiple_pools": {
+    "Process_Customer": [
+      "C_Start",
+      "C_Order",
+      "C_Wait",
+      "C_End"
+    ],
+    "Process_Shop": [
+      "S_Start",
+      "S_Check",
+      "S_Gw",
+      "S_Reject",
+      "S_Ship",
+      "S_End_Rejected",
+      "S_End"
+    ]
+  },
+  "17_missing_coordinates": {
+    "Process_MissingCoords": [
+      "Start",
+      "Gateway",
+      "Task_A",
+      "Task_B",
+      "Task_C",
+      "Task_D",
+      "End"
+    ]
+  },
+  "18_disconnected": {
+    "Process_Disconnected": [
+      "Start",
+      "Task_A",
+      "Orphan_Y",
+      "Orphan_X",
+      "Orphan_Z",
+      "End"
+    ]
+  },
+  "19_scripts_cdata": {
+    "Process_Scripts": [
+      "Start",
+      "Task_Sum",
+      "Task_Call",
+      "End"
+    ]
+  },
+  "20_custom_extensions": {
+    "Process_Extensions": [
+      "Start",
+      "Task_Review",
+      "Gw",
+      "Task_Yes",
+      "Task_No",
+      "Join",
+      "End"
+    ]
+  },
+  "21_overlapping_conditions": {
+    "Process_Overlap": [
+      "Start",
+      "Gw_Amount",
+      "Task_Medium",
+      "Task_High",
+      "Join",
+      "End"
+    ]
+  },
+  "22_already_formatted": {
+    "Process_AlreadyFormatted": [
+      "Start",
+      "G1",
+      "G2",
+      "A1",
+      "A2",
+      "J2",
+      "C",
+      "J1",
+      "End"
+    ]
+  },
+  "23_multiple_diagrams": {
+    "Process_TwoDiagrams": [
+      "Start",
+      "Fork",
+      "Top",
+      "Bottom",
+      "Join",
+      "End"
+    ]
+  },
+  "24_crlf_bom_tabs": {
+    "Process_Fidelity": [
+      "Start",
+      "Task_A",
+      "Task_B",
+      "End"
+    ]
+  },
+  "25_event_based_gateway": {
+    "Process_EventGateway": [
+      "Start",
+      "EvtGw",
+      "Catch_Msg",
+      "Task_Paid",
+      "Catch_Timer",
+      "Task_Cancel",
+      "Join",
+      "End"
+    ]
+  },
+  "26_boundary_retry_loop": {
+    "Process_Retry": [
+      "Start",
+      "Task_Call",
+      "Err_Call",
+      "Wait_Retry",
+      "End"
+    ]
+  },
+  "27_irreducible_cycle": {
+    "Process_Irreducible": [
+      "Start",
+      "Gw",
+      "X",
+      "Y",
+      "End"
+    ]
+  },
+  "28_routed_branch": {
+    "Process_RoutedBranch": [
+      "Start",
+      "Split",
+      "Task_Audit",
+      "Task_Main",
+      "Join",
+      "End"
+    ]
+  }
+}

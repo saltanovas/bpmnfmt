@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_14_boundary_events" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.31.0" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.22.0">
+  <bpmn:process id="Process_Boundary" isExecutable="true">
+    <bpmn:startEvent id="Start">
+      <bpmn:outgoing>Flow_Start_Task_Approve</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="Task_Book" name="Book">
+      <bpmn:incoming>Flow_Task_Approve_Task_Book</bpmn:incoming>
+      <bpmn:outgoing>Flow_Task_Book_End</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End">
+      <bpmn:incoming>Flow_Task_Book_End</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_Task_Book_End" sourceRef="Task_Book" targetRef="End" />
+    <bpmn:boundaryEvent id="Error_Book" name="Booking failed" attachedToRef="Task_Book">
+      <bpmn:outgoing>Flow_Error_Book_Task_Handle</bpmn:outgoing>
+      <bpmn:errorEventDefinition id="EED_1" errorRef="Error_Booking" />
+    </bpmn:boundaryEvent>
+    <bpmn:userTask id="Task_Handle" name="Handle failure">
+      <bpmn:incoming>Flow_Error_Book_Task_Handle</bpmn:incoming>
+      <bpmn:outgoing>Flow_Task_Handle_End_Failed</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="Flow_Error_Book_Task_Handle" sourceRef="Error_Book" targetRef="Task_Handle" />
+    <bpmn:userTask id="Task_Approve" name="Approve">
+      <bpmn:incoming>Flow_Start_Task_Approve</bpmn:incoming>
+      <bpmn:outgoing>Flow_Task_Approve_Task_Book</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="Flow_Start_Task_Approve" sourceRef="Start" targetRef="Task_Approve" />
+    <bpmn:sequenceFlow id="Flow_Task_Approve_Task_Book" sourceRef="Task_Approve" targetRef="Task_Book" />
+    <bpmn:endEvent id="End_Failed">
+      <bpmn:incoming>Flow_Task_Handle_End_Failed</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_Task_Handle_End_Failed" sourceRef="Task_Handle" targetRef="End_Failed" />
+    <bpmn:boundaryEvent id="Timer_Remind" name="2 days" attachedToRef="Task_Approve" cancelActivity="false">
+      <bpmn:outgoing>Flow_Timer_Remind_Task_Remind</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TED_R">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P2D</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:sendTask id="Task_Remind" name="Send reminder">
+      <bpmn:incoming>Flow_Timer_Remind_Task_Remind</bpmn:incoming>
+      <bpmn:outgoing>Flow_Task_Remind_End_Remind</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:sequenceFlow id="Flow_Timer_Remind_Task_Remind" sourceRef="Timer_Remind" targetRef="Task_Remind" />
+    <bpmn:endEvent id="End_Remind">
+      <bpmn:incoming>Flow_Task_Remind_End_Remind</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_Task_Remind_End_Remind" sourceRef="Task_Remind" targetRef="End_Remind" />
+  </bpmn:process>
+  <bpmn:error id="Error_Booking" name="booking" errorCode="BOOK" />
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_Boundary">
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start">
+        <dc:Bounds x="182" y="122" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Book_di" bpmnElement="Task_Book">
+        <dc:Bounds x="450" y="100" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_di" bpmnElement="End">
+        <dc:Bounds x="632" y="122" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Task_Book_End_di" bpmnElement="Flow_Task_Book_End">
+        <di:waypoint x="550" y="140" />
+        <di:waypoint x="632" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Error_Book_di" bpmnElement="Error_Book">
+        <dc:Bounds x="502" y="162" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="490" y="205" width="60" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Handle_di" bpmnElement="Task_Handle">
+        <dc:Bounds x="600" y="340" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Error_Book_Task_Handle_di" bpmnElement="Flow_Error_Book_Task_Handle">
+        <di:waypoint x="520" y="198" />
+        <di:waypoint x="520" y="380" />
+        <di:waypoint x="600" y="380" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Task_Approve_di" bpmnElement="Task_Approve">
+        <dc:Bounds x="300" y="100" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Start_Task_Approve_di" bpmnElement="Flow_Start_Task_Approve">
+        <di:waypoint x="218" y="140" />
+        <di:waypoint x="300" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Task_Approve_Task_Book_di" bpmnElement="Flow_Task_Approve_Task_Book">
+        <di:waypoint x="400" y="140" />
+        <di:waypoint x="450" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="End_Failed_di" bpmnElement="End_Failed">
+        <dc:Bounds x="782" y="362" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Task_Handle_End_Failed_di" bpmnElement="Flow_Task_Handle_End_Failed">
+        <di:waypoint x="700" y="380" />
+        <di:waypoint x="782" y="380" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Timer_Remind_di" bpmnElement="Timer_Remind">
+        <dc:Bounds x="352" y="162" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="340" y="205" width="60" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Remind_di" bpmnElement="Task_Remind">
+        <dc:Bounds x="450" y="220" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Timer_Remind_Task_Remind_di" bpmnElement="Flow_Timer_Remind_Task_Remind">
+        <di:waypoint x="370" y="198" />
+        <di:waypoint x="370" y="260" />
+        <di:waypoint x="450" y="260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="End_Remind_di" bpmnElement="End_Remind">
+        <dc:Bounds x="632" y="242" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Task_Remind_End_Remind_di" bpmnElement="Flow_Task_Remind_End_Remind">
+        <di:waypoint x="550" y="260" />
+        <di:waypoint x="632" y="260" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

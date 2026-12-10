@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_06_merge_into_task" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.31.0" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.22.0">
+  <bpmn:process id="Process_MergeIntoTask" isExecutable="true">
+    <bpmn:startEvent id="Start">
+      <bpmn:outgoing>Flow_Start_Gw</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_D" name="Merge point">
+      <bpmn:incoming>Flow_Task_A_Task_D</bpmn:incoming>
+      <bpmn:incoming>Flow_Task_B3_Task_D</bpmn:incoming>
+      <bpmn:outgoing>Flow_Task_D_End</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gw">
+      <bpmn:incoming>Flow_Start_Gw</bpmn:incoming>
+      <bpmn:outgoing>Flow_Gw_Task_A</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Gw_Task_B1</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_Start_Gw" sourceRef="Start" targetRef="Gw" />
+    <bpmn:task id="Task_B3">
+      <bpmn:incoming>Flow_Task_B2_Task_B3</bpmn:incoming>
+      <bpmn:outgoing>Flow_Task_B3_Task_D</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_Task_B3_Task_D" sourceRef="Task_B3" targetRef="Task_D" />
+    <bpmn:task id="Task_A">
+      <bpmn:incoming>Flow_Gw_Task_A</bpmn:incoming>
+      <bpmn:outgoing>Flow_Task_A_Task_D</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_Gw_Task_A" sourceRef="Gw" targetRef="Task_A" />
+    <bpmn:sequenceFlow id="Flow_Task_A_Task_D" sourceRef="Task_A" targetRef="Task_D" />
+    <bpmn:task id="Task_B1">
+      <bpmn:incoming>Flow_Gw_Task_B1</bpmn:incoming>
+      <bpmn:outgoing>Flow_Task_B1_Task_B2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_Gw_Task_B1" sourceRef="Gw" targetRef="Task_B1" />
+    <bpmn:endEvent id="End">
+      <bpmn:incoming>Flow_Task_D_End</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_Task_D_End" sourceRef="Task_D" targetRef="End" />
+    <bpmn:task id="Task_B2">
+      <bpmn:incoming>Flow_Task_B1_Task_B2</bpmn:incoming>
+      <bpmn:outgoing>Flow_Task_B2_Task_B3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_Task_B1_Task_B2" sourceRef="Task_B1" targetRef="Task_B2" />
+    <bpmn:sequenceFlow id="Flow_Task_B2_Task_B3" sourceRef="Task_B2" targetRef="Task_B3" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_MergeIntoTask">
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start">
+        <dc:Bounds x="182" y="122" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_D_di" bpmnElement="Task_D">
+        <dc:Bounds x="900" y="100" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_di" bpmnElement="Gw">
+        <dc:Bounds x="325" y="115" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Start_Gw_di" bpmnElement="Flow_Start_Gw">
+        <di:waypoint x="218" y="140" />
+        <di:waypoint x="325" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Task_B3_di" bpmnElement="Task_B3">
+        <dc:Bounds x="750" y="220" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Task_B3_Task_D_di" bpmnElement="Flow_Task_B3_Task_D">
+        <di:waypoint x="850" y="260" />
+        <di:waypoint x="875" y="260" />
+        <di:waypoint x="875" y="140" />
+        <di:waypoint x="900" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Task_A_di" bpmnElement="Task_A">
+        <dc:Bounds x="450" y="-20" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Gw_Task_A_di" bpmnElement="Flow_Gw_Task_A">
+        <di:waypoint x="350" y="115" />
+        <di:waypoint x="350" y="20" />
+        <di:waypoint x="450" y="20" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Task_A_Task_D_di" bpmnElement="Flow_Task_A_Task_D">
+        <di:waypoint x="550" y="20" />
+        <di:waypoint x="725" y="20" />
+        <di:waypoint x="725" y="140" />
+        <di:waypoint x="900" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Task_B1_di" bpmnElement="Task_B1">
+        <dc:Bounds x="450" y="220" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Gw_Task_B1_di" bpmnElement="Flow_Gw_Task_B1">
+        <di:waypoint x="350" y="165" />
+        <di:waypoint x="350" y="260" />
+        <di:waypoint x="450" y="260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="End_di" bpmnElement="End">
+        <dc:Bounds x="1082" y="122" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Task_D_End_di" bpmnElement="Flow_Task_D_End">
+        <di:waypoint x="1000" y="140" />
+        <di:waypoint x="1082" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Task_B2_di" bpmnElement="Task_B2">
+        <dc:Bounds x="600" y="220" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Task_B1_Task_B2_di" bpmnElement="Flow_Task_B1_Task_B2">
+        <di:waypoint x="550" y="260" />
+        <di:waypoint x="600" y="260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Task_B2_Task_B3_di" bpmnElement="Flow_Task_B2_Task_B3">
+        <di:waypoint x="700" y="260" />
+        <di:waypoint x="750" y="260" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
