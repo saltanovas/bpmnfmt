@@ -898,8 +898,8 @@ No custom Spotless adapter should be introduced unless a concrete limitation of 
 | Jackson JSON | Structured diagnostics and integration protocol |
 | JUnit 5 | Unit and integration testing |
 | AssertJ | Readable test assertions |
-| Checkstyle | Repository code style checks (Google Java Style) |
-| Spotless | Consumer integration (formatting BPMN files in other projects) |
+| Spotless with the Eclipse formatter | Repository Java code formatting (`config/eclipse-formatter.xml`, Kotlin-like layout) and consumer integration (formatting BPMN files in other projects) |
+| Checkstyle | Naming and hygiene checks that a formatter cannot fix (`config/checkstyle.xml`) |
 
 Use dependency versions compatible with Java 17.
 

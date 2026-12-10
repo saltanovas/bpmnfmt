@@ -20,139 +20,142 @@ import org.operaton.bpm.model.bpmn.instance.UserTask;
 
 class BpmnDocumentTest {
 
-  static List<String> validFixtures() throws Exception {
-    return Fixtures.valid().toList();
-  }
-
-  @ParameterizedTest
-  @MethodSource("validFixtures")
-  void writesEveryFixtureBackByteForByte(String fixture) {
-    byte[] input = Fixtures.bytes(fixture);
-
-    assertThat(BpmnDocument.read(input).toBytes()).isEqualTo(input);
-  }
-
-  @ParameterizedTest
-  @MethodSource("validFixtures")
-  void everyFlowElementHasTheSpanOfItsOwnSource(String fixture) {
-    BpmnDocument document = Fixtures.read(fixture);
-
-    for (Scope scope : document.scopes()) {
-      for (FlowElement element : flowElements(scope)) {
-        String source = document.span(element.getId()).orElseThrow().of(document.text());
-        assertThat(source)
-            .as(element.getId())
-            .startsWith("<")
-            .endsWith(">")
-            .contains("id=\"" + element.getId() + "\"")
-            .startsWith(
-                "<"
-                    + element.getDomElement().getPrefix()
-                    + ":"
-                    + element.getElementType().getTypeName());
-      }
+    static List<String> validFixtures() throws Exception {
+        return Fixtures.valid().toList();
     }
-  }
 
-  @ParameterizedTest
-  @MethodSource("validFixtures")
-  void scopesHoldTheFlowNodesOfTheExpectedOrder(String fixture) {
-    BpmnDocument document = Fixtures.read(fixture);
-    Map<String, List<String>> expected = Fixtures.expectedOrder(fixture);
+    @ParameterizedTest
+    @MethodSource("validFixtures")
+    void writesEveryFixtureBackByteForByte(String fixture) {
+        byte[] input = Fixtures.bytes(fixture);
 
-    expected.forEach(
-        (scopeId, order) ->
-            assertThat(document.scope(scopeId).orElseThrow().flowNodes())
+        assertThat(BpmnDocument.read(input).toBytes()).isEqualTo(input);
+    }
+
+    @ParameterizedTest
+    @MethodSource("validFixtures")
+    void everyFlowElementHasTheSpanOfItsOwnSource(String fixture) {
+        BpmnDocument document = Fixtures.read(fixture);
+
+        for (Scope scope : document.scopes()) {
+            for (FlowElement element : flowElements(scope)) {
+                String source = document.span(element.getId()).orElseThrow().of(document.text());
+                assertThat(source).as(element.getId())
+                    .startsWith("<")
+                    .endsWith(">")
+                    .contains("id=\"" + element.getId() + "\"")
+                    .startsWith(
+                        "<" + element.getDomElement().getPrefix() + ":"
+                            + element.getElementType().getTypeName()
+                    );
+            }
+        }
+    }
+
+    @ParameterizedTest
+    @MethodSource("validFixtures")
+    void scopesHoldTheFlowNodesOfTheExpectedOrder(String fixture) {
+        BpmnDocument document = Fixtures.read(fixture);
+        Map<String, List<String>> expected = Fixtures.expectedOrder(fixture);
+
+        expected.forEach(
+            (scopeId, order) -> assertThat(document.scope(scopeId).orElseThrow().flowNodes())
                 .extracting(FlowNode::getId)
-                .containsExactlyInAnyOrderElementsOf(order));
-  }
+                .containsExactlyInAnyOrderElementsOf(order)
+        );
+    }
 
-  @Test
-  void nestedSubprocessesAreScopesOfTheirOwnInDeclarationOrder() {
-    BpmnDocument document = Fixtures.read("subprocesses/embedded-subprocesses");
+    @Test
+    void nestedSubprocessesAreScopesOfTheirOwnInDeclarationOrder() {
+        BpmnDocument document = Fixtures.read("subprocesses/embedded-subprocesses");
 
-    assertThat(document.scopes())
-        .extracting(Scope::id, Scope::parentId)
-        .containsExactly(
-            tuple("Process_Sub", null),
-            tuple("Event_Sub", "Process_Sub"),
-            tuple("Sub", "Process_Sub"));
-    assertThat(document.scope("Process_Sub").orElseThrow().flowNodes())
-        .extracting(FlowNode::getId)
-        .contains("Event_Sub", "Sub");
-  }
+        assertThat(document.scopes()).extracting(Scope::id, Scope::parentId)
+            .containsExactly(
+                tuple("Process_Sub", null),
+                tuple("Event_Sub", "Process_Sub"),
+                tuple("Sub", "Process_Sub")
+            );
+        assertThat(document.scope("Process_Sub").orElseThrow().flowNodes())
+            .extracting(FlowNode::getId)
+            .contains("Event_Sub", "Sub");
+    }
 
-  @Test
-  void sequenceFlowsKeepTheirDeclarationOrder() {
-    BpmnDocument document = Fixtures.read("branching/overlapping-conditions");
-    List<Integer> positions =
-        document.scopes().get(0).sequenceFlows().stream()
+    @Test
+    void sequenceFlowsKeepTheirDeclarationOrder() {
+        BpmnDocument document = Fixtures.read("branching/overlapping-conditions");
+        List<Integer> positions = document.scopes()
+            .get(0)
+            .sequenceFlows()
+            .stream()
             .map(flow -> document.span(flow.getId()).orElseThrow().start())
             .toList();
-    assertThat(positions).hasSizeGreaterThan(1).isSorted();
-  }
-
-  @Test
-  void looksUpElementsByIdAndType() {
-    BpmnDocument document = Fixtures.read("linear/linear");
-
-    assertThat(document.element("Task_A", Task.class)).isPresent();
-    assertThat(document.element("Task_A", SubProcess.class)).isEmpty();
-    assertThat(document.element("Unknown", Task.class)).isEmpty();
-    assertThat(document.scope("Unknown")).isEmpty();
-    assertThat(document.span("Unknown")).isEmpty();
-  }
-
-  @Test
-  void resolvesReferencesBetweenFlowNodesAndSequenceFlows() {
-    BpmnDocument document = Fixtures.read("branching/exclusive-gateway");
-
-    for (SequenceFlow flow : document.scopes().get(0).sequenceFlows()) {
-      assertThat(flow.getSource()).as(flow.getId()).isNotNull();
-      assertThat(flow.getTarget()).as(flow.getId()).isNotNull();
-      assertThat(flow.getSource().getOutgoing()).contains(flow);
+        assertThat(positions).hasSizeGreaterThan(1).isSorted();
     }
-  }
 
-  @Test
-  void keepsForeignExtensionsReadableAndUntouched() {
-    String fixture = "extensions/custom-extensions";
-    BpmnDocument document = Fixtures.read(fixture);
+    @Test
+    void looksUpElementsByIdAndType() {
+        BpmnDocument document = Fixtures.read("linear/linear");
 
-    assertThat(document.text()).contains("<acme:rule  when=\"weekend\"   >skip</acme:rule>");
-    assertThat(
-            document.model().getModelElementsByType(ExtensionElements.class).stream()
+        assertThat(document.element("Task_A", Task.class)).isPresent();
+        assertThat(document.element("Task_A", SubProcess.class)).isEmpty();
+        assertThat(document.element("Unknown", Task.class)).isEmpty();
+        assertThat(document.scope("Unknown")).isEmpty();
+        assertThat(document.span("Unknown")).isEmpty();
+    }
+
+    @Test
+    void resolvesReferencesBetweenFlowNodesAndSequenceFlows() {
+        BpmnDocument document = Fixtures.read("branching/exclusive-gateway");
+
+        for (SequenceFlow flow : document.scopes().get(0).sequenceFlows()) {
+            assertThat(flow.getSource()).as(flow.getId()).isNotNull();
+            assertThat(flow.getTarget()).as(flow.getId()).isNotNull();
+            assertThat(flow.getSource().getOutgoing()).contains(flow);
+        }
+    }
+
+    @Test
+    void keepsForeignExtensionsReadableAndUntouched() {
+        String fixture = "extensions/custom-extensions";
+        BpmnDocument document = Fixtures.read(fixture);
+
+        assertThat(document.text()).contains("<acme:rule  when=\"weekend\"   >skip</acme:rule>");
+        assertThat(
+            document.model()
+                .getModelElementsByType(ExtensionElements.class)
+                .stream()
                 .flatMap(extensions -> extensions.getDomElement().getChildElements().stream())
-                .map(child -> child.getNamespaceURI()))
-        .contains("urn:acme:bpmn");
-    assertThat(document.toBytes()).isEqualTo(Fixtures.bytes(fixture));
-  }
+                .map(child -> child.getNamespaceURI())
+        ).contains("urn:acme:bpmn");
+        assertThat(document.toBytes()).isEqualTo(Fixtures.bytes(fixture));
+    }
 
-  @Test
-  void keepsByteOrderMarkAndLineEndingsOutOfTheText() {
-    BpmnDocument document = Fixtures.read("encoding/crlf-bom-tabs");
+    @Test
+    void keepsByteOrderMarkAndLineEndingsOutOfTheText() {
+        BpmnDocument document = Fixtures.read("encoding/crlf-bom-tabs");
 
-    assertThat(document.text()).doesNotStartWith("﻿").startsWith("<?xml").contains("\r\n");
-    assertThat(document.toBytes()).startsWith((byte) 0xEF, (byte) 0xBB, (byte) 0xBF);
-  }
+        assertThat(document.text()).doesNotStartWith("﻿").startsWith("<?xml").contains("\r\n");
+        assertThat(document.toBytes()).startsWith((byte) 0xEF, (byte) 0xBB, (byte) 0xBF);
+    }
 
-  @Test
-  void readsNonAsciiNamesExactly() {
-    byte[] input =
-        Fixtures.text("linear/linear")
+    @Test
+    void readsNonAsciiNamesExactly() {
+        byte[] input = Fixtures.text("linear/linear")
             .replace("name=\"Check order\"", "name=\"Užduotis Ä — 処理\"")
             .getBytes(StandardCharsets.UTF_8);
-    BpmnDocument document = BpmnDocument.read(input);
+        BpmnDocument document = BpmnDocument.read(input);
 
-    assertThat(document.element("Task_A", UserTask.class).orElseThrow().getName())
-        .isEqualTo("Užduotis Ä — 処理");
-    assertThat(document.toBytes()).isEqualTo(input);
-  }
+        assertThat(document.element("Task_A", UserTask.class).orElseThrow().getName())
+            .isEqualTo("Užduotis Ä — 処理");
+        assertThat(document.toBytes()).isEqualTo(input);
+    }
 
-  private static List<FlowElement> flowElements(Scope scope) {
-    return Stream.concat(
-            scope.flowNodes().stream().map(FlowElement.class::cast),
-            scope.sequenceFlows().stream().map(FlowElement.class::cast))
-        .toList();
-  }
+    private static List<FlowElement> flowElements(Scope scope) {
+        return Stream
+            .concat(
+                scope.flowNodes().stream().map(FlowElement.class::cast),
+                scope.sequenceFlows().stream().map(FlowElement.class::cast)
+            )
+            .toList();
+    }
 }

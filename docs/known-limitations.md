@@ -41,7 +41,7 @@ What still applies: embedded scripts are preserved byte-for-byte by every operat
 
 Found in Iteration 1.
 
-- **The build requires JDK 17 exactly.** Error Prone 2.43+ and Checkstyle 13+ need Java 21, so Error Prone 2.42.0 and Checkstyle 12.3.1 are pinned. Pinning one JDK keeps static analysis identical for everyone. Revisit if the build JDK moves to 21, which would not change the Java 17 runtime target.
+- **The build requires JDK 17 exactly.** Error Prone 2.43+ and Checkstyle 13+ need Java 21, so Error Prone 2.42.0 and Checkstyle 12.3.1 are pinned. The Eclipse formatter (4.41, through Spotless) runs on Java 17. Pinning one JDK keeps static analysis identical for everyone. Revisit if the build JDK moves to 21, which would not change the Java 17 runtime target.
 - **NullAway runs in its standard mode, not JSpecify mode.** JSpecify mode needs JDK 22+, or a javac flag that JDK 17 lacks. `@NullMarked` and `@Nullable` from JSpecify are still honoured.
 
 ## Not yet verified

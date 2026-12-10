@@ -11,15 +11,22 @@
 |---|---|
 | Full build: compile, static analysis, tests, formatting check | `./mvnw verify` |
 | Tests of one module | `./mvnw -pl fixtures verify` |
-| Style check only (fast) | `./mvnw validate` |
+| Format all Java code | `./mvnw spotless:apply` |
+| Check formatting only | `./mvnw spotless:check` |
 
 ## Conventions
 
-- **Code style:** Google Java Style, checked by Checkstyle (its bundled `google_checks.xml`). Every violation fails the build. Checkstyle reports problems but does not fix them. An IDE formatter set to Google style (two-space indentation, 100-column lines) avoids most violations.
+- **Code style:** the project's Eclipse formatter profile, [`config/eclipse-formatter.xml`](config/eclipse-formatter.xml), applied by Spotless. `verify` fails on unformatted code; run `./mvnw spotless:apply` to fix it. The layout is close to Kotlin's:
+  - four-space indentation and a single four-space continuation indent, 100-column lines;
+  - when arguments, parameters or record components do not fit on one line, each goes on its own line, and the closing parenthesis gets a line of its own;
+  - wrapped call chains put each call on its own line.
+
+  In Eclipse or IntelliJ (with the Eclipse Code Formatter plugin), import the profile to format the same way while editing. `.editorconfig` sets the basics for other editors.
+- **Checkstyle** ([`config/checkstyle.xml`](config/checkstyle.xml)) checks only what a formatter cannot fix: naming, star imports, braces, empty catch blocks and similar. Every violation fails the build.
 - **Static analysis:**
   - Error Prone and NullAway run during compilation. Compiler warnings fail the build.
   - NullAway checks packages annotated with JSpecify's `@NullMarked`. Mark each new package `@NullMarked` in its `package-info.java`.
-- **Pinned tooling:** Error Prone 2.42.0 and Checkstyle 12.3.1 are the newest versions that run on Java 17. Do not upgrade them while Java 17 is the build JDK.
+- **Pinned tooling:** Error Prone 2.42.0 and Checkstyle 12.3.1 are the newest versions that run on Java 17. The Eclipse formatter version (4.41) is pinned so formatting cannot change under you. Do not upgrade them while Java 17 is the build JDK.
 - **Tests:** JUnit 5 and AssertJ.
   - Add fixtures under [`fixtures/`](fixtures/README.md), following its rules.
   - Fixtures must be synthetic.

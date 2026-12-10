@@ -30,7 +30,7 @@ These rules apply to every automated change in this repository. [ARCHITECTURE.md
 ## Testing and cleanup
 
 - Back every behaviour with tests. Use fixtures in `fixtures/` for whole documents. Never remove valid regression coverage to simplify code.
-- Run `./mvnw verify` before you finish. It must pass, and that includes Checkstyle and Error Prone. Never claim completion while it fails.
+- Run `./mvnw verify` before you finish. It must pass, and that includes the Spotless formatting check, Checkstyle and Error Prone. Run `./mvnw spotless:apply` after editing Java code. Never claim completion while it fails.
 - Do not suppress warnings to make the build pass.
 - **Clean up as you go:**
   - Remove superseded code, unused dependencies, debugging output and abandoned experiments.

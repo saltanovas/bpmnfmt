@@ -22,6 +22,8 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
     <maven.compiler.release>17</maven.compiler.release>
+    <!-- Shared configuration files, found from any module. -->
+    <bpmnfmt.config>${maven.multiModuleProjectDirectory}/config</bpmnfmt.config>
 
     <!-- Libraries -->
     <operaton.version>2.2.2</operaton.version>
@@ -38,6 +40,8 @@
     <nullaway.version>0.14.4</nullaway.version>
     <checkstyle.version>12.3.1</checkstyle.version>
     <maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
+    <spotless.version>3.12.0</spotless.version>
+    <eclipse-formatter.version>4.41</eclipse-formatter.version>
     <!-- 3.16.0 warns about a missing target/classes in test-only modules. -->
     <maven-compiler-plugin.version>3.15.0</maven-compiler-plugin.version>
     <maven-surefire-plugin.version>3.6.1</maven-surefire-plugin.version>
@@ -181,10 +185,8 @@
           </dependency>
         </dependencies>
         <configuration>
-          <!-- Google Java Style, as bundled with Checkstyle. Its rules report at
-               warning level, so warnings fail the build. -->
-          <configLocation>google_checks.xml</configLocation>
-          <violationSeverity>warning</violationSeverity>
+          <!-- Naming and hygiene rules only; layout is the formatter's job. -->
+          <configLocation>${bpmnfmt.config}/checkstyle.xml</configLocation>
           <failOnViolation>true</failOnViolation>
           <consoleOutput>true</consoleOutput>
           <includeTestSourceDirectory>true</includeTestSourceDirectory>
@@ -193,6 +195,30 @@
           <execution>
             <id>checkstyle</id>
             <phase>validate</phase>
+            <goals>
+              <goal>check</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>com.diffplug.spotless</groupId>
+        <artifactId>spotless-maven-plugin</artifactId>
+        <version>${spotless.version}</version>
+        <configuration>
+          <java>
+            <eclipse>
+              <version>${eclipse-formatter.version}</version>
+              <file>${bpmnfmt.config}/eclipse-formatter.xml</file>
+            </eclipse>
+            <importOrder>
+              <order>\#,</order>
+            </importOrder>
+            <removeUnusedImports/>
+          </java>
+        </configuration>
+        <executions>
+          <execution>
             <goals>
               <goal>check</goal>
             </goals>

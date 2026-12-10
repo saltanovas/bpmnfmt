@@ -10,33 +10,32 @@ import java.util.stream.Stream;
 /** Access to the shared fixture collection in {@code fixtures/}. */
 final class Fixtures {
 
-  static final Path ROOT = Path.of(System.getProperty("bpmnfmt.fixtures", "../../fixtures"));
+    static final Path ROOT = Path.of(System.getProperty("bpmnfmt.fixtures", "../../fixtures"));
 
-  private Fixtures() {}
+    private Fixtures() {}
 
-  /** Fixture directories outside {@code invalid/}, as paths relative to the collection. */
-  static Stream<String> valid() throws IOException {
-    try (Stream<Path> files = Files.walk(ROOT)) {
-      return files
-          .filter(file -> file.getFileName().toString().equals("input.bpmn"))
-          .map(file -> ROOT.relativize(file.getParent()))
-          .filter(dir -> !dir.startsWith("invalid") && !dir.startsWith("src"))
-          .map(dir -> dir.toString().replace('\\', '/'))
-          .sorted()
-          .toList()
-          .stream();
+    /** Fixture directories outside {@code invalid/}, as paths relative to the collection. */
+    static Stream<String> valid() throws IOException {
+        try (Stream<Path> files = Files.walk(ROOT)) {
+            return files.filter(file -> file.getFileName().toString().equals("input.bpmn"))
+                .map(file -> ROOT.relativize(file.getParent()))
+                .filter(dir -> !dir.startsWith("invalid") && !dir.startsWith("src"))
+                .map(dir -> dir.toString().replace('\\', '/'))
+                .sorted()
+                .toList()
+                .stream();
+        }
     }
-  }
 
-  static byte[] bytes(String fixture) {
-    try {
-      return Files.readAllBytes(ROOT.resolve(fixture).resolve("input.bpmn"));
-    } catch (IOException e) {
-      throw new UncheckedIOException(e);
+    static byte[] bytes(String fixture) {
+        try {
+            return Files.readAllBytes(ROOT.resolve(fixture).resolve("input.bpmn"));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
-  }
 
-  static BpmnDocument read(String fixture) {
-    return BpmnDocument.read(bytes(fixture));
-  }
+    static BpmnDocument read(String fixture) {
+        return BpmnDocument.read(bytes(fixture));
+    }
 }
