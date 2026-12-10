@@ -46,5 +46,5 @@ Found in Iteration 1.
 
 ## Not yet verified
 
-- Linux and Windows. Iteration 0 ran on macOS only, and the Iteration 1 CI matrix must cover all three.
+- **CI runs on Linux only** (decision of 10 December 2026, to keep CI light). Iterations 1 to 3 passed on Linux, macOS and Windows before the matrix was reduced. macOS and Windows support now rests on the cross-platform coding rules (AGENTS.md) and local builds; a problem specific to them would surface only when someone builds there.
 - Runtime equivalence on an engine. Reordering was checked structurally only.

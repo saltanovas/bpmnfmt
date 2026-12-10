@@ -2,7 +2,7 @@
 
 ## Local setup
 
-- **JDK 17.** The build refuses other JDKs, because the pinned static-analysis and formatting tools support only a narrow JDK range, and formatting must be the same for everyone. CI builds with Temurin 17 on Linux, macOS and Windows. The libraries produced run on Java 17 and newer.
+- **JDK 17.** The build refuses other JDKs, because the pinned static-analysis and formatting tools support only a narrow JDK range, and formatting must be the same for everyone. CI builds with Temurin 17 on Linux. The libraries produced run on Java 17 and newer.
 - **Maven** comes from the wrapper (`./mvnw`, or `mvnw.cmd` on Windows). The version is pinned in `.mvn/wrapper/maven-wrapper.properties`.
 
 ## Commands
@@ -49,7 +49,7 @@
 
 ## Pull request expectations
 
-- CI passes on Linux, macOS and Windows.
+- CI passes (Linux).
 - The description says what changed, why, and how it was verified.
 - Behaviour changes come with tests, and with fixtures where a whole document is involved.
 - User-facing behaviour, limitations and decisions are documented: README, `docs/`, or an ADR in `docs/decisions/` for significant choices.
