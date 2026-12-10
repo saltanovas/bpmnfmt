@@ -1,0 +1,20 @@
+{
+  "Process_Sub": [
+    "Start",
+    "Sub",
+    "Task_After",
+    "Event_Sub",
+    "End"
+  ],
+  "Sub": [
+    "Sub_Start",
+    "Sub_A",
+    "Sub_B",
+    "Sub_End"
+  ],
+  "Event_Sub": [
+    "ESub_Start",
+    "ESub_Handle",
+    "ESub_End"
+  ]
+}

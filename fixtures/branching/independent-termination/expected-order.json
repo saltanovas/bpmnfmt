@@ -1,0 +1,11 @@
+{
+  "Process_IndependentEnds": [
+    "Start",
+    "Gw",
+    "Task_A",
+    "Task_B",
+    "Task_B2",
+    "End_A",
+    "End_B"
+  ]
+}

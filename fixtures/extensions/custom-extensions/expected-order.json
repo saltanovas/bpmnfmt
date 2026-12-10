@@ -1,0 +1,11 @@
+{
+  "Process_Extensions": [
+    "Start",
+    "Task_Review",
+    "Gw",
+    "Task_Yes",
+    "Task_No",
+    "Join",
+    "End"
+  ]
+}

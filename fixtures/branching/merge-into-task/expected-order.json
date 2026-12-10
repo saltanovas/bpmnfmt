@@ -1,0 +1,12 @@
+{
+  "Process_MergeIntoTask": [
+    "Start",
+    "Gw",
+    "Task_A",
+    "Task_B1",
+    "Task_B2",
+    "Task_B3",
+    "Task_D",
+    "End"
+  ]
+}

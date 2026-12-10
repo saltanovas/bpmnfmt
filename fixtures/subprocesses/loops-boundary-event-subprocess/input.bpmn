@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" id="Definitions_Loops" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.30.0">
+  <bpmn:message id="Message_Order" name="order" />
+  <bpmn:message id="Message_Cancel" name="cancel" />
+  <bpmn:process id="Process_Loops" isExecutable="true">
+    <bpmn:endEvent id="End_Ok" name="Done">
+      <bpmn:incoming>Flow_Retry_End</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="Task_Retry" name="Retry until confirmed">
+      <bpmn:incoming>Flow_Sub_Retry</bpmn:incoming>
+      <bpmn:incoming>Flow_Retry_Retry</bpmn:incoming>
+      <bpmn:outgoing>Flow_Retry_Retry</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Retry_End</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:subProcess id="Sub_Fulfil" name="Fulfil">
+      <bpmn:incoming>Flow_Gw_Sub</bpmn:incoming>
+      <bpmn:outgoing>Flow_Sub_Retry</bpmn:outgoing>
+      <bpmn:endEvent id="Sub_End">
+        <bpmn:incoming>Flow_Script_SubEnd</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:scriptTask id="Task_Script" name="Compute" scriptFormat="groovy" camunda:resultVariable="total">
+        <bpmn:extensionElements>
+          <camunda:inputOutput>
+            <camunda:inputParameter name="limit">
+              <camunda:script scriptFormat="groovy">def l = execution.getVariable("limit")
+return l ?: 10</camunda:script>
+            </camunda:inputParameter>
+          </camunda:inputOutput>
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_SubStart_Script</bpmn:incoming>
+        <bpmn:outgoing>Flow_Script_SubEnd</bpmn:outgoing>
+        <bpmn:script>if(amount &lt; 100 &amp;&amp; enabled){
+def text = """line one
+    indented line two"""
+  println "total: ${amount}"
+}</bpmn:script>
+      </bpmn:scriptTask>
+      <bpmn:startEvent id="Sub_Start">
+        <bpmn:outgoing>Flow_SubStart_Script</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:sequenceFlow id="Flow_SubStart_Script" sourceRef="Sub_Start" targetRef="Task_Script" />
+      <bpmn:sequenceFlow id="Flow_Script_SubEnd" sourceRef="Task_Script" targetRef="Sub_End" />
+    </bpmn:subProcess>
+    <bpmn:boundaryEvent id="Boundary_Timeout" name="1 day" attachedToRef="Sub_Fulfil">
+      <bpmn:outgoing>Flow_Timeout_Escalate</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="Timer_1">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P1D</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:task id="Task_Escalate" name="Escalate">
+      <bpmn:incoming>Flow_Timeout_Escalate</bpmn:incoming>
+      <bpmn:outgoing>Flow_Escalate_End</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_Escalated" name="Escalated">
+      <bpmn:incoming>Flow_Escalate_End</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="Task_Fix" name="Fix input">
+      <bpmn:incoming>Flow_Gw_Fix</bpmn:incoming>
+      <bpmn:outgoing>Flow_Fix_Validate</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gw_Valid" name="Valid?" default="Flow_Gw_Sub">
+      <bpmn:incoming>Flow_Validate_Gw</bpmn:incoming>
+      <bpmn:outgoing>Flow_Gw_Fix</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Gw_Sub</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_Validate" name="Validate">
+      <bpmn:incoming>Flow_Start_Validate</bpmn:incoming>
+      <bpmn:incoming>Flow_MsgStart_Validate</bpmn:incoming>
+      <bpmn:incoming>Flow_Fix_Validate</bpmn:incoming>
+      <bpmn:outgoing>Flow_Validate_Gw</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:startEvent id="Start_Message" name="Order received">
+      <bpmn:outgoing>Flow_MsgStart_Validate</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageDef_1" messageRef="Message_Order" />
+    </bpmn:startEvent>
+    <bpmn:startEvent id="Start_None" name="Manual start">
+      <bpmn:outgoing>Flow_Start_Validate</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:subProcess id="EventSub_Cancel" triggeredByEvent="true">
+      <bpmn:task id="Task_Notify" name="Notify">
+        <bpmn:incoming>Flow_Cancel_Notify</bpmn:incoming>
+        <bpmn:outgoing>Flow_Notify_End</bpmn:outgoing>
+      </bpmn:task>
+      <bpmn:startEvent id="Start_Cancel" isInterrupting="true">
+        <bpmn:outgoing>Flow_Cancel_Notify</bpmn:outgoing>
+        <bpmn:messageEventDefinition id="MessageDef_2" messageRef="Message_Cancel" />
+      </bpmn:startEvent>
+      <bpmn:endEvent id="End_Cancelled">
+        <bpmn:incoming>Flow_Notify_End</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="Flow_Cancel_Notify" sourceRef="Start_Cancel" targetRef="Task_Notify" />
+      <bpmn:sequenceFlow id="Flow_Notify_End" sourceRef="Task_Notify" targetRef="End_Cancelled" />
+    </bpmn:subProcess>
+    <bpmn:sequenceFlow id="Flow_Start_Validate" sourceRef="Start_None" targetRef="Task_Validate" />
+    <bpmn:sequenceFlow id="Flow_MsgStart_Validate" sourceRef="Start_Message" targetRef="Task_Validate" />
+    <bpmn:sequenceFlow id="Flow_Validate_Gw" sourceRef="Task_Validate" targetRef="Gw_Valid" />
+    <bpmn:sequenceFlow id="Flow_Gw_Fix" name="no" sourceRef="Gw_Valid" targetRef="Task_Fix">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${!valid}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Fix_Validate" sourceRef="Task_Fix" targetRef="Task_Validate" />
+    <bpmn:sequenceFlow id="Flow_Gw_Sub" name="yes" sourceRef="Gw_Valid" targetRef="Sub_Fulfil" />
+    <bpmn:sequenceFlow id="Flow_Sub_Retry" sourceRef="Sub_Fulfil" targetRef="Task_Retry" />
+    <bpmn:sequenceFlow id="Flow_Retry_Retry" name="not confirmed" sourceRef="Task_Retry" targetRef="Task_Retry">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${!confirmed}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Retry_End" sourceRef="Task_Retry" targetRef="End_Ok">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${confirmed}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Timeout_Escalate" sourceRef="Boundary_Timeout" targetRef="Task_Escalate" />
+    <bpmn:sequenceFlow id="Flow_Escalate_End" sourceRef="Task_Escalate" targetRef="End_Escalated" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_Loops">
+      <bpmndi:BPMNShape id="Start_None_di" bpmnElement="Start_None">
+        <dc:Bounds x="152" y="202" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Message_di" bpmnElement="Start_Message">
+        <dc:Bounds x="152" y="322" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Validate_di" bpmnElement="Task_Validate">
+        <dc:Bounds x="240" y="180" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_Valid_di" bpmnElement="Gw_Valid" isMarkerVisible="true">
+        <dc:Bounds x="395" y="195" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Fix_di" bpmnElement="Task_Fix">
+        <dc:Bounds x="370" y="40" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sub_Fulfil_di" bpmnElement="Sub_Fulfil" isExpanded="true">
+        <dc:Bounds x="520" y="120" width="380" height="200" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sub_Start_di" bpmnElement="Sub_Start">
+        <dc:Bounds x="552" y="202" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Script_di" bpmnElement="Task_Script">
+        <dc:Bounds x="640" y="180" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sub_End_di" bpmnElement="Sub_End">
+        <dc:Bounds x="812" y="202" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Retry_di" bpmnElement="Task_Retry">
+        <dc:Bounds x="980" y="180" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Ok_di" bpmnElement="End_Ok">
+        <dc:Bounds x="1152" y="202" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Escalate_di" bpmnElement="Task_Escalate">
+        <dc:Bounds x="660" y="380" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Escalated_di" bpmnElement="End_Escalated">
+        <dc:Bounds x="822" y="402" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Boundary_Timeout_di" bpmnElement="Boundary_Timeout">
+        <dc:Bounds x="602" y="302" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EventSub_Cancel_di" bpmnElement="EventSub_Cancel" isExpanded="true">
+        <dc:Bounds x="520" y="500" width="350" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Cancel_di" bpmnElement="Start_Cancel">
+        <dc:Bounds x="552" y="562" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Notify_di" bpmnElement="Task_Notify">
+        <dc:Bounds x="640" y="540" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Cancelled_di" bpmnElement="End_Cancelled">
+        <dc:Bounds x="792" y="562" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Start_Validate_di" bpmnElement="Flow_Start_Validate">
+        <di:waypoint x="188" y="220" />
+        <di:waypoint x="240" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_MsgStart_Validate_di" bpmnElement="Flow_MsgStart_Validate">
+        <di:waypoint x="188" y="340" />
+        <di:waypoint x="290" y="340" />
+        <di:waypoint x="290" y="260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Validate_Gw_di" bpmnElement="Flow_Validate_Gw">
+        <di:waypoint x="340" y="220" />
+        <di:waypoint x="395" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Gw_Fix_di" bpmnElement="Flow_Gw_Fix">
+        <di:waypoint x="420" y="195" />
+        <di:waypoint x="420" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Fix_Validate_di" bpmnElement="Flow_Fix_Validate">
+        <di:waypoint x="370" y="80" />
+        <di:waypoint x="290" y="80" />
+        <di:waypoint x="290" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Gw_Sub_di" bpmnElement="Flow_Gw_Sub">
+        <di:waypoint x="445" y="220" />
+        <di:waypoint x="520" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_SubStart_Script_di" bpmnElement="Flow_SubStart_Script">
+        <di:waypoint x="588" y="220" />
+        <di:waypoint x="640" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Script_SubEnd_di" bpmnElement="Flow_Script_SubEnd">
+        <di:waypoint x="740" y="220" />
+        <di:waypoint x="812" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Sub_Retry_di" bpmnElement="Flow_Sub_Retry">
+        <di:waypoint x="900" y="220" />
+        <di:waypoint x="980" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Retry_Retry_di" bpmnElement="Flow_Retry_Retry">
+        <di:waypoint x="1010" y="180" />
+        <di:waypoint x="1010" y="150" />
+        <di:waypoint x="1050" y="150" />
+        <di:waypoint x="1050" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Retry_End_di" bpmnElement="Flow_Retry_End">
+        <di:waypoint x="1080" y="220" />
+        <di:waypoint x="1152" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Timeout_Escalate_di" bpmnElement="Flow_Timeout_Escalate">
+        <di:waypoint x="620" y="338" />
+        <di:waypoint x="620" y="420" />
+        <di:waypoint x="660" y="420" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Escalate_End_di" bpmnElement="Flow_Escalate_End">
+        <di:waypoint x="760" y="420" />
+        <di:waypoint x="822" y="420" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Cancel_Notify_di" bpmnElement="Flow_Cancel_Notify">
+        <di:waypoint x="588" y="580" />
+        <di:waypoint x="640" y="580" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Notify_End_di" bpmnElement="Flow_Notify_End">
+        <di:waypoint x="740" y="580" />
+        <di:waypoint x="792" y="580" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

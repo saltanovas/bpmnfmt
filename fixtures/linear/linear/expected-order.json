@@ -1,0 +1,9 @@
+{
+  "Process_Linear": [
+    "Start",
+    "Task_A",
+    "Task_B",
+    "Task_C",
+    "End"
+  ]
+}

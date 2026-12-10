@@ -1,0 +1,14 @@
+{
+  "Process_Boundary": [
+    "Start",
+    "Task_Approve",
+    "Timer_Remind",
+    "Task_Book",
+    "Error_Book",
+    "Task_Handle",
+    "Task_Remind",
+    "End",
+    "End_Failed",
+    "End_Remind"
+  ]
+}

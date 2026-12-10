@@ -35,6 +35,13 @@ What still applies: embedded scripts are preserved byte-for-byte by every operat
 - **The Camunda Modeler plugin bridge relies on undocumented behaviour.** Client plugins cannot start processes or use custom IPC channels, so the planned route is a localhost bridge from the menu (main-process) part. It must be confirmed on a pinned Modeler version in Iteration 15.
 - **Spotless `nativeCmd` passes only file content, not the file path**, so configuration must be passed as an explicit argument. Found in Iteration 0.
 
+## Build tooling
+
+Found in Iteration 1.
+
+- **The build requires JDK 17 exactly.** Error Prone 2.43+ and Checkstyle 13+ need Java 21, so Error Prone 2.42.0 and Checkstyle 12.3.1 are pinned. Pinning one JDK keeps static analysis identical for everyone. Revisit if the build JDK moves to 21, which would not change the Java 17 runtime target.
+- **NullAway runs in its standard mode, not JSpecify mode.** JSpecify mode needs JDK 22+, or a javac flag that JDK 17 lacks. `@NullMarked` and `@Nullable` from JSpecify are still honoured.
+
 ## Not yet verified
 
 - Linux and Windows. Iteration 0 ran on macOS only, and the Iteration 1 CI matrix must cover all three.

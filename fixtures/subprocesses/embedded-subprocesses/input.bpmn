@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_15_subprocesses" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.31.0" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.22.0">
+  <bpmn:process id="Process_Sub" isExecutable="true">
+    <bpmn:endEvent id="End">
+      <bpmn:incoming>Flow_Task_After_End</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:subProcess id="Event_Sub" name="On error" triggeredByEvent="true">
+      <bpmn:endEvent id="ESub_End">
+        <bpmn:incoming>Flow_ESub_Handle_ESub_End</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:userTask id="ESub_Handle">
+        <bpmn:incoming>Flow_ESub_Start_ESub_Handle</bpmn:incoming>
+        <bpmn:outgoing>Flow_ESub_Handle_ESub_End</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:sequenceFlow id="Flow_ESub_Handle_ESub_End" sourceRef="ESub_Handle" targetRef="ESub_End" />
+      <bpmn:startEvent id="ESub_Start" isInterrupting="true">
+        <bpmn:outgoing>Flow_ESub_Start_ESub_Handle</bpmn:outgoing>
+        <bpmn:errorEventDefinition id="EED_E" />
+      </bpmn:startEvent>
+      <bpmn:sequenceFlow id="Flow_ESub_Start_ESub_Handle" sourceRef="ESub_Start" targetRef="ESub_Handle" />
+    </bpmn:subProcess>
+    <bpmn:task id="Task_After">
+      <bpmn:incoming>Flow_Sub_Task_After</bpmn:incoming>
+      <bpmn:outgoing>Flow_Task_After_End</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_Task_After_End" sourceRef="Task_After" targetRef="End" />
+    <bpmn:subProcess id="Sub" name="Sub process">
+      <bpmn:incoming>Flow_Start_Sub</bpmn:incoming>
+      <bpmn:outgoing>Flow_Sub_Task_After</bpmn:outgoing>
+      <bpmn:task id="Sub_B">
+        <bpmn:incoming>Flow_Sub_A_Sub_B</bpmn:incoming>
+        <bpmn:outgoing>Flow_Sub_B_Sub_End</bpmn:outgoing>
+      </bpmn:task>
+      <bpmn:endEvent id="Sub_End">
+        <bpmn:incoming>Flow_Sub_B_Sub_End</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="Flow_Sub_B_Sub_End" sourceRef="Sub_B" targetRef="Sub_End" />
+      <bpmn:startEvent id="Sub_Start">
+        <bpmn:outgoing>Flow_Sub_Start_Sub_A</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:task id="Sub_A">
+        <bpmn:incoming>Flow_Sub_Start_Sub_A</bpmn:incoming>
+        <bpmn:outgoing>Flow_Sub_A_Sub_B</bpmn:outgoing>
+      </bpmn:task>
+      <bpmn:sequenceFlow id="Flow_Sub_Start_Sub_A" sourceRef="Sub_Start" targetRef="Sub_A" />
+      <bpmn:sequenceFlow id="Flow_Sub_A_Sub_B" sourceRef="Sub_A" targetRef="Sub_B" />
+    </bpmn:subProcess>
+    <bpmn:sequenceFlow id="Flow_Sub_Task_After" sourceRef="Sub" targetRef="Task_After" />
+    <bpmn:startEvent id="Start">
+      <bpmn:outgoing>Flow_Start_Sub</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="Flow_Start_Sub" sourceRef="Start" targetRef="Sub" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_Sub">
+      <bpmndi:BPMNShape id="End_di" bpmnElement="End">
+        <dc:Bounds x="1022" y="122" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_Sub_di" bpmnElement="Event_Sub" isExpanded="true">
+        <dc:Bounds x="275" y="320" width="390" height="120" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ESub_End_di" bpmnElement="ESub_End">
+        <dc:Bounds x="662" y="362" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ESub_Handle_di" bpmnElement="ESub_Handle">
+        <dc:Bounds x="495" y="340" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_ESub_Handle_ESub_End_di" bpmnElement="Flow_ESub_Handle_ESub_End">
+        <di:waypoint x="595" y="380" />
+        <di:waypoint x="662" y="380" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="ESub_Start_di" bpmnElement="ESub_Start">
+        <dc:Bounds x="384" y="362" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_ESub_Start_ESub_Handle_di" bpmnElement="Flow_ESub_Start_ESub_Handle">
+        <di:waypoint x="420" y="380" />
+        <di:waypoint x="495" y="380" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Task_After_di" bpmnElement="Task_After">
+        <dc:Bounds x="840" y="100" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Task_After_End_di" bpmnElement="Flow_Task_After_End">
+        <di:waypoint x="940" y="140" />
+        <di:waypoint x="1022" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Sub_di" bpmnElement="Sub" isExpanded="true">
+        <dc:Bounds x="275" y="70" width="427.5" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sub_B_di" bpmnElement="Sub_B">
+        <dc:Bounds x="600" y="100" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sub_End_di" bpmnElement="Sub_End">
+        <dc:Bounds x="730" y="122" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Sub_B_Sub_End_di" bpmnElement="Flow_Sub_B_Sub_End">
+        <di:waypoint x="700" y="140" />
+        <di:waypoint x="730" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Sub_Start_di" bpmnElement="Sub_Start">
+        <dc:Bounds x="384" y="122" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sub_A_di" bpmnElement="Sub_A">
+        <dc:Bounds x="450" y="100" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Sub_Start_Sub_A_di" bpmnElement="Flow_Sub_Start_Sub_A">
+        <di:waypoint x="420" y="140" />
+        <di:waypoint x="450" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Sub_A_Sub_B_di" bpmnElement="Flow_Sub_A_Sub_B">
+        <di:waypoint x="550" y="140" />
+        <di:waypoint x="600" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Sub_Task_After_di" bpmnElement="Flow_Sub_Task_After">
+        <di:waypoint x="702" y="140" />
+        <di:waypoint x="840" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start">
+        <dc:Bounds x="182" y="122" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Start_Sub_di" bpmnElement="Flow_Start_Sub">
+        <di:waypoint x="218" y="140" />
+        <di:waypoint x="275" y="140" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

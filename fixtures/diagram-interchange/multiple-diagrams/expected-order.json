@@ -1,0 +1,10 @@
+{
+  "Process_TwoDiagrams": [
+    "Start",
+    "Fork",
+    "Top",
+    "Bottom",
+    "Join",
+    "End"
+  ]
+}

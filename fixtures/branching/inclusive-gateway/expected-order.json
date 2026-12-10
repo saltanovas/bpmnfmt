@@ -1,0 +1,11 @@
+{
+  "Process_Inclusive": [
+    "Start",
+    "Or_Split",
+    "Task_A",
+    "Task_B",
+    "Task_B2",
+    "Or_Join",
+    "End"
+  ]
+}

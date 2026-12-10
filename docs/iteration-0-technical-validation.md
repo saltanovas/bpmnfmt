@@ -36,7 +36,7 @@ Verdict: **ready to proceed to Iteration 1.** The decisions are recorded below a
 
 ## 2. Fixtures
 
-Four synthetic, anonymised fixtures were written to resemble Camunda Modeler output (`bpmn:` prefix, two-space indentation). They live in `experiments/iteration-0/src/test/resources/fixtures/` and are candidates for the Iteration 1 fixture collection.
+Four synthetic, anonymised fixtures were written to resemble Camunda Modeler output (`bpmn:` prefix, two-space indentation). They live in `experiments/iteration-0/src/test/resources/fixtures/`. Three of them joined the shared collection in `fixtures/` in Iteration 1, along with the 28 fixtures of the Python prototype.
 
 | Fixture | Covers |
 |---|---|

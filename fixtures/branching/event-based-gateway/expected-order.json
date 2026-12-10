@@ -1,0 +1,12 @@
+{
+  "Process_EventGateway": [
+    "Start",
+    "EvtGw",
+    "Catch_Msg",
+    "Task_Paid",
+    "Catch_Timer",
+    "Task_Cancel",
+    "Join",
+    "End"
+  ]
+}

@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_13_multiple_ends" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.31.0" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.22.0">
+  <bpmn:process id="Process_MultiEnd" isExecutable="true">
+    <bpmn:endEvent id="End_C">
+      <bpmn:incoming>Flow_Task_C_End_C</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:startEvent id="Start">
+      <bpmn:outgoing>Flow_Start_Gw</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:endEvent id="End_A">
+      <bpmn:incoming>Flow_Task_A_End_A</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="Gw">
+      <bpmn:incoming>Flow_Start_Gw</bpmn:incoming>
+      <bpmn:outgoing>Flow_Gw_Task_A</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Gw_Task_B</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Gw_Task_C</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_Start_Gw" sourceRef="Start" targetRef="Gw" />
+    <bpmn:task id="Task_C">
+      <bpmn:incoming>Flow_Gw_Task_C</bpmn:incoming>
+      <bpmn:outgoing>Flow_Task_C_End_C</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_Gw_Task_C" sourceRef="Gw" targetRef="Task_C" />
+    <bpmn:sequenceFlow id="Flow_Task_C_End_C" sourceRef="Task_C" targetRef="End_C" />
+    <bpmn:task id="Task_B">
+      <bpmn:incoming>Flow_Gw_Task_B</bpmn:incoming>
+      <bpmn:outgoing>Flow_Task_B_End_B</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_Gw_Task_B" sourceRef="Gw" targetRef="Task_B" />
+    <bpmn:task id="Task_A">
+      <bpmn:incoming>Flow_Gw_Task_A</bpmn:incoming>
+      <bpmn:outgoing>Flow_Task_A_End_A</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_Gw_Task_A" sourceRef="Gw" targetRef="Task_A" />
+    <bpmn:sequenceFlow id="Flow_Task_A_End_A" sourceRef="Task_A" targetRef="End_A" />
+    <bpmn:endEvent id="End_B">
+      <bpmn:incoming>Flow_Task_B_End_B</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_Task_B_End_B" sourceRef="Task_B" targetRef="End_B" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_MultiEnd">
+      <bpmndi:BPMNShape id="End_C_di" bpmnElement="End_C">
+        <dc:Bounds x="632" y="242" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start">
+        <dc:Bounds x="182" y="122" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_A_di" bpmnElement="End_A">
+        <dc:Bounds x="632" y="2" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_di" bpmnElement="Gw">
+        <dc:Bounds x="325" y="115" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Start_Gw_di" bpmnElement="Flow_Start_Gw">
+        <di:waypoint x="218" y="140" />
+        <di:waypoint x="325" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Task_C_di" bpmnElement="Task_C">
+        <dc:Bounds x="450" y="220" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Gw_Task_C_di" bpmnElement="Flow_Gw_Task_C">
+        <di:waypoint x="350" y="165" />
+        <di:waypoint x="350" y="260" />
+        <di:waypoint x="450" y="260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Task_C_End_C_di" bpmnElement="Flow_Task_C_End_C">
+        <di:waypoint x="550" y="260" />
+        <di:waypoint x="632" y="260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Task_B_di" bpmnElement="Task_B">
+        <dc:Bounds x="450" y="100" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Gw_Task_B_di" bpmnElement="Flow_Gw_Task_B">
+        <di:waypoint x="375" y="140" />
+        <di:waypoint x="450" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Task_A_di" bpmnElement="Task_A">
+        <dc:Bounds x="450" y="-20" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Gw_Task_A_di" bpmnElement="Flow_Gw_Task_A">
+        <di:waypoint x="350" y="115" />
+        <di:waypoint x="350" y="20" />
+        <di:waypoint x="450" y="20" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Task_A_End_A_di" bpmnElement="Flow_Task_A_End_A">
+        <di:waypoint x="550" y="20" />
+        <di:waypoint x="632" y="20" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="End_B_di" bpmnElement="End_B">
+        <dc:Bounds x="632" y="122" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Task_B_End_B_di" bpmnElement="Flow_Task_B_End_B">
+        <di:waypoint x="550" y="140" />
+        <di:waypoint x="632" y="140" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

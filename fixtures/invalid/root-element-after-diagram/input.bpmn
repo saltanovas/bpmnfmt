@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_12_multiple_starts" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.31.0" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.22.0">
+  <bpmn:process id="Process_MultiStart" isExecutable="true">
+    <bpmn:startEvent id="Start_Timer" name="Nightly">
+      <bpmn:outgoing>Flow_Start_Timer_Task_B</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TED_1">
+        <bpmn:timeCycle xsi:type="bpmn:tFormalExpression">0 0 2 * * ?</bpmn:timeCycle>
+      </bpmn:timerEventDefinition>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_B">
+      <bpmn:incoming>Flow_Start_Timer_Task_B</bpmn:incoming>
+      <bpmn:outgoing>Flow_Task_B_Join</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_Start_Timer_Task_B" sourceRef="Start_Timer" targetRef="Task_B" />
+    <bpmn:exclusiveGateway id="Join">
+      <bpmn:incoming>Flow_Task_A_Join</bpmn:incoming>
+      <bpmn:incoming>Flow_Task_B_Join</bpmn:incoming>
+      <bpmn:outgoing>Flow_Join_Task_C</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_Task_B_Join" sourceRef="Task_B" targetRef="Join" />
+    <bpmn:task id="Task_C">
+      <bpmn:incoming>Flow_Join_Task_C</bpmn:incoming>
+      <bpmn:outgoing>Flow_Task_C_End</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_Join_Task_C" sourceRef="Join" targetRef="Task_C" />
+    <bpmn:endEvent id="End">
+      <bpmn:incoming>Flow_Task_C_End</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_Task_C_End" sourceRef="Task_C" targetRef="End" />
+    <bpmn:startEvent id="Start_Msg" name="Order message">
+      <bpmn:outgoing>Flow_Start_Msg_Task_A</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MED_1" messageRef="Message_Order" />
+    </bpmn:startEvent>
+    <bpmn:task id="Task_A">
+      <bpmn:incoming>Flow_Start_Msg_Task_A</bpmn:incoming>
+      <bpmn:outgoing>Flow_Task_A_Join</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_Start_Msg_Task_A" sourceRef="Start_Msg" targetRef="Task_A" />
+    <bpmn:sequenceFlow id="Flow_Task_A_Join" sourceRef="Task_A" targetRef="Join" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_MultiStart">
+      <bpmndi:BPMNShape id="Start_Timer_di" bpmnElement="Start_Timer">
+        <dc:Bounds x="182" y="242" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="170" y="285" width="60" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_B_di" bpmnElement="Task_B">
+        <dc:Bounds x="300" y="220" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Start_Timer_Task_B_di" bpmnElement="Flow_Start_Timer_Task_B">
+        <di:waypoint x="218" y="260" />
+        <di:waypoint x="300" y="260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Join_di" bpmnElement="Join">
+        <dc:Bounds x="475" y="115" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Task_B_Join_di" bpmnElement="Flow_Task_B_Join">
+        <di:waypoint x="400" y="260" />
+        <di:waypoint x="500" y="260" />
+        <di:waypoint x="500" y="165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Task_C_di" bpmnElement="Task_C">
+        <dc:Bounds x="600" y="100" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Join_Task_C_di" bpmnElement="Flow_Join_Task_C">
+        <di:waypoint x="525" y="140" />
+        <di:waypoint x="600" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="End_di" bpmnElement="End">
+        <dc:Bounds x="782" y="122" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Task_C_End_di" bpmnElement="Flow_Task_C_End">
+        <di:waypoint x="700" y="140" />
+        <di:waypoint x="782" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Start_Msg_di" bpmnElement="Start_Msg">
+        <dc:Bounds x="182" y="2" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="170" y="45" width="60" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_A_di" bpmnElement="Task_A">
+        <dc:Bounds x="300" y="-20" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Start_Msg_Task_A_di" bpmnElement="Flow_Start_Msg_Task_A">
+        <di:waypoint x="218" y="20" />
+        <di:waypoint x="300" y="20" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Task_A_Join_di" bpmnElement="Flow_Task_A_Join">
+        <di:waypoint x="400" y="20" />
+        <di:waypoint x="500" y="20" />
+        <di:waypoint x="500" y="115" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+  <bpmn:message id="Message_Order" name="order" />
+</bpmn:definitions>

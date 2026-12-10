@@ -1,0 +1,17 @@
+{
+  "Process_Customer": [
+    "C_Start",
+    "C_Order",
+    "C_Wait",
+    "C_End"
+  ],
+  "Process_Shop": [
+    "S_Start",
+    "S_Check",
+    "S_Gw",
+    "S_Reject",
+    "S_Ship",
+    "S_End_Rejected",
+    "S_End"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "Process_Parallel": [
+    "Start",
+    "Fork",
+    "Task_A",
+    "Task_B",
+    "Task_C",
+    "Join",
+    "End"
+  ]
+}

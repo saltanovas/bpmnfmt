@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_22_already_formatted" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.31.0" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.22.0">
+  <bpmn:process id="Process_AlreadyFormatted" isExecutable="true">
+    <bpmn:startEvent id="Start">
+      <bpmn:outgoing>Flow_Start_G1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:exclusiveGateway id="G1">
+      <bpmn:incoming>Flow_Start_G1</bpmn:incoming>
+      <bpmn:outgoing>Flow_G1_G2</bpmn:outgoing>
+      <bpmn:outgoing>Flow_G1_C</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_Start_G1" sourceRef="Start" targetRef="G1" />
+    <bpmn:parallelGateway id="G2">
+      <bpmn:incoming>Flow_G1_G2</bpmn:incoming>
+      <bpmn:outgoing>Flow_G2_A1</bpmn:outgoing>
+      <bpmn:outgoing>Flow_G2_A2</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:sequenceFlow id="Flow_G1_G2" sourceRef="G1" targetRef="G2" />
+    <bpmn:task id="A1">
+      <bpmn:incoming>Flow_G2_A1</bpmn:incoming>
+      <bpmn:outgoing>Flow_A1_J2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_G2_A1" sourceRef="G2" targetRef="A1" />
+    <bpmn:task id="A2">
+      <bpmn:incoming>Flow_G2_A2</bpmn:incoming>
+      <bpmn:outgoing>Flow_A2_J2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_G2_A2" sourceRef="G2" targetRef="A2" />
+    <bpmn:parallelGateway id="J2">
+      <bpmn:incoming>Flow_A1_J2</bpmn:incoming>
+      <bpmn:incoming>Flow_A2_J2</bpmn:incoming>
+      <bpmn:outgoing>Flow_J2_J1</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:sequenceFlow id="Flow_A1_J2" sourceRef="A1" targetRef="J2" />
+    <bpmn:sequenceFlow id="Flow_A2_J2" sourceRef="A2" targetRef="J2" />
+    <bpmn:task id="C">
+      <bpmn:incoming>Flow_G1_C</bpmn:incoming>
+      <bpmn:outgoing>Flow_C_J1</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_G1_C" sourceRef="G1" targetRef="C" />
+    <bpmn:exclusiveGateway id="J1">
+      <bpmn:incoming>Flow_J2_J1</bpmn:incoming>
+      <bpmn:incoming>Flow_C_J1</bpmn:incoming>
+      <bpmn:outgoing>Flow_J1_End</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_J2_J1" sourceRef="J2" targetRef="J1" />
+    <bpmn:sequenceFlow id="Flow_C_J1" sourceRef="C" targetRef="J1" />
+    <bpmn:endEvent id="End">
+      <bpmn:incoming>Flow_J1_End</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_J1_End" sourceRef="J1" targetRef="End" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_AlreadyFormatted">
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start">
+        <dc:Bounds x="182" y="122" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G1_di" bpmnElement="G1">
+        <dc:Bounds x="325" y="115" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Start_G1_di" bpmnElement="Flow_Start_G1">
+        <di:waypoint x="218" y="140" />
+        <di:waypoint x="325" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="G2_di" bpmnElement="G2">
+        <dc:Bounds x="475" y="-5" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_G1_G2_di" bpmnElement="Flow_G1_G2">
+        <di:waypoint x="350" y="115" />
+        <di:waypoint x="350" y="20" />
+        <di:waypoint x="475" y="20" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="A1_di" bpmnElement="A1">
+        <dc:Bounds x="600" y="-92" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_G2_A1_di" bpmnElement="Flow_G2_A1">
+        <di:waypoint x="500" y="-5" />
+        <di:waypoint x="500" y="-52" />
+        <di:waypoint x="600" y="-52" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="A2_di" bpmnElement="A2">
+        <dc:Bounds x="600" y="52" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_G2_A2_di" bpmnElement="Flow_G2_A2">
+        <di:waypoint x="500" y="45" />
+        <di:waypoint x="500" y="92" />
+        <di:waypoint x="600" y="92" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="J2_di" bpmnElement="J2">
+        <dc:Bounds x="775" y="-5" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_A1_J2_di" bpmnElement="Flow_A1_J2">
+        <di:waypoint x="700" y="-52" />
+        <di:waypoint x="800" y="-52" />
+        <di:waypoint x="800" y="-5" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_A2_J2_di" bpmnElement="Flow_A2_J2">
+        <di:waypoint x="700" y="92" />
+        <di:waypoint x="800" y="92" />
+        <di:waypoint x="800" y="45" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="C_di" bpmnElement="C">
+        <dc:Bounds x="600" y="220" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_G1_C_di" bpmnElement="Flow_G1_C">
+        <di:waypoint x="350" y="165" />
+        <di:waypoint x="350" y="260" />
+        <di:waypoint x="600" y="260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="J1_di" bpmnElement="J1">
+        <dc:Bounds x="925" y="115" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_J2_J1_di" bpmnElement="Flow_J2_J1">
+        <di:waypoint x="800" y="45" />
+        <di:waypoint x="800" y="140" />
+        <di:waypoint x="925" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_C_J1_di" bpmnElement="Flow_C_J1">
+        <di:waypoint x="700" y="260" />
+        <di:waypoint x="950" y="260" />
+        <di:waypoint x="950" y="165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="End_di" bpmnElement="End">
+        <dc:Bounds x="1082" y="122" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_J1_End_di" bpmnElement="Flow_J1_End">
+        <di:waypoint x="975" y="140" />
+        <di:waypoint x="1082" y="140" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

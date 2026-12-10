@@ -1,0 +1,12 @@
+{
+  "Process_MultiEnd": [
+    "Start",
+    "Gw",
+    "Task_A",
+    "Task_B",
+    "Task_C",
+    "End_A",
+    "End_B",
+    "End_C"
+  ]
+}

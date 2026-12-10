@@ -1,0 +1,10 @@
+{
+  "Process_Xor": [
+    "Start",
+    "Gw_Approved",
+    "Task_Ship",
+    "Task_Reject",
+    "Gw_Join",
+    "End"
+  ]
+}
