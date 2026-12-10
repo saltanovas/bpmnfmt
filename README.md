@@ -18,7 +18,8 @@ Early development. **No formatting, layout or linting features are available yet
 |---|---|
 | 1. Repository foundation | Done |
 | 2. BPMN model foundation (`modules/bpmn-model`): safe reading, source positions, scopes, element lookup, byte-exact writing | Done |
-| 3. Graph foundation | Next |
+| 3. Graph foundation (`modules/bpmn-graph`): control-flow graph per scope, entries and terminals, reachability, loops, deferred-join traversal | Done |
+| 4. Basic XML formatter | Next |
 
 - [Architecture and roadmap](ARCHITECTURE.md)
 - [Iteration 0 technical validation](docs/iteration-0-technical-validation.md)
