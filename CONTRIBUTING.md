@@ -33,3 +33,4 @@
 2. Write [Conventional Commits](https://www.conventionalcommits.org/) with the iteration as scope, for example `feat(iteration-4): keep comments with moved nodes`.
 3. Make sure `./mvnw verify` passes locally and in CI (Linux).
 4. Describe what changed, why, and how it was verified.
+5. Once it is on `main`, delete the branch locally and on GitHub.
