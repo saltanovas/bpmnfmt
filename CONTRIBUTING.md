@@ -33,6 +33,7 @@ public record ControlFlowEdge(
 
 - Indent with four spaces, and lines are at most 100 characters.
 - If a list of arguments or parameters doesn't fit on one line, put each one on its own line, with the closing `)` on a line of its own.
+- The same goes for conditions: if `a && b && c` doesn't fit, each condition goes on its own line, starting with `&&` or `||`.
 - No blank line right after `{` or right before `}`.
 
 To get the same formatting while you type, import that file into Eclipse, or into IntelliJ with the "Eclipse Code Formatter" plugin.

@@ -63,7 +63,9 @@ record SourceText(String text, boolean byteOrderMark) {
     }
 
     private static boolean startsWithUtf8Bom(byte[] bytes) {
-        return bytes.length >= 3 && bytes[0] == UTF8_BOM[0] && bytes[1] == UTF8_BOM[1]
+        return bytes.length >= 3
+            && bytes[0] == UTF8_BOM[0]
+            && bytes[1] == UTF8_BOM[1]
             && bytes[2] == UTF8_BOM[2];
     }
 
@@ -72,8 +74,10 @@ record SourceText(String text, boolean byteOrderMark) {
         if (bytes.length >= 2) {
             int first = bytes[0] & 0xFF;
             int second = bytes[1] & 0xFF;
-            return (first == 0xFE && second == 0xFF) || (first == 0xFF && second == 0xFE)
-                || first == 0 || second == 0;
+            return (first == 0xFE && second == 0xFF)
+                || (first == 0xFF && second == 0xFE)
+                || first == 0
+                || second == 0;
         }
         return false;
     }
