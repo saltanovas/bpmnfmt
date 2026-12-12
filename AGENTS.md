@@ -1,30 +1,30 @@
 # Instructions for AI coding agents
 
-These rules apply to every automated change. [ARCHITECTURE.md](ARCHITECTURE.md) is the source of truth; read the sections relevant to your task first. [CONTRIBUTING.md](CONTRIBUTING.md) covers commands and code style.
+These rules apply to every change made by an AI agent. [ARCHITECTURE.md](ARCHITECTURE.md) is the main spec: read the parts that matter for your task first. [CONTRIBUTING.md](CONTRIBUTING.md) explains the commands and code style.
 
-## Scope
+## What to work on
 
-- Work on the current iteration only (ARCHITECTURE.md §8 and the status in README.md).
-- Reuse what exists. Implement the smallest complete solution.
-- Do not create empty modules or packages, placeholder classes, speculative interfaces or options, or infrastructure for later iterations.
-- Do not implement deferred functionality (ARCHITECTURE.md §11), including embedded Groovy formatting.
-- If the architecture cannot support a requirement, say so and propose a revision. Do not work around it silently.
+- Work only on the current iteration. You'll find it in ARCHITECTURE.md §8 and the status table in README.md.
+- Look at what exists and reuse it. Build the smallest thing that fully does the job.
+- Don't add anything "for later": no empty modules or packages, placeholder classes, unused interfaces or options.
+- Don't build postponed features (ARCHITECTURE.md §11), such as formatting Groovy scripts.
+- If the architecture can't support what's asked, say so and suggest a change. Don't quietly work around it.
 
-## Boundaries
+## Hard rules
 
-- **Java 17 is fixed.** No APIs or dependencies that need a newer runtime.
-- **Operaton is read-only.** Parse with the Operaton BPMN Model API and keep its types inside the model and graph modules. Never write documents with its serializer: change documents by moving or replacing ranges of the original text, and validate every result (ADR 0001).
-- **Refuse unsafe input** (schema-invalid, DOCTYPE, unsupported encodings) with a clear error, and leave the file untouched.
-- **Keep sequence-flow order.** Never change the relative order of sequence flows within a scope: the engine evaluates exclusive gateway conditions in that order.
-- **Minimal dependencies**, established libraries, no application frameworks such as Spring.
-- **Untrusted input.** Never execute embedded scripts or send BPMN content to external services.
-- **Cross-platform.** Use `Path` and `Files`, start processes with argument arrays, and handle CRLF, BOM and non-ASCII text.
+- **Java 17.** Don't use anything that needs a newer Java version.
+- **Operaton only reads.** Use Operaton to read and understand BPMN files, and keep its classes inside the model and graph modules. Never let it write a file. To change a file, cut and paste pieces of the original text, then check the result ([ADR 0001](docs/decisions/0001-source-preserving-xml-rewriting.md) explains why).
+- **Refuse unsafe files** (files that break BPMN rules, contain a `DOCTYPE`, or aren't UTF-8) with a clear error, and leave them unchanged.
+- **Never change the order of sequence flows** within a process or subprocess. The engine checks gateway conditions in that order, so changing it changes what the process does.
+- **Few dependencies.** Prefer well-known libraries. No frameworks such as Spring.
+- **BPMN files are untrusted.** Never run scripts from them, and never send their content to outside services.
+- **Cross-platform.** Use `Path` and `Files`, pass program arguments as a list, and handle Windows line endings, byte order marks and non-English text.
 
-## Finishing
+## Before you finish
 
-- Back every behaviour with tests; whole documents go in `fixtures/`. Never remove valid regression coverage.
-- Run `./mvnw spotless:apply`, then `./mvnw verify`. It must pass. Never suppress warnings to make it pass.
-- Remove superseded code, unused dependencies, debugging output and abandoned experiments.
-- Keep documentation true to what is implemented, and add new constraints to `docs/known-limitations.md`.
-- Commit with Conventional Commits, scoped by iteration: `feat(iteration-N): summary`.
-- Report unresolved issues and partial support explicitly. Never call a partly implemented feature supported.
+- Add tests for every behaviour. Whole example files go in `fixtures/`. Never delete working tests to make code simpler.
+- Run `./mvnw spotless:apply`, then `./mvnw verify`. It must pass. Don't silence warnings to make it pass.
+- Remove code you replaced, unused dependencies, debug output and failed experiments.
+- Make sure the docs describe what the code really does. Add anything bpmnfmt can't do to `docs/known-limitations.md`.
+- Commit as `feat(iteration-N): summary`.
+- Say clearly what isn't finished or only partly works. Never call a half-done feature supported.

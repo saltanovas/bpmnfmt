@@ -1,77 +1,81 @@
-# Iteration 0: technical validation
+# Iteration 0: checking the risky parts first
 
-Status: complete, 10 December 2026. Reproduce with `experiments/iteration-0` (`mvn -B clean test` on Java 17).
+Status: done, 10 December 2026.
 
-A one-off check, before Iteration 1, of the riskiest technical assumptions in `ARCHITECTURE.md`. Ran on macOS with Temurin 17, using four synthetic fixtures and generated documents of up to 8,002 flow nodes.
+Before writing real code, we tried out the parts of the plan most likely to fail, with small throwaway experiments. They live in `experiments/iteration-0` and can be re-run with `mvn -B clean test` on Java 17. We tested on a Mac, using a few hand-made BPMN files and generated ones with up to 8,000 elements.
 
-## Decisions
+This page explains what we found and what we decided because of it.
 
-| Topic | Decision |
+## Summary of decisions
+
+| Question | What we decided |
 |---|---|
-| BPMN model | Operaton BPMN Model API 2.2.2, read-only. Camunda 7 Community reached end of life with 7.24.0. |
-| XML writing | Move ranges of the original source text; never use the model API's writer ([ADR 0001](decisions/0001-source-preserving-xml-rewriting.md)). |
-| Declaration order | Flow nodes first, in graph order; other flow elements after them in their original relative order. |
-| Ordering algorithm | Deferred-join depth-first walk, ported from the Python prototype. No post-dominators. |
-| Schema-invalid input | Refused. |
-| Layout | ELK, given nodes in graph order; `xbase.lib` pinned to 2.42.0. |
-| Spotless | Built-in `nativeCmd` step; no custom adapter. |
-| Editors | Start the CLI per request; no persistent process. |
-| Groovy formatting | Deferred ([known limitations](known-limitations.md)). |
+| Which library reads BPMN? | Operaton, not Camunda 7. Camunda 7's free edition stopped getting updates in October 2025; Operaton is its open-source continuation. |
+| How do we save changed files? | By editing the original text, never by letting the library regenerate the XML. See [ADR 0001](decisions/0001-source-preserving-xml-rewriting.md). |
+| In what order do elements go? | Tasks, events and gateways first, in reading order. Sequence flows (the arrows) after them, in the order they already had. |
+| How do we work out reading order? | Walk the process from the start, branch by branch, and only place a step once every branch leading into it is placed. Ported from an earlier Python prototype. |
+| What about files that break BPMN rules? | We refuse them with a clear error and leave the file alone. |
+| What draws the diagram layout? | ELK, an existing layout library. |
+| How do other projects use bpmnfmt in their build? | Through Spotless's existing "run an external command" feature. No special plugin needed. |
+| Formatting Groovy scripts inside BPMN? | Postponed. See [known limitations](known-limitations.md). |
 
-## Findings
+## What we found
 
-### XML writing
+### Saving files
 
-- The model API's writer is unusable for a formatter. On an unchanged document it adds schema default attributes, sorts attributes, and inserts blank lines, more on every round trip (116 → 232 → 348 lines).
-- Source-preserving rewriting works. Woodstox gives exact element offsets. Moving each flow node as one text chunk keeps every other byte unchanged (attribute order, escaping, CDATA, comments, CRLF, BOM), and is deterministic and idempotent.
-- The JDK's built-in StAX parser reports wrong character offsets, so it cannot be used.
-- `getModelElementsByType` is quadratic (7 to 29 s on 8,002 nodes). Walking the scopes takes well under a second.
-- `DOCTYPE` is refused by both parsers, so external entities and entity bombs never run.
+Letting Operaton regenerate the XML changes the whole file even when nothing changed: it adds attributes, sorts them, and adds blank lines on every save. That would make Git diffs useless, so we edit the original text instead. The details and an example are in [ADR 0001](decisions/0001-source-preserving-xml-rewriting.md).
 
-### Ordering
+Editing the text works well. We moved tasks around and everything else stayed byte for byte the same, including comments, Windows line endings and non-English characters. Running it twice gives the same result as running it once.
 
-- JGraphT covers strongly connected components but has no dominator algorithm. None is needed.
-- The deferred-join walk places a shared continuation after every branch that leads into it, without detecting convergence explicitly.
-- The Python prototype `bpmn-formatter` had reached the same design. Its 28 fixtures and expected orders were imported. The Iteration 0 prototype matched 23 of them; the other five need refinements planned for Iteration 5.
-- Ideas taken from the Python prototype: the lane branch key, first diagram wins, back edges found by topology, comment attachment, input refusals and an independent validator.
-- Not taken: keeping sequence flows in their original slots, dominators, a hand-written tokenizer, and TypeScript as the core language.
+Two smaller findings:
 
-### Layout
+- Java's built-in XML reader reports slightly wrong positions in the text, so we can't use it to find where elements start and end. Woodstox reports them correctly.
+- One Operaton method, `getModelElementsByType`, gets very slow on big files (up to 29 seconds on 8,000 elements). Going through the process step by step instead takes under a second.
 
-- ELK runs from plain Maven dependencies, without OSGi. It needs the undeclared `xbase.lib`, pinned to 2.42.0 because later versions need Java 21.
-- The output is orthogonal, free of overlaps, deterministic and idempotent. Laying out a reordered document gives identical geometry, so layout and XML ordering cannot undo each other.
-- Still needed for BPMN (Iteration 9): lanes, event subprocess placement, gateway exit sides, and labels. See `docs/iteration-0/elk-layout-comparison.jpg`.
+### Reading order
 
-### Performance
+A process is a graph: steps connected by arrows. To put steps in reading order, we walk that graph. The tricky part is where branches join again. We want the joining step to come after all the branches, not in the middle of them.
 
-| Flow nodes | Size | Reorder | Layout |
+The rule that solves it: only place a step once everything leading into it has been placed. The earlier Python prototype `bpmn-formatter` arrived at the same rule. We copied its 28 test files with their expected orders. Our first attempt got 23 of them right; the remaining 5 need small refinements planned for Iteration 5.
+
+We also took a few more ideas from the Python prototype: use the drawn position of arrows to decide which branch comes first, detect loops from the connections rather than the drawing, keep a comment together with the element below it, and double-check every result before saving.
+
+### Diagram layout
+
+ELK can lay out a BPMN diagram with straight, right-angled arrows and no overlapping shapes, and it gives the same result every time. It works on Java 17 as long as we pin one of its helper libraries (`xbase.lib`) to version 2.42.0, because newer versions need Java 21.
+
+It doesn't understand BPMN-specific things: pools and lanes, where event subprocesses go, which side a gateway's arrows leave from, and where labels go. Those need our own code in Iteration 9. A rendered example is in `docs/iteration-0/elk-layout-comparison.jpg`.
+
+### Speed
+
+| Elements | File size | Reorder | Layout |
 |---|---|---|---|
-| 402 | 182 KB | 66 ms | 103 ms |
-| 2,002 | 922 KB | 182 ms | 335 ms |
-| 8,002 | 3.7 MB | 440 ms | 878 ms |
+| 400 | 182 KB | 0.07 s | 0.10 s |
+| 2,000 | 922 KB | 0.18 s | 0.34 s |
+| 8,000 | 3.7 MB | 0.44 s | 0.88 s |
 
-Time grows linearly. One CLI run from a cold start takes about 250 ms.
+Time grows in proportion to file size. Starting the command-line tool from scratch takes about a quarter of a second, which is fine for editors to call on every save.
 
-### Groovy formatting
+### Groovy scripts
 
-Groovy-Eclipse, the only usable formatter, re-indents code but does not normalise spacing. It needs a 71 MB download on first use and is hard to embed outside the Spotless plugins. Deferred.
+The only usable Groovy formatter (Groovy-Eclipse) fixes indentation but not spacing, so `if(x){` stays as it is. It also downloads 71 MB on first use and is hard to use outside Spotless. We postponed this feature.
 
-### Spotless
+### Using bpmnfmt from another project's build
 
-A consumer project formatted `.bpmn` files through `nativeCmd` and a stdin-to-stdout entry point: `check` failed, `apply` fixed, `check` passed. `nativeCmd` passes only the content, not the path, so configuration must go in arguments.
+We set up a test project that formats its `.bpmn` files with Spotless, by calling a small program that reads a file and prints the formatted version. Checking, fixing and re-checking all worked. One catch: Spotless only passes the file's content, not its name, so any settings have to be passed as arguments.
 
 ### Camunda Modeler
 
-- Saving in Modeler keeps our flow-node and sequence-flow order.
-- Modeler itself drops comments in processes, turns CDATA into escaped text and writes `&` as `&#38;`.
-- A plugin can reach the CLI only through its main-process menu part and a localhost bridge. That is undocumented behaviour, so Iteration 15 should start with a spike.
+- When Modeler saves a file we formatted, our order survives.
+- Modeler changes some things on its own, whatever we do: it removes comments inside processes and rewrites some special characters.
+- A Modeler plugin can only call our tool in an indirect way that Modeler doesn't officially support. Iteration 15 should try it on a fixed Modeler version first.
 
 ### Licences
 
-Operaton, Woodstox: Apache-2.0. JGraphT: LGPL-2.1 or EPL-2.0. ELK: EPL-2.0. None blocks an Apache-2.0 release; EPL notices are needed when distributing.
+All libraries we use (Apache 2.0, EPL 2.0, LGPL) allow us to release bpmnfmt under Apache 2.0. EPL libraries need a notice when we distribute them.
 
-## Not validated
+## What we didn't check
 
-- Camunda Modeler was researched, not run.
-- No engine run proved runtime behaviour unchanged; checks were structural.
-- Pools and lanes layout, XML re-indentation and Groovy re-insertion were not prototyped.
+- We read Camunda Modeler's source code but didn't run a plugin in it.
+- We didn't run reordered processes on a real engine. We only checked that the structure stayed the same.
+- We didn't try laying out pools and lanes, re-indenting XML, or putting formatted Groovy back into the file.

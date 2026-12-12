@@ -1,36 +1,61 @@
 # Contributing
 
-## Setup
+## What you need
 
-- **JDK 17 exactly.** The build refuses other JDKs, because the pinned analysis and formatting tools must behave the same for everyone. The libraries run on Java 17 and newer.
-- **Maven** comes from the wrapper: `./mvnw`, or `mvnw.cmd` on Windows.
+- **JDK 17, exactly.** The build stops with an error on any other version. That's because some of our checking tools only work on 17, and we want everyone's build to behave the same. (bpmnfmt itself runs on Java 17 or newer.)
+- **Maven** is downloaded automatically by the wrapper. Use `./mvnw`, or `mvnw.cmd` on Windows.
 
-## Commands
+## Everyday commands
 
-| Task | Command |
+| To do this | Run |
 |---|---|
-| Full build: compile, analysis, tests, format check | `./mvnw verify` |
-| One module | `./mvnw -pl fixtures verify` |
-| Format Java code | `./mvnw spotless:apply` |
+| Build, run all checks and tests | `./mvnw verify` |
+| Build and test one module only | `./mvnw -pl fixtures verify` |
+| Fix code formatting | `./mvnw spotless:apply` |
 
 ## Code style
 
-- **Formatting** follows the Eclipse profile [`config/eclipse-formatter.xml`](config/eclipse-formatter.xml), applied by Spotless. The layout is close to Kotlin's: four-space indentation and continuation, 100 columns, and once a list of arguments, parameters or record components wraps, one item per line with the closing parenthesis on its own line. No blank line follows an opening brace or precedes a closing one, so a class body starts directly with its first member, annotation or comment. Import the profile into Eclipse, or IntelliJ with the Eclipse Code Formatter plugin, to format while editing.
-- **Checkstyle** ([`config/checkstyle.xml`](config/checkstyle.xml)) checks only what a formatter cannot fix, such as naming and star imports.
-- **Error Prone and NullAway** run during compilation. Mark every package `@NullMarked` in its `package-info.java`.
-- Every warning or violation fails the build. Tool versions are pinned to the last ones that run on Java 17; do not upgrade them.
+**Formatting is automatic.** Run `./mvnw spotless:apply` and your code is formatted. The build fails if you forget. The rules live in [`config/eclipse-formatter.xml`](config/eclipse-formatter.xml) and look a lot like Kotlin's style:
+
+```java
+public record ControlFlowEdge(
+    String id,
+    String source,
+    String target,
+    Kind kind,
+    int declarationIndex
+) {
+    public boolean isSelfLoop() {
+        return source.equals(target);
+    }
+}
+```
+
+- Indent with four spaces, and lines are at most 100 characters.
+- If a list of arguments or parameters doesn't fit on one line, put each one on its own line, with the closing `)` on a line of its own.
+- No blank line right after `{` or right before `}`.
+
+To get the same formatting while you type, import that file into Eclipse, or into IntelliJ with the "Eclipse Code Formatter" plugin.
+
+**Other checks** run during the build, and any problem fails it:
+
+- **Checkstyle** ([`config/checkstyle.xml`](config/checkstyle.xml)) checks things a formatter can't fix, such as naming and `import x.*`.
+- **Error Prone** catches common Java bugs.
+- **NullAway** catches possible null pointer errors. Every package needs `@NullMarked` in its `package-info.java` for this to work.
+
+Don't upgrade these tools. Their newer versions need Java 21.
 
 ## Rules
 
-- Work one iteration at a time ([ARCHITECTURE.md](ARCHITECTURE.md) §8–§9). Add no modules, packages or abstractions before the iteration that needs them.
-- Back behaviour with tests (JUnit 5, AssertJ). Whole documents go in [`fixtures/`](fixtures/README.md) and must be synthetic.
-- Keep code cross-platform: use `Path` and `Files`, start processes with argument arrays, and keep `.bpmn` files byte-exact.
-- Record new constraints in [docs/known-limitations.md](docs/known-limitations.md), and significant decisions as an ADR in `docs/decisions/`.
+- Work on one iteration at a time (see [ARCHITECTURE.md](ARCHITECTURE.md) §8). Don't add code "for later".
+- Every change needs tests. Whole example BPMN files go in [`fixtures/`](fixtures/README.md), and must be made up, never real company files.
+- Code must work on Linux, macOS and Windows: use `Path` and `Files` for file paths, and pass program arguments as a list, never as one shell string.
+- If you find something bpmnfmt can't do, add it to [known limitations](docs/known-limitations.md). Write important decisions down in `docs/decisions/`.
 
 ## Workflow
 
-1. Branch from `main`, one iteration or feature per branch, including its tests, docs and cleanup.
-2. Write [Conventional Commits](https://www.conventionalcommits.org/) with the iteration as scope, for example `feat(iteration-4): keep comments with moved nodes`.
-3. Make sure `./mvnw verify` passes locally and in CI (Linux).
-4. Describe what changed, why, and how it was verified.
-5. Once it is on `main`, delete the branch locally and on GitHub.
+1. Create a branch from `main` for one iteration or feature. Include its tests, docs, and removal of any code it replaces.
+2. Write commit messages like `feat(iteration-4): keep comments with moved tasks` ([Conventional Commits](https://www.conventionalcommits.org/), with the iteration as the scope).
+3. Make sure `./mvnw verify` passes on your machine and in CI.
+4. Explain what changed, why, and how you checked it.
+5. Once it's on `main`, delete the branch, both locally and on GitHub.

@@ -2,22 +2,22 @@
 
 🏴‍☠ rebel against messy bpmn
 
-Java 17 libraries and tools for BPMN 2.0 files used with Camunda 7 and Operaton: XML formatting in reading order, visual layout, linting, visual diff, and integrations for Spotless, the CLI, VS Code and Camunda Modeler.
+Tools that tidy up BPMN files for Camunda 7 and Operaton. The goal: when you open a `.bpmn` file, the XML reads in the same order as the process, the diagram is neatly laid out, and Git diffs show only real changes. Planned features include XML formatting, diagram layout, linting and a visual diff, usable from the command line, Spotless, VS Code and Camunda Modeler.
 
 ## Status
 
-Early development. **No formatting, layout or linting is available yet.**
+Early development. **Nothing is usable yet.** So far we have the groundwork:
 
-| Iteration | State |
+| Step | State |
 |---|---|
-| 1. Repository foundation | Done |
-| 2. BPMN model: safe reading, source positions, scopes | Done |
-| 3. Graph: control flow per scope, loops, deferred-join traversal | Done |
-| 4. Basic XML formatter | Next |
+| 1. Project setup | Done |
+| 2. Reading BPMN files safely | Done |
+| 3. Understanding how a process flows | Done |
+| 4. First version of the XML formatter | Next |
 
 ## Building
 
-Needs JDK 17. Maven comes with the wrapper.
+You need JDK 17. Maven is downloaded automatically.
 
 ```bash
 ./mvnw verify
@@ -26,7 +26,7 @@ Needs JDK 17. Maven comes with the wrapper.
 ## Documentation
 
 - [Architecture and roadmap](ARCHITECTURE.md)
-- [Contributing](CONTRIBUTING.md)
+- [How to contribute](CONTRIBUTING.md)
 - [Known limitations](docs/known-limitations.md)
-- [Iteration 0 technical validation](docs/iteration-0-technical-validation.md)
+- [Iteration 0: checking the risky parts first](docs/iteration-0-technical-validation.md)
 - [Decision records](docs/decisions/)

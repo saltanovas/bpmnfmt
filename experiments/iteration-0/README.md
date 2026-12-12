@@ -1,18 +1,18 @@
 # Iteration 0 experiments
 
-Throwaway spikes behind `docs/iteration-0-technical-validation.md`. Not part of the build. Delete once Iterations 4 and 8 have taken over what they validate.
+Throwaway experiments we used to try out risky ideas before building the real thing. Results are in [`docs/iteration-0-technical-validation.md`](../../docs/iteration-0-technical-validation.md). This folder is not part of the build. Delete it once the XML formatter (Iteration 4) and the layout (Iteration 8) are done.
 
-Run on Java 17: `mvn -B clean test`.
+To run them, use Java 17: `mvn -B clean test`.
 
-| Experiment | Validates |
+| Experiment | What it checks |
 |---|---|
-| `SourceTreeExperiment` | Woodstox gives exact element offsets |
-| `SourcePreservingReorderExperiment` | Reordering preserves bytes, CRLF, BOM and non-ASCII, and is idempotent |
-| `DeclarationOrderingExperiment` | Ordering of branches, joins, loops, boundary events and multiple starts |
-| `ElkLayoutExperiment` | ELK layout is orthogonal, free of overlaps, deterministic and idempotent |
-| `XmlSecurityExperiment` | No DOCTYPE or entity processing |
-| `InvalidInputExperiment` | Operaton rejects broken references and schema violations |
-| `PythonParityExperiment` | Prints the comparison with the Python prototype's 28 expected orders |
-| `PerformanceExperiment` | Timings up to 8,000 flow nodes |
+| `SourceTreeExperiment` | Woodstox reports exactly where each element starts and ends |
+| `SourcePreservingReorderExperiment` | Moving elements leaves everything else untouched, and running twice changes nothing more |
+| `DeclarationOrderingExperiment` | Reading order for branches, joins, loops, boundary events and several start events |
+| `ElkLayoutExperiment` | ELK draws a tidy diagram, and the same one every time |
+| `XmlSecurityExperiment` | Files can't make the parser load other files or expand entities |
+| `InvalidInputExperiment` | Operaton refuses broken files |
+| `PythonParityExperiment` | Prints how our ordering compares with the Python prototype's 28 examples |
+| `PerformanceExperiment` | Timings for files with up to 8,000 elements |
 
-`StdinFormat` is the stdin-to-stdout entry point used for the Spotless check.
+`StdinFormat` is a tiny program that reads a file from input and prints it formatted. We used it to try Spotless.

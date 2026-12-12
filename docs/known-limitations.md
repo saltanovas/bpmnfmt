@@ -1,41 +1,41 @@
 # Known limitations
 
-Constraints that limit bpmnfmt, and work deliberately put off. Each entry says where it was found. Remove an entry only when it is resolved, and say how in the commit.
+Things bpmnfmt can't do, or that we decided to leave for later. Each entry says when we found it. When one gets fixed, remove it and mention it in the commit.
 
-## Deferred
+## Postponed
 
-- **Embedded Groovy formatting** is not planned in any iteration (decided 10 December 2026). Groovy-Eclipse, the only usable formatter, re-indents but does not normalise spacing, so `ARCHITECTURE.md` §2.3 cannot be met. It also needs a 71 MB download and is hard to embed outside Spotless. Scripts are still preserved byte for byte. Revisit with a newer formatter, or accept indentation-only formatting. (Iteration 0)
+**Formatting Groovy scripts inside BPMN.** Not planned for now (decided 10 December 2026). The only usable Groovy formatter fixes indentation but not spacing, so it can't produce the result the spec asks for. It also downloads 71 MB on first use. Scripts are still kept exactly as written. We might revisit this if a better formatter appears, or if indentation-only formatting turns out to be enough. *(Iteration 0)*
 
-## Input
+## Files we refuse
 
-- **Schema-invalid documents are refused**, with the file and line, and left unchanged (decided 10 December 2026). The engine refuses them at deployment, and Camunda Modeler never writes them. A lenient read path may come with linting. (Iteration 0)
-- **Only UTF-8 is accepted**, with or without a byte order mark. (Iteration 2)
-- **Schema errors give a line but no column**, because Operaton's messages carry only the line. (Iteration 2)
-- **Ad-hoc subprocesses are not modelled by Operaton**, so their contents cannot be ordered. (Iteration 0)
+- **Files that break BPMN rules**, even if they are valid XML. For example, a `<bpmn:message>` placed after the diagram section. We report the file and line, and leave it unchanged. The Camunda engine rejects such files anyway, and Camunda Modeler never creates them (decided 10 December 2026). *(Iteration 0)*
+- **Files not in UTF-8.** Camunda Modeler always saves UTF-8, so this should rarely matter. *(Iteration 2)*
 
-## Implementation
+## Other limits
 
-- **The model API's writer is never used.** It adds default attributes, sorts attributes and multiplies blank lines; bpmnfmt moves source text instead (ADR 0001). (Iteration 0)
-- **`getModelElementsByType` is quadratic** in document size. Walk scopes instead. (Iteration 0)
+- **BPMN errors show a line number but no column**, because Operaton only reports the line. *(Iteration 2)*
+- **Ad-hoc subprocesses can't be reordered.** Operaton doesn't know this element type, because Camunda never supported running it. *(Iteration 0)*
+- **We never let Operaton write files**, because it changes far more than we asked. See [ADR 0001](decisions/0001-source-preserving-xml-rewriting.md). *(Iteration 0)*
+- **Don't use Operaton's `getModelElementsByType` on whole files.** It gets very slow on big files. Walk the process instead. *(Iteration 0)*
 
-## Layout
+## Diagram layout
 
-- **ELK has no swimlanes.** Pools and lanes need BPMN-specific handling; this is the largest layout risk. (Iteration 0, for Iteration 9)
-- **ELK needs BPMN adjustments** for event subprocess placement, gateway exit sides and labels. (Iteration 0, for Iteration 9)
-- **`xbase.lib` is pinned to 2.42.0.** ELK needs it without declaring it, and 2.43.0+ needs Java 21. (Iteration 0)
+- **Pools and lanes aren't supported by ELK**, the layout library. We'll need our own code for them. This is the biggest open risk for layout. *(Iteration 0, to solve in Iteration 9)*
+- **ELK needs BPMN-specific fixes** for event subprocesses, gateway arrows and labels. *(Iteration 0, to solve in Iteration 9)*
+- **One of ELK's helper libraries, `xbase.lib`, is pinned to 2.42.0.** ELK needs it but doesn't say so, and newer versions need Java 21. *(Iteration 0)*
 
 ## Integrations
 
-- **Camunda Modeler** drops comments in processes, turns CDATA into escaped text and writes `&` as `&#38;` when saving. Our ordering survives a save. (Iteration 0)
-- **The Modeler plugin bridge relies on undocumented behaviour**: a localhost bridge from the menu part. Confirm on a pinned Modeler version. (Iteration 0, for Iteration 15)
-- **Spotless `nativeCmd` passes content, not the file path**, so configuration goes in arguments. (Iteration 0, for Iteration 7)
+- **Camunda Modeler changes files when it saves them**: it removes comments inside processes and rewrites some special characters. Our order survives. *(Iteration 0)*
+- **A Modeler plugin can only reach bpmnfmt in an unofficial way.** We need to try it on a fixed Modeler version first. *(Iteration 0, for Iteration 15)*
+- **Spotless passes only the file's content to external tools, not its name**, so settings have to be passed as arguments. *(Iteration 0, for Iteration 7)*
 
-## Build
+## Building
 
-- **The build needs JDK 17 exactly.** Error Prone 2.42.0 and Checkstyle 12.3.1 are the last versions for Java 17; Eclipse formatter 4.41 is pinned too. Moving the build JDK to 21 would allow upgrades without changing the Java 17 runtime target. (Iteration 1)
-- **NullAway runs without JSpecify mode**, which needs JDK 22+. `@NullMarked` and `@Nullable` still apply. (Iteration 1)
-- **CI runs on Linux only** (decided 10 December 2026). Iterations 1 to 3 also passed on macOS and Windows; since then those rely on the cross-platform coding rules and local builds.
+- **The build needs exactly JDK 17.** Some build tools (Error Prone, Checkstyle) have newer versions that need Java 21, so we stay on the last versions that work with 17. If we ever build with JDK 21, we can upgrade them. bpmnfmt itself would still run on Java 17. *(Iteration 1)*
+- **NullAway, our null checker, runs in its older mode.** Its newer mode needs JDK 22. *(Iteration 1)*
+- **CI only runs on Linux** (decided 10 December 2026, to keep it fast). Iterations 1 to 3 also passed on macOS and Windows. Since then we rely on writing cross-platform code and on local builds.
 
-## Not verified
+## Not checked yet
 
-- Runtime equivalence on an engine. Reordering was checked structurally only.
+- That reordered processes behave the same when run on an engine. So far we only checked that the structure stays the same.
