@@ -11,8 +11,8 @@ Early development. **Nothing is usable yet.** So far we have the groundwork:
 | Step | State |
 |---|---|
 | 1. Project setup | Done |
-| 2. Reading BPMN files safely | Done |
-| 3. Understanding how a process flows | Done |
+| 2. Reading BPMN files safely ([bpmn-model](modules/bpmn-model/README.md)) | Done |
+| 3. Understanding how a process flows ([bpmn-graph](modules/bpmn-graph/README.md)) | Done |
 | 4. First version of the XML formatter | Next |
 
 ## Building
