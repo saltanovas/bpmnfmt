@@ -938,7 +938,7 @@ Write documents by moving or replacing ranges of the original source text instea
 - Visual formatting replaces only diagram geometry.
 - Every result is re-parsed and checked by an independent validator before it is returned.
 
-The approach follows the earlier Python prototype (`bpmn-formatter`). Port its ideas, not its code (see `docs/python-formatter-port-evaluation.md`).
+The approach follows the earlier Python prototype (`bpmn-formatter`). Port its ideas, not its code (see `docs/iteration-0-technical-validation.md`).
 
 Avoid `getModelElementsByType` on whole documents, because it is quadratic in document size. Walk scopes and diagram planes instead.
 

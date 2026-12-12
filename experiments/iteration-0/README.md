@@ -1,22 +1,18 @@
 # Iteration 0 experiments
 
-Throwaway validation spikes behind `docs/iteration-0-technical-validation.md`. This is not a product module and is not part of any build. Delete it once Iterations 4 (XML formatter) and 8 (visual formatting) have taken over the validated approaches.
+Throwaway spikes behind `docs/iteration-0-technical-validation.md`. Not part of the build. Delete once Iterations 4 and 8 have taken over what they validate.
 
-Run the experiments with a Java 17 JDK:
-
-```bash
-mvn -B clean test
-```
+Run on Java 17: `mvn -B clean test`.
 
 | Experiment | Validates |
 |---|---|
 | `SourceTreeExperiment` | Woodstox gives exact element offsets |
-| `SourcePreservingReorderExperiment` | Graph-ordered declarations, byte preservation, idempotence, CRLF, BOM, non-ASCII |
-| `DeclarationOrderingExperiment` | Branch, convergence, loop, boundary and multi-start ordering with JGraphT |
-| `ElkLayoutExperiment` | Orthogonal, non-overlapping, deterministic, idempotent ELK layout written back into DI |
-| `XmlSecurityExperiment` | No DOCTYPE, external entity or entity expansion processing |
+| `SourcePreservingReorderExperiment` | Reordering preserves bytes, CRLF, BOM and non-ASCII, and is idempotent |
+| `DeclarationOrderingExperiment` | Ordering of branches, joins, loops, boundary events and multiple starts |
+| `ElkLayoutExperiment` | ELK layout is orthogonal, free of overlaps, deterministic and idempotent |
+| `XmlSecurityExperiment` | No DOCTYPE or entity processing |
 | `InvalidInputExperiment` | Operaton rejects broken references and schema violations |
-| `PythonParityExperiment` | Prints how the prototype's ordering compares with the Python bpmn-formatter's 28 expected orders (copied to `src/test/resources/python-fixtures`) |
+| `PythonParityExperiment` | Prints the comparison with the Python prototype's 28 expected orders |
 | `PerformanceExperiment` | Timings up to 8,000 flow nodes |
 
-`StdinFormat` is the stdin-to-stdout entry point used for the Spotless `nativeCmd` check.
+`StdinFormat` is the stdin-to-stdout entry point used for the Spotless check.
