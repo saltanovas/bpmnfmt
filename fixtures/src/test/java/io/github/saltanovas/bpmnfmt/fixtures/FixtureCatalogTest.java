@@ -32,7 +32,6 @@ import tools.jackson.databind.json.JsonMapper;
  * {@code invalid/} must be schema-valid, and every fixture inside it must be refused.
  */
 class FixtureCatalogTest {
-
     private static final Path ROOT = Path.of("").toAbsolutePath();
     private static final String INPUT = "input.bpmn";
     private static final String EXPECTED_ORDER = "expected-order.json";

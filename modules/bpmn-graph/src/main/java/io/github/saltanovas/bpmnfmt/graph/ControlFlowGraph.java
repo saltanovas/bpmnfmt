@@ -39,7 +39,6 @@ import org.operaton.bpm.model.bpmn.instance.SubProcess;
  * ordering.
  */
 public final class ControlFlowGraph {
-
     private final Scope scope;
     private final Map<String, FlowNode> nodes;
     private final Map<String, Integer> declarationIndex;

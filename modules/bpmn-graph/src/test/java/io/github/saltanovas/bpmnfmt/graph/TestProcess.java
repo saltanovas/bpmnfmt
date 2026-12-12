@@ -17,7 +17,6 @@ import java.util.Map;
  * they are added.
  */
 final class TestProcess {
-
     private final Map<String, String> nodes = new LinkedHashMap<>();
     private final Map<String, String> attachedTo = new LinkedHashMap<>();
     private final List<String[]> flows = new ArrayList<>();

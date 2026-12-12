@@ -13,7 +13,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
 class DeferredJoinTraversalTest {
-
     @Test
     void followsEachBranchCompletelyBeforeTheSharedContinuation() {
         // The specification's example: D is shared by both branches, so it follows both.

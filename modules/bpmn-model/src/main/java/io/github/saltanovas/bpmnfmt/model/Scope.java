@@ -32,7 +32,6 @@ public record Scope(
     List<FlowNode> flowNodes,
     List<SequenceFlow> sequenceFlows
 ) {
-
     /** Copies the lists so the scope stays immutable. */
     public Scope {
         flowNodes = List.copyOf(flowNodes);

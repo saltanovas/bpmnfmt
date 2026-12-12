@@ -10,7 +10,6 @@ import org.operaton.bpm.model.bpmn.instance.ScriptTask;
  * syntax. Scripts are never executed or parsed as code.
  */
 class EmbeddedScriptPreservationTest {
-
     private static final String FIXTURE = "embedded-groovy/listeners-and-script-tasks";
 
     @Test

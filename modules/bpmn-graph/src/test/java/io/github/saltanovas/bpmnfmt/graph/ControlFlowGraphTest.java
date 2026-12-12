@@ -14,7 +14,6 @@ import org.operaton.bpm.model.bpmn.instance.FlowNode;
 import org.operaton.bpm.model.bpmn.instance.SequenceFlow;
 
 class ControlFlowGraphTest {
-
     static List<String> validFixtures() throws Exception {
         return Fixtures.valid().toList();
     }

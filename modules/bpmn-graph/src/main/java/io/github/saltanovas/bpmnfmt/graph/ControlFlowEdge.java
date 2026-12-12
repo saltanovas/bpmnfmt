@@ -22,7 +22,6 @@ public record ControlFlowEdge(
     Kind kind,
     int declarationIndex
 ) {
-
     /** What an edge represents. */
     public enum Kind {
         /** A {@code sequenceFlow}. */

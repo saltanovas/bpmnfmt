@@ -29,7 +29,6 @@ import org.operaton.bpm.model.xml.instance.ModelElementInstance;
  * is never used to write the document, because its serializer is lossy (ADR 0001).
  */
 public final class BpmnDocument {
-
     private static final Pattern SCHEMA_ERROR = Pattern
         .compile("Line=(\\d+):\\s*(.*)", Pattern.DOTALL);
 

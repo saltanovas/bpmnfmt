@@ -24,7 +24,6 @@ import org.jspecify.annotations.Nullable;
  * ever expanded and nothing is fetched.
  */
 final class SourceIndex {
-
     static final String BPMN_NAMESPACE = "http://www.omg.org/spec/BPMN/20100524/MODEL";
 
     private final Map<String, SourceSpan> spansById;

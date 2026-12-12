@@ -8,7 +8,6 @@ import org.jspecify.annotations.Nullable;
  * not valid against the BPMN schema. The input must be left unchanged.
  */
 public final class BpmnDocumentException extends RuntimeException {
-
     private static final long serialVersionUID = 1L;
 
     private final int line;

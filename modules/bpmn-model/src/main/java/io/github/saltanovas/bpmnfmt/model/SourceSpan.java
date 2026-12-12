@@ -10,7 +10,6 @@ package io.github.saltanovas.bpmnfmt.model;
  *            index after the last character
  */
 public record SourceSpan(int start, int end) {
-
     /** Rejects negative or reversed ranges. */
     public SourceSpan {
         if (start < 0 || end < start) {

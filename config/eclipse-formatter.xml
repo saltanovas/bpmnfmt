@@ -5,7 +5,8 @@
   Close to Kotlin's layout: four-space indentation and a single four-space continuation
   indent; when an argument, parameter or record component list does not fit on one line,
   every element goes on its own line and the closing parenthesis on a line of its own;
-  wrapped call chains put each call on its own line. Only settings that differ from the
+  wrapped call chains put each call on its own line; no blank line directly after an
+  opening brace or before a closing one. Only settings that differ from the
   Eclipse defaults are listed.
 -->
 <profiles version="23">
@@ -37,5 +38,11 @@
 <setting id="org.eclipse.jdt.core.formatter.keep_type_declaration_on_one_line" value="one_line_if_empty"/>
 <setting id="org.eclipse.jdt.core.formatter.keep_enum_declaration_on_one_line" value="one_line_if_empty"/>
 <setting id="org.eclipse.jdt.core.formatter.keep_method_body_on_one_line" value="one_line_if_empty"/>
+<setting id="org.eclipse.jdt.core.formatter.blank_lines_before_first_class_body_declaration" value="-1"/>
+<setting id="org.eclipse.jdt.core.formatter.blank_lines_after_last_class_body_declaration" value="-1"/>
+<setting id="org.eclipse.jdt.core.formatter.number_of_blank_lines_at_beginning_of_method_body" value="-1"/>
+<setting id="org.eclipse.jdt.core.formatter.number_of_blank_lines_at_end_of_method_body" value="-1"/>
+<setting id="org.eclipse.jdt.core.formatter.number_of_blank_lines_at_beginning_of_code_block" value="-1"/>
+<setting id="org.eclipse.jdt.core.formatter.number_of_blank_lines_at_end_of_code_block" value="-1"/>
 </profile>
 </profiles>

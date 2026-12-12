@@ -16,7 +16,6 @@ import java.util.regex.Pattern;
  * and supporting a single encoding keeps the byte-exact round trip simple to guarantee.
  */
 record SourceText(String text, boolean byteOrderMark) {
-
     private static final byte[] UTF8_BOM = {(byte) 0xEF, (byte) 0xBB, (byte) 0xBF};
     private static final Pattern DECLARED_ENCODING = Pattern
         .compile("\\A<\\?xml[^>]*?\\sencoding\\s*=\\s*[\"']([^\"']+)[\"']");

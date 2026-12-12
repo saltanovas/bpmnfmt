@@ -12,7 +12,6 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** Input that cannot be processed safely is refused with a reason and, where known, a line. */
 class BpmnDocumentRefusalTest {
-
     private static final String LINEAR = Fixtures.text("linear/linear");
 
     @Test

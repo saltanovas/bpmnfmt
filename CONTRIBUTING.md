@@ -15,7 +15,7 @@
 
 ## Code style
 
-- **Formatting** follows the Eclipse profile [`config/eclipse-formatter.xml`](config/eclipse-formatter.xml), applied by Spotless. The layout is close to Kotlin's: four-space indentation and continuation, 100 columns, and once a list of arguments, parameters or record components wraps, one item per line with the closing parenthesis on its own line. Import the profile into Eclipse, or IntelliJ with the Eclipse Code Formatter plugin, to format while editing.
+- **Formatting** follows the Eclipse profile [`config/eclipse-formatter.xml`](config/eclipse-formatter.xml), applied by Spotless. The layout is close to Kotlin's: four-space indentation and continuation, 100 columns, and once a list of arguments, parameters or record components wraps, one item per line with the closing parenthesis on its own line. No blank line follows an opening brace or precedes a closing one, so a class body starts directly with its first member, annotation or comment. Import the profile into Eclipse, or IntelliJ with the Eclipse Code Formatter plugin, to format while editing.
 - **Checkstyle** ([`config/checkstyle.xml`](config/checkstyle.xml)) checks only what a formatter cannot fix, such as naming and star imports.
 - **Error Prone and NullAway** run during compilation. Mark every package `@NullMarked` in its `package-info.java`.
 - Every warning or violation fails the build. Tool versions are pinned to the last ones that run on Java 17; do not upgrade them.

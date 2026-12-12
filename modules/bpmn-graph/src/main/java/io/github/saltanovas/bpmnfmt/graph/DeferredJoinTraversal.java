@@ -42,7 +42,6 @@ import java.util.Set;
  * place every shared continuation after all of its branches.
  */
 public final class DeferredJoinTraversal {
-
     /**
      * The outcome of a traversal.
      *
@@ -59,7 +58,6 @@ public final class DeferredJoinTraversal {
         List<ControlFlowEdge> backEdges,
         List<String> fallback
     ) {
-
         /** Copies the lists so the result stays immutable. */
         public Result {
             order = List.copyOf(order);

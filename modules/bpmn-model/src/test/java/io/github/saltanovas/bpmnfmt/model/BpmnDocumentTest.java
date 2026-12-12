@@ -19,7 +19,6 @@ import org.operaton.bpm.model.bpmn.instance.Task;
 import org.operaton.bpm.model.bpmn.instance.UserTask;
 
 class BpmnDocumentTest {
-
     static List<String> validFixtures() throws Exception {
         return Fixtures.valid().toList();
     }

@@ -13,7 +13,6 @@ import tools.jackson.databind.json.JsonMapper;
 
 /** Access to the shared fixture collection in {@code fixtures/}. */
 final class Fixtures {
-
     static final Path ROOT = Path.of(System.getProperty("bpmnfmt.fixtures", "../../fixtures"));
 
     private Fixtures() {}
