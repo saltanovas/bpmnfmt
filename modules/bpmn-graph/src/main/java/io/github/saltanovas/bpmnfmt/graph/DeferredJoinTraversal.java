@@ -130,10 +130,12 @@ public final class DeferredJoinTraversal {
         }
         walk(first);
         for (String node : byPriority) {
-            if (!emitted.contains(node)
+            if (
+                !emitted.contains(node)
                 && !eventSubProcesses.contains(node)
                 && !graph.isAttached(node)
-                && forwardFlows(graph.incoming(node)).isEmpty()) {
+                && forwardFlows(graph.incoming(node)).isEmpty()
+            ) {
                 walk(List.of(node));
             }
         }
@@ -172,9 +174,11 @@ public final class DeferredJoinTraversal {
             }
         }
         for (String node : byPriority) {
-            if (!roots.contains(node)
+            if (
+                !roots.contains(node)
                 && !graph.isAttached(node)
-                && sequenceFlows(graph.incoming(node)).isEmpty()) {
+                && sequenceFlows(graph.incoming(node)).isEmpty()
+            ) {
                 roots.add(node);
             }
         }

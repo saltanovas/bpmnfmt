@@ -44,6 +44,7 @@
 <setting id="org.eclipse.jdt.core.formatter.number_of_blank_lines_at_end_of_method_body" value="-1"/>
 <setting id="org.eclipse.jdt.core.formatter.number_of_blank_lines_at_beginning_of_code_block" value="-1"/>
 <setting id="org.eclipse.jdt.core.formatter.number_of_blank_lines_at_end_of_code_block" value="-1"/>
-<setting id="org.eclipse.jdt.core.formatter.alignment_for_logical_operator" value="48"/>
+<setting id="org.eclipse.jdt.core.formatter.alignment_for_logical_operator" value="50"/>
+<setting id="org.eclipse.jdt.core.formatter.parentheses_positions_in_if_while_statement" value="separate_lines_if_wrapped"/>
 </profile>
 </profiles>
