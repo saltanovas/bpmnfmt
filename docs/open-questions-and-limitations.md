@@ -9,18 +9,6 @@ Decisions that are settled live elsewhere: in [ARCHITECTURE.md](../ARCHITECTURE.
 
 ## Open questions
 
-### How to arrange the modules in folders
-
-Today the Java modules sit in `modules/`. That folder doesn't say anything about them. Some modules are internal helpers (`bpmn-model`, `bpmn-graph`), others are features users get (`bpmn-format`, later layout, lint and diff), and later there will be the command-line tool that puts them together. The options:
-
-- **A. One folder per layer:** `foundation/` (model, graph), `features/` (format, layout, lint, diff), `app/` (config, CLI), `integrations/` (editor plugins). Clearest, at the cost of one more folder level. Current favourite.
-- **B. Only the helpers in a folder** (`core/`), everything else at the root.
-- **C. Merge model and graph** into one `bpmn-core` module.
-
-A related question: should the helper modules be usable by others, or hidden with Java's module system so only the features and the CLI are public?
-
-*Revisit before Iteration 6, which adds the config and CLI modules. Raised 13 December 2026.*
-
 ### More XML format options
 
 The formatter has one option today, the indentation size. Possible additions, none of them in the spec yet: keep one blank line where the author put one (today all blank lines between elements are removed), wrap long tags, indent with tabs.

@@ -1165,22 +1165,23 @@ bpmnfmt/
 ├── mvnw.cmd
 ├── .mvn/
 │
-├── modules/
-│   ├── bpmn-model/
-│   ├── bpmn-graph/
-│   ├── bpmn-format/
-│   ├── bpmn-layout/
-│   ├── bpmn-scripts/
-│   ├── bpmn-lint/
-│   ├── bpmn-diff/
-│   ├── bpmn-config/
-│   ├── bpmn-pipeline/
-│   └── bpmn-cli/
-│
-├── integrations/
-│   ├── vscode/
-│   ├── camunda-modeler/
-│   └── shared/
+├── src/
+│   ├── core/                 building blocks the features share
+│   │   ├── bpmn-model/
+│   │   └── bpmn-graph/
+│   ├── features/             what users run or depend on
+│   │   ├── bpmn-format/
+│   │   ├── bpmn-layout/
+│   │   ├── bpmn-scripts/
+│   │   ├── bpmn-lint/
+│   │   ├── bpmn-diff/
+│   │   ├── bpmn-config/
+│   │   ├── bpmn-pipeline/
+│   │   └── bpmn-cli/
+│   └── integrations/         editors and build tools
+│       ├── vscode/
+│       ├── camunda-modeler/
+│       └── shared/
 │
 ├── examples/
 │   └── spotless/
@@ -1227,7 +1228,7 @@ bpmnfmt/
 └── THIRD_PARTY_NOTICES.md
 ```
 
-This is the intended long-term repository structure.
+This is the intended long-term repository structure. All code lives in `src/`, grouped by role; the root holds the build entry point, documentation, shared configuration and test data (decided 13 December 2026).
 
 Do not create all modules during repository initialisation.
 

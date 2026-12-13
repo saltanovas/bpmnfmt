@@ -6,6 +6,13 @@
 - **To run the tests on Java 17 as well** (CI always does), point Maven at a Java 17 installation: `./mvnw verify -Djvm=/path/to/jdk-17/bin/java`.
 - **Maven** is downloaded automatically by the wrapper. Use `./mvnw`, or `mvnw.cmd` on Windows.
 
+## Where things are
+
+- `src/core/`: building blocks the features share (`bpmn-model`, `bpmn-graph`).
+- `src/features/`: what users run or depend on (`bpmn-format`, later layout, lint and the command-line tool).
+- `src/integrations/`: editor and build-tool integrations, once the first one exists.
+- At the root: the build (`pom.xml`, `mvnw`), docs, shared tool configuration in `config/`, and example BPMN files for tests in `fixtures/`.
+
 ## Everyday commands
 
 | To do this | Run |

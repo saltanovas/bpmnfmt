@@ -14,9 +14,9 @@
 
   <modules>
     <module>fixtures</module>
-    <module>modules/bpmn-model</module>
-    <module>modules/bpmn-graph</module>
-    <module>modules/bpmn-format</module>
+    <module>src/core/bpmn-model</module>
+    <module>src/core/bpmn-graph</module>
+    <module>src/features/bpmn-format</module>
   </modules>
 
   <properties>
@@ -25,6 +25,8 @@
     <maven.compiler.release>17</maven.compiler.release>
     <!-- Shared configuration files, found from any module. -->
     <bpmnfmt.config>${maven.multiModuleProjectDirectory}/config</bpmnfmt.config>
+    <!-- Example BPMN files shared by the tests of every module. -->
+    <bpmnfmt.fixtures>${maven.multiModuleProjectDirectory}/fixtures</bpmnfmt.fixtures>
 
     <!-- Libraries -->
     <operaton.version>2.2.2</operaton.version>
