@@ -414,7 +414,7 @@ class MainTest {
 
     @Test
     void refusesToLayOutWhatIsNotSupportedAndCarriesOn() throws IOException {
-        Path refused = copy(FIXTURES.resolve("events/boundary-events"), "a.bpmn");
+        Path refused = copy(FIXTURES.resolve("collaborations/lanes"), "a.bpmn");
         Path laidOut = copy(LINEAR, "b.bpmn");
         byte[] before = Files.readAllBytes(refused);
 
@@ -422,10 +422,7 @@ class MainTest {
 
         assertThat(result.code()).isEqualTo(Main.ERROR);
         assertThat(result.err())
-            .contains(
-                "Error: " + refused
-                    + ": Laying out boundary events isn't supported yet: boundary event"
-            )
+            .contains("Error: " + refused + ": Laying out pools and lanes isn't supported yet")
             .contains("Laid out " + laidOut);
         assertThat(Files.readAllBytes(refused)).isEqualTo(before);
     }

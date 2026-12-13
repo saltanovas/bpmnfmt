@@ -14,7 +14,7 @@ import java.util.Set;
 
 /**
  * Draws connections that can't go straight to the right, the way people draw them in Camunda
- * Modeler: detours that go back, and connections that would cross a shape on the way. Such a
+ * Modeler: loops that go back, and connections that would cross a shape on the way. Such a
  * connection leaves the bottom of the source, runs below the shapes it passes and enters the bottom
  * of the target.
  *
@@ -24,8 +24,9 @@ import java.util.Set;
  * its siblings and change the order of branches the next layout starts from. Then shorter detours
  * are drawn first, so a detour around another runs below it, half a vertical spacing further down.
  * Where the bottom of the source or the target is already taken by another connection, or the way
- * down would cross a shape, the detour goes over the top instead. Where that fails too, it is left
- * out and keeps ELK's route.
+ * down would cross a shape, the detour goes over the top instead. Where the middle of the target's
+ * bottom or top is in the way, such as by a boundary event sitting there, the detour enters a
+ * quarter of the way along instead. Where all that fails, it is left out and keeps ELK's route.
  */
 final class Detours {
     /** A connection from source to target that can't go straight to the right. */
@@ -67,9 +68,25 @@ final class Detours {
         for (Detour detour : shortestFirst) {
             Box source = Objects.requireNonNull(boxes.get(detour.source()));
             Box target = Objects.requireNonNull(boxes.get(detour.target()));
-            for (boolean isBelow : List.of(true, false)) {
-                List<Point> route = route(source, target, isBelow, boxes, placed, spacing, grid);
-                if (isFree(route, ends, boxes, source, target)) {
+            List<Double> entries = List.of(
+                target.centerX(),
+                Math.round((target.x() + target.width() / 4) / grid) * (double) grid
+            );
+            search : for (boolean isBelow : List.of(true, false)) {
+                for (double entry : entries) {
+                    List<Point> route = route(
+                        source,
+                        target,
+                        entry,
+                        isBelow,
+                        boxes,
+                        placed,
+                        spacing,
+                        grid
+                    );
+                    if (!isFree(route, ends, boxes, source, target)) {
+                        continue;
+                    }
                     routes.put(detour.id(), route);
                     ends.add(route.get(0));
                     ends.add(route.get(route.size() - 1));
@@ -81,7 +98,7 @@ final class Detours {
                             isBelow
                         )
                     );
-                    break;
+                    break search;
                 }
             }
         }
@@ -107,6 +124,7 @@ final class Detours {
     private static List<Point> route(
         Box source,
         Box target,
+        double entry,
         boolean isBelow,
         Map<String, Box> boxes,
         List<Placed> placed,
@@ -136,8 +154,8 @@ final class Detours {
         return List.of(
             new Point(source.centerX(), sourceSide),
             new Point(source.centerX(), level),
-            new Point(target.centerX(), level),
-            new Point(target.centerX(), targetSide)
+            new Point(entry, level),
+            new Point(entry, targetSide)
         );
     }
 

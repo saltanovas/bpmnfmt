@@ -81,7 +81,8 @@ Layout keeps the main path straight along the top and puts other branches below 
 
 ### Diagram layout
 
-- **Layout refuses pools and lanes, subprocesses, event subprocesses and boundary events.** ELK has no pools or lanes, so they need our own code; this is the biggest risk for layout. *Planned for Iteration 9.*
+- **Layout refuses pools and lanes, subprocesses and event subprocesses.** ELK has no pools or lanes, so they need our own code; this is the biggest risk for layout. *Planned for Iteration 9.*
+- **Boundary events always go on the bottom of their activity**, spread evenly, even if they were drawn on another side. Compensation boundary events are refused, because their handler is joined by an association, which layout doesn't support (see the next point).
 - **Layout refuses text annotations, data objects, groups and other artifacts**, and the lines connecting them. Iteration 9 doesn't list them. No fix planned yet.
 - **Layout refuses a document with more than one process or more than one diagram.** No fix planned yet.
 - **Layout doesn't add missing shapes or arrows.** An element that isn't drawn makes it refuse the file. No fix planned yet.

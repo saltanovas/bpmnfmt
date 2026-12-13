@@ -34,7 +34,7 @@ class DetoursTest {
     }
 
     @Test
-    void runsAnOuterLoopBelowAnInnerOne() {
+    void runsAnOuterLoopBelowAnInnerOneEnteringBesideIt() {
         Map<String, List<Point>> routes = Detours.route(
             List.of(
                 new Detours.Detour("Outer", "Third", "First"),
@@ -47,12 +47,13 @@ class DetoursTest {
         );
 
         assertThat(route(routes, "Inner").get(1).y()).isEqualTo(220);
-        // The inner loop takes the bottom of First, so the outer one goes over the top.
+        // The inner loop takes the middle of First's bottom, so the outer one enters a quarter
+        // along.
         assertThat(routes.get("Outer")).containsExactly(
-            new Point(450, 100),
-            new Point(450, 60),
-            new Point(150, 60),
-            new Point(150, 100)
+            new Point(450, 180),
+            new Point(450, 240),
+            new Point(130, 240),
+            new Point(130, 180)
         );
     }
 

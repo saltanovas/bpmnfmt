@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import org.eclipse.elk.alg.layered.options.CycleBreakingStrategy;
 import org.eclipse.elk.alg.layered.options.LayeredOptions;
 import org.eclipse.elk.alg.layered.options.OrderingStrategy;
@@ -32,13 +33,28 @@ import org.eclipse.elk.graph.util.ElkGraphUtil;
  * centres and a straight run of shapes gets straight connections. Nodes and edges are given to ELK
  * in reading order and ELK is told to respect it, so that branches stay in the order they were
  * drawn and connections that go back are the ones that go back in reading order.
+ *
+ * <p>
+ * A node can also have ports along its bottom, evenly spread, for the connections of boundary
+ * events attached there: the events sit on those ports, so their connections leave the bottom.
  */
 final class ElkPlacement {
-    /** A shape to place. */
-    record Node(String id, int width, int height) {}
+    /**
+     * A shape to place.
+     *
+     * @param bottomPorts
+     *            how many ports to spread along the bottom
+     */
+    record Node(String id, int width, int height, int bottomPorts) {}
 
-    /** A connection between two shapes. */
-    record Edge(String id, String source, String target) {}
+    /**
+     * A connection between two shapes.
+     *
+     * @param sourcePort
+     *            0 to leave the source on the right; 1 or more to leave through that port along its
+     *            bottom, counted from the left
+     */
+    record Edge(String id, String source, String target, int sourcePort) {}
 
     /**
      * Where ELK put everything, in its own coordinates.
@@ -77,20 +93,28 @@ final class ElkPlacement {
 
         Map<String, ElkNode> elkNodes = new LinkedHashMap<>();
         Map<String, ElkPort> inputs = new LinkedHashMap<>();
-        Map<String, ElkPort> outputs = new LinkedHashMap<>();
+        Map<String, List<ElkPort>> outputs = new LinkedHashMap<>();
         for (Node node : nodes) {
             ElkNode elkNode = ElkGraphUtil.createNode(root);
             elkNode.setIdentifier(node.id());
             elkNode.setDimensions(node.width(), node.height());
             elkNode.setProperty(CoreOptions.PORT_CONSTRAINTS, PortConstraints.FIXED_POS);
             inputs.put(node.id(), port(elkNode, PortSide.WEST, 0, node.height() / 2.0));
-            outputs.put(node.id(), port(elkNode, PortSide.EAST, node.width(), node.height() / 2.0));
+            List<ElkPort> ports = new ArrayList<>();
+            ports.add(port(elkNode, PortSide.EAST, node.width(), node.height() / 2.0));
+            for (int i = 1; i <= node.bottomPorts(); i++) {
+                double x = bottomPortX(node.width(), node.bottomPorts(), i);
+                ports.add(port(elkNode, PortSide.SOUTH, x, node.height()));
+            }
+            outputs.put(node.id(), ports);
             elkNodes.put(node.id(), elkNode);
         }
         Map<String, ElkEdge> elkEdges = new LinkedHashMap<>();
         for (Edge edge : edges) {
-            ElkEdge elkEdge = ElkGraphUtil
-                .createSimpleEdge(outputs.get(edge.source()), inputs.get(edge.target()));
+            ElkEdge elkEdge = ElkGraphUtil.createSimpleEdge(
+                Objects.requireNonNull(outputs.get(edge.source())).get(edge.sourcePort()),
+                inputs.get(edge.target())
+            );
             elkEdge.setIdentifier(edge.id());
             elkEdges.put(edge.id(), elkEdge);
         }
@@ -105,6 +129,11 @@ final class ElkPlacement {
         Map<String, List<Point>> routes = new LinkedHashMap<>();
         elkEdges.forEach((id, edge) -> routes.put(id, route(edge)));
         return new Placement(boxes, routes);
+    }
+
+    /** Where the given port along the bottom of a node sits, from the node's left. */
+    static double bottomPortX(double width, int ports, int port) {
+        return width * port / (ports + 1);
     }
 
     private static ElkPort port(ElkNode node, PortSide side, double x, double y) {

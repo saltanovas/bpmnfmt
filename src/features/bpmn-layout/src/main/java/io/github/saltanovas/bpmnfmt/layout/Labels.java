@@ -12,6 +12,7 @@ import java.util.List;
  * <li>An event's or gateway's label goes centred below it, as Camunda Modeler puts it. Where a
  * connection leaves or enters through the bottom, it goes above instead; where the top is taken
  * too, above and to the left of the connection.
+ * <li>A boundary event's label goes below it, right of the connection that leaves its bottom.
  * <li>A connection's label goes next to the middle segment of the connection, as Camunda Modeler
  * puts it: above a horizontal segment, to the right of a vertical one.
  * </ul>
@@ -46,6 +47,14 @@ final class Labels {
             return rounded(centred, above);
         }
         return rounded(shape.centerX() - GAP - width, above);
+    }
+
+    /**
+     * The top-left corner of a boundary event's label: below the event and right of the connection
+     * that leaves its bottom, since above it is the activity the event is attached to.
+     */
+    static Point boundary(Box event) {
+        return rounded(event.centerX() + GAP, event.y() + event.height() + GAP);
     }
 
     /** The top-left corner of a connection's label. */

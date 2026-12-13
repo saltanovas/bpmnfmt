@@ -26,6 +26,13 @@ class LabelsTest {
     }
 
     @Test
+    void putsABoundaryEventLabelBelowItRightOfItsConnection() {
+        Box event = new Box(132, 162, 36, 36);
+
+        assertThat(Labels.boundary(event)).isEqualTo(new Point(157, 205));
+    }
+
+    @Test
     void putsAConnectionLabelAboveAHorizontalMiddleSegment() {
         List<Point> route = List.of(new Point(150, 125), new Point(200, 125));
 

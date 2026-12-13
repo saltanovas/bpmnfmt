@@ -11,8 +11,8 @@ import java.util.Optional;
  *
  * <ul>
  * <li>Shapes in the same row: a straight line between them.
- * <li>From a gateway to a shape above or below it: out of the gateway's top or bottom corner, then
- * across to the target.
+ * <li>From a gateway or a boundary event to a shape above or below it: out of its top or bottom,
+ * then across to the target.
  * <li>Otherwise, to a shape above or below: across from the source, then into the target's bottom
  * or top.
  * </ul>
@@ -32,14 +32,14 @@ final class Routes {
      */
     static Optional<List<Point>> modelerStyle(
         Box source,
-        boolean isSourceGateway,
+        boolean shouldLeaveVertically,
         Box target,
         Collection<Box> others
     ) {
         if (target.x() < source.x() + source.width()) {
             return Optional.empty();
         }
-        List<Point> route = route(source, isSourceGateway, target);
+        List<Point> route = route(source, shouldLeaveVertically, target);
         for (int i = 1; i < route.size(); i++) {
             for (Box other : others) {
                 if (crosses(route.get(i - 1), route.get(i), other)) {
@@ -50,7 +50,7 @@ final class Routes {
         return Optional.of(route);
     }
 
-    private static List<Point> route(Box source, boolean isSourceGateway, Box target) {
+    private static List<Point> route(Box source, boolean shouldLeaveVertically, Box target) {
         double sourceRight = source.x() + source.width();
         double rise = target.centerY() - source.centerY();
         if (rise == 0) {
@@ -59,7 +59,7 @@ final class Routes {
                 new Point(target.x(), target.centerY())
             );
         }
-        if (isSourceGateway) {
+        if (shouldLeaveVertically) {
             double corner = rise < 0 ? source.y() : source.y() + source.height();
             return List.of(
                 new Point(source.centerX(), corner),

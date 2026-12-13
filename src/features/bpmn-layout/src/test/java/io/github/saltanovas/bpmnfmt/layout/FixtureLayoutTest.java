@@ -28,8 +28,6 @@ class FixtureLayoutTest {
     private static final Map<String, String> REFUSED = Map.ofEntries(
         Map.entry("collaborations/lanes", "pools and lanes"),
         Map.entry("collaborations/multiple-pools", "pools and lanes"),
-        Map.entry("cyclic/boundary-retry-loop", "boundary events"),
-        Map.entry("events/boundary-events", "boundary events"),
         Map.entry("subprocesses/embedded-subprocesses", "event subprocesses"),
         Map.entry("subprocesses/loops-boundary-event-subprocess", "subprocesses"),
         Map.entry("diagram-interchange/missing-coordinates", "isn't drawn in the diagram"),
@@ -93,7 +91,8 @@ class FixtureLayoutTest {
     void givesShapesTheirSizesWithoutOverlaps(String fixture) {
         BpmnDocument output = layout(Fixtures.read(fixture)).document();
         DiagramGeometry geometry = output.geometry();
-        List<String> nodes = graph(output).nodes();
+        ControlFlowGraph graph = graph(output);
+        List<String> nodes = graph.nodes();
 
         for (String id : nodes) {
             Box box = geometry.box(id).orElseThrow();
@@ -103,7 +102,7 @@ class FixtureLayoutTest {
                 : type.endsWith("Event") ? OPTIONS.eventSize() : OPTIONS.activityWidth();
             assertThat(box.width()).as(id).isEqualTo(width);
             for (String other : nodes) {
-                if (!other.equals(id)) {
+                if (!other.equals(id) && !isAttachedTo(graph, id, other)) {
                     assertThat(overlap(box, geometry.box(other).orElseThrow()))
                         .as(id + " and " + other)
                         .isFalse();
@@ -119,6 +118,9 @@ class FixtureLayoutTest {
         DiagramGeometry geometry = output.geometry();
 
         for (ControlFlowEdge flow : graph(output).edges()) {
+            if (!flow.isSequenceFlow()) {
+                continue;
+            }
             List<Point> points = geometry.waypoints(flow.id());
             for (int i = 1; i < points.size(); i++) {
                 Point from = points.get(i - 1);
@@ -142,7 +144,7 @@ class FixtureLayoutTest {
         Set<ControlFlowEdge> loops = Set.copyOf(DeferredJoinTraversal.traverse(graph).backEdges());
 
         for (ControlFlowEdge flow : graph.edges()) {
-            if (!loops.contains(flow)) {
+            if (flow.isSequenceFlow() && !loops.contains(flow)) {
                 Box source = output.geometry().box(flow.source()).orElseThrow();
                 Box target = output.geometry().box(flow.target()).orElseThrow();
                 assertThat(target.x()).as(flow.id()).isGreaterThan(source.x() + source.width());
@@ -190,6 +192,32 @@ class FixtureLayoutTest {
 
     private static ControlFlowGraph graph(BpmnDocument document) {
         return ControlFlowGraph.of(document.scopes().get(0));
+    }
+
+    /** Whether one of the two is a boundary event attached to the other. */
+    private static boolean isAttachedTo(ControlFlowGraph graph, String one, String other) {
+        return graph.outgoing(one)
+            .stream()
+            .anyMatch(edge -> !edge.isSequenceFlow() && edge.target().equals(other))
+               || graph.outgoing(other)
+                   .stream()
+                   .anyMatch(edge -> !edge.isSequenceFlow() && edge.target().equals(one));
+    }
+
+    @ParameterizedTest
+    @MethodSource("supported")
+    void putsBoundaryEventsOnTheBottomOfTheirActivity(String fixture) {
+        BpmnDocument output = layout(Fixtures.read(fixture)).document();
+        ControlFlowGraph graph = graph(output);
+
+        for (ControlFlowEdge attachment : graph.edges()) {
+            if (!attachment.isSequenceFlow()) {
+                Box host = output.geometry().box(attachment.source()).orElseThrow();
+                Box event = output.geometry().box(attachment.target()).orElseThrow();
+                assertThat(event.centerY()).isEqualTo(host.y() + host.height());
+                assertThat(event.centerX()).isBetween(host.x(), host.x() + host.width());
+            }
+        }
     }
 
     private static boolean overlap(Box a, Box b) {
