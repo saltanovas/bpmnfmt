@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>io.github.saltanovas.bpmnfmt</groupId>
+    <artifactId>bpmnfmt-parent</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <relativePath>../../../pom.xml</relativePath>
+  </parent>
+
+  <artifactId>bpmn-spotless</artifactId>
+  <name>bpmnfmt Spotless step</name>
+  <description>A Spotless formatter step that runs the bpmnfmt XML formatter inside the build.</description>
+
+  <dependencies>
+    <dependency>
+      <groupId>io.github.saltanovas.bpmnfmt</groupId>
+      <artifactId>bpmn-config</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.github.saltanovas.bpmnfmt</groupId>
+      <artifactId>bpmn-format</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.github.saltanovas.bpmnfmt</groupId>
+      <artifactId>bpmn-model</artifactId>
+    </dependency>
+    <!-- Provided by the Spotless plugin that loads the step. -->
+    <dependency>
+      <groupId>com.diffplug.spotless</groupId>
+      <artifactId>spotless-lib</artifactId>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.jspecify</groupId>
+      <artifactId>jspecify</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.assertj</groupId>
+      <artifactId>assertj-core</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <resources>
+      <!-- version.properties carries the project version into the step's state. -->
+      <resource>
+        <directory>src/main/resources</directory>
+        <filtering>true</filtering>
+      </resource>
+    </resources>
+  </build>
+
+</project>

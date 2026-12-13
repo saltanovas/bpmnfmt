@@ -6,7 +6,7 @@ Tools that tidy up BPMN files for Camunda 7 and Operaton. The goal: when you ope
 
 ## Status
 
-Early development. The XML formatter works from Java and from the command line ([bpmn-cli](src/features/bpmn-cli/README.md)), reads its settings from `.bpmnfmt.yaml` ([bpmn-config](src/features/bpmn-config/README.md)), and works in other projects' builds through Spotless ([example](examples/spotless/README.md)). Nothing is published yet: build it yourself.
+Early development. The XML formatter works from Java and from the command line ([bpmn-cli](src/features/bpmn-cli/README.md)), reads its settings from `.bpmnfmt.yaml` ([bpmn-config](src/features/bpmn-config/README.md)), and works in other projects' Maven and Gradle builds through Spotless ([example](examples/spotless/README.md)). Nothing is published yet: build it yourself.
 
 | Step | State |
 |---|---|

@@ -37,7 +37,10 @@ jobs:
       - name: Build on JDK 25, test on Java 17
         # install, so that the Spotless example below can use this build.
         run: ./mvnw -B -ntp install "-Djvm=${{ env.JAVA_17 }}"
-      - name: Format through Spotless in another project
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: 9.9.4
+      - name: Format through Spotless in another project (Maven)
         # PowerShell runs on every system and picks mvnw.cmd on Windows.
         shell: pwsh
         working-directory: examples/spotless
@@ -55,3 +58,18 @@ jobs:
           }
           ../../mvnw -B -ntp verify
           if ($LASTEXITCODE -ne 0) { throw "spotless:check failed after spotless:apply" }
+      - name: Format through Spotless in another project (Gradle)
+        shell: pwsh
+        working-directory: examples/spotless
+        run: |
+          $processes = "src/main/resources/processes"
+          Copy-Item ../../fixtures/branching/parallel-gateway/input.bpmn "$processes/unformatted.bpmn"
+          gradle --no-daemon spotlessCheck
+          if ($LASTEXITCODE -eq 0) { throw "spotlessCheck accepted an unformatted file" }
+          gradle --no-daemon spotlessApply
+          if ($LASTEXITCODE -ne 0) { throw "spotlessApply failed" }
+          if ((Get-FileHash "$processes/unformatted.bpmn").Hash -ne (Get-FileHash "$processes/order.bpmn").Hash) {
+            throw "Spotless's result differs from the committed order.bpmn"
+          }
+          gradle --no-daemon spotlessCheck
+          if ($LASTEXITCODE -ne 0) { throw "spotlessCheck failed after spotlessApply" }
