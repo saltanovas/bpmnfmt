@@ -6,7 +6,7 @@ Builds on `bpmn-model` (reading the file) and `bpmn-graph` (working out the orde
 
 ## What it does
 
-- **Puts flow nodes in reading order** in every process and subprocess: start events first, then the steps in the order the flow reaches them, then end events. Where branches join, the joining step comes after all its branches.
+- **Puts flow nodes in reading order** in every process and subprocess: start events first, then the steps in the order the flow reaches them, then end events. Branches go top to bottom as drawn, and where branches join, the joining step comes after all its branches. Unconnected steps come after the rest, top to bottom.
 - **Keeps sequence flows in their original order**, after the flow nodes. The engine checks gateway conditions in that order, so changing it would change what the process does.
 - **Sorts the diagram the same way.** In the diagram section at the end of the file, shapes and arrows follow the order of the elements they draw: pools and lanes first, then the flow nodes as the process runs, then the sequence flows. Their coordinates never change.
 - **Moves comments with their element.** A comment on the line above an element moves with it; a comment at the end of an element's line stays with that element.
@@ -37,5 +37,4 @@ It never writes files itself; that is the caller's decision.
 
 ## Not yet
 
-- Branches are taken in the order their sequence flows are declared, not top to bottom as drawn. Ordering by the diagram comes in Iteration 5.
 - There is no command-line tool yet (Iteration 6), so for now it can only be used from Java.

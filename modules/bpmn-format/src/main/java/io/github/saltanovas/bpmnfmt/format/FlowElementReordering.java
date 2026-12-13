@@ -93,7 +93,7 @@ final class FlowElementReordering {
         region.chunks().forEach(chunk -> byId.put(chunk.id(), chunk));
         ControlFlowGraph graph = ControlFlowGraph.of(region.scope());
         warnings.addAll(graph.warnings());
-        List<String> nodes = DeclarationOrder.of(graph);
+        List<String> nodes = DeclarationOrder.of(graph, document.geometry());
         Set<String> nodeSet = new HashSet<>(nodes);
         if (nodeSet.size() != nodes.size() || !byId.keySet().containsAll(nodeSet)) {
             throw new BpmnFormatException(

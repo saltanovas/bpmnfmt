@@ -15,7 +15,6 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.junit.jupiter.params.provider.ValueSource;
 
 /** Formats every valid fixture and checks the invariants that hold for all of them. */
 class FixtureFormattingTest {
@@ -30,6 +29,12 @@ class FixtureFormattingTest {
         "<(?:bpmn|camunda):script\\b[^>]*>(.*?)</(?:bpmn|camunda):script>",
         Pattern.DOTALL
     );
+
+    static Stream<String> fixturesWithExpectedOrder() throws IOException {
+        return fixtures().filter(
+            fixture -> Files.exists(Fixtures.ROOT.resolve(fixture).resolve("expected-order.json"))
+        );
+    }
 
     static Stream<String> fixtures() throws IOException {
         return Fixtures.valid();
@@ -105,17 +110,9 @@ class FixtureFormattingTest {
         }
     }
 
-    /**
-     * Fixtures whose expected order the Iteration 4 ordering already produces. The others need the
-     * visual tie-breaking of Iteration 5 (branches top to bottom).
-     */
+    /** Every fixture with an {@code expected-order.json} gets exactly that order. */
     @ParameterizedTest
-    @ValueSource(
-        strings = {"branching/already-formatted", "branching/merge-into-task",
-            "cyclic/boundary-retry-loop", "cyclic/irreducible-cycle", "cyclic/nested-loops",
-            "cyclic/simple-loop", "embedded-groovy/scripts-cdata", "encoding/crlf-bom-tabs",
-            "events/boundary-events", "linear/linear", "subprocesses/embedded-subprocesses"}
-    )
+    @MethodSource("fixturesWithExpectedOrder")
     void producesTheExpectedOrder(String fixture) {
         BpmnDocument output = format(Fixtures.read(fixture)).document();
 

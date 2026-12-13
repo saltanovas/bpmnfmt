@@ -54,8 +54,7 @@ CI runs on Linux only, to keep it fast (decided 10 December 2026). Iterations 1 
 
 ### XML formatting
 
-- **Branches follow the order of their sequence flows, not the drawing.** Today 11 of the 28 example orders from the Python prototype match. *Fix planned in Iteration 5.*
-- **Unconnected elements come after the rest in the order they were declared**, not by their position in the diagram. *Fix planned in Iteration 5.*
+- **Without a diagram, branches follow the order of their sequence flows.** Branch order comes from the drawing; elements that aren't drawn come after drawn ones, by id. No fix planned: there is nothing else to go by.
 - **A process or subprocess that contains an ad-hoc subprocess is not reordered**, because Operaton doesn't know that element. Its indentation is still fixed, and the result includes a warning. No fix planned.
 - **A diagram is not sorted if one of its shapes draws no declared element** (a shape without `bpmnElement`, or one that points to an element bpmnfmt doesn't know). The result includes a warning. No fix planned.
 - **We haven't checked whether Camunda Modeler keeps the sorted diagram order** when it saves the file again. If it doesn't, the next format run sorts it again.

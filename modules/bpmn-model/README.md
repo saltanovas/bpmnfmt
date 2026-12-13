@@ -1,6 +1,6 @@
 # bpmn-model
 
-Reads a `.bpmn` file safely and gives the rest of bpmnfmt two views of it: what the file contains, and where each element sits in the text.
+Reads a `.bpmn` file safely and gives the rest of bpmnfmt three views of it: what the file contains, where each element sits in the text, and where it is drawn.
 
 Every other module starts here. It is the only place, together with `bpmn-graph`, that uses Operaton.
 
@@ -10,6 +10,7 @@ Every other module starts here. It is the only place, together with `bpmn-graph`
 - **Understands the content** through Operaton: tasks, events, gateways, sequence flows and so on, as Java objects.
 - **Records positions in the text.** For every BPMN element with an id, it knows where the element starts and ends in the original file. The formatter uses this to move elements by cutting and pasting text ([ADR 0001](../../docs/decisions/0001-source-preserving-xml-rewriting.md)).
 - **Lists the scopes**: each process and subprocess, with the tasks, events and gateways it contains and its sequence flows, in file order.
+- **Reads the drawing**: the box of each shape and the points of each arrow, so other modules can tell what is drawn above what.
 - **Gives back the exact original bytes**, including a byte order mark if there was one.
 
 ## Main types
@@ -19,6 +20,7 @@ Every other module starts here. It is the only place, together with `bpmn-graph`
 | `BpmnDocument` | Entry point. `BpmnDocument.read(bytes)` checks and loads a file. |
 | `Scope` | One process or subprocess and its contents. |
 | `SourceSpan` | Start and end of an element in the text. |
+| `DiagramGeometry` | Where each element is drawn: shape boxes and arrow points. |
 | `BpmnDocumentException` | Why a file was refused, with its line (and column, where known). |
 
 ```java

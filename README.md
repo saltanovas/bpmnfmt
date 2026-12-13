@@ -14,7 +14,8 @@ Early development. The first part of the XML formatter works, but only from Java
 | 2. Reading BPMN files safely ([bpmn-model](modules/bpmn-model/README.md)) | Done |
 | 3. Understanding how a process flows ([bpmn-graph](modules/bpmn-graph/README.md)) | Done |
 | 4. First version of the XML formatter ([bpmn-format](modules/bpmn-format/README.md)) | Done |
-| 5. XML formatter for branching processes | Next |
+| 5. XML formatter for branching processes | Done |
+| 6. Configuration and command-line tool | Next |
 
 ## Building
 

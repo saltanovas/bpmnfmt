@@ -35,12 +35,14 @@ public final class BpmnDocument {
     private final SourceIndex index;
     private final BpmnModelInstance model;
     private final Map<String, Scope> scopes;
+    private final DiagramGeometry geometry;
 
     private BpmnDocument(SourceText source, SourceIndex index, BpmnModelInstance model) {
         this.source = source;
         this.index = index;
         this.model = model;
         this.scopes = collectScopes(model);
+        this.geometry = DiagramGeometry.of(model);
         checkEveryFlowElementHasSpan();
     }
 
@@ -87,6 +89,11 @@ public final class BpmnDocument {
     public <T extends BaseElement> Optional<T> element(String id, Class<T> type) {
         ModelElementInstance element = model.getModelElementById(id);
         return type.isInstance(element) ? Optional.of(type.cast(element)) : Optional.empty();
+    }
+
+    /** Where the elements are drawn in the document's diagrams. */
+    public DiagramGeometry geometry() {
+        return geometry;
     }
 
     /** Where the BPMN element with this id is written in {@link #text()}. */

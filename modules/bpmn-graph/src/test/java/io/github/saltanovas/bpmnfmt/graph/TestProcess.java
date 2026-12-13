@@ -20,6 +20,8 @@ final class TestProcess {
     private final Map<String, String> nodes = new LinkedHashMap<>();
     private final Map<String, String> attachedTo = new LinkedHashMap<>();
     private final List<String[]> flows = new ArrayList<>();
+    private final Map<String, int[]> positions = new LinkedHashMap<>();
+    private final Map<String, int[]> routes = new LinkedHashMap<>();
 
     /**
      * Adds flows written as {@code "Start->A"}; ids are {@code F_Start_A}, suffixed if repeated.
@@ -57,6 +59,19 @@ final class TestProcess {
         return this;
     }
 
+    /** Draws the node as a 100 by 80 box whose top left corner is at (x, y). */
+    TestProcess at(String id, int x, int y) {
+        node(id);
+        positions.put(id, new int[]{x, y});
+        return this;
+    }
+
+    /** Draws the flow through these points, given as x1, y1, x2, y2 and so on. */
+    TestProcess route(String flowId, int... points) {
+        routes.put(flowId, points);
+        return this;
+    }
+
     /** Declares nodes in this order instead of the order they were added. */
     TestProcess declare(List<String> order) {
         Map<String, String> reordered = new LinkedHashMap<>();
@@ -81,6 +96,9 @@ final class TestProcess {
         StringBuilder xml = new StringBuilder();
         xml.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n")
             .append("<bpmn:definitions xmlns:bpmn=\"http://www.omg.org/spec/BPMN/20100524/MODEL\"")
+            .append(" xmlns:bpmndi=\"http://www.omg.org/spec/BPMN/20100524/DI\"")
+            .append(" xmlns:dc=\"http://www.omg.org/spec/DD/20100524/DC\"")
+            .append(" xmlns:di=\"http://www.omg.org/spec/DD/20100524/DI\"")
             .append(" id=\"Definitions\" targetNamespace=\"http://bpmn.io/schema/bpmn\">\n")
             .append("  <bpmn:process id=\"Process\" isExecutable=\"true\">\n");
         nodes.forEach((id, element) -> {
@@ -106,7 +124,39 @@ final class TestProcess {
                 .append(flow[2])
                 .append("\" />\n");
         }
-        xml.append("  </bpmn:process>\n</bpmn:definitions>\n");
+        xml.append("  </bpmn:process>\n");
+        if (!positions.isEmpty() || !routes.isEmpty()) {
+            xml.append("  <bpmndi:BPMNDiagram id=\"Diagram\">\n")
+                .append("    <bpmndi:BPMNPlane id=\"Plane\" bpmnElement=\"Process\">\n");
+            positions.forEach(
+                (id, at) -> xml.append("      <bpmndi:BPMNShape id=\"")
+                    .append(id)
+                    .append("_di\" bpmnElement=\"")
+                    .append(id)
+                    .append("\"><dc:Bounds x=\"")
+                    .append(at[0])
+                    .append("\" y=\"")
+                    .append(at[1])
+                    .append("\" width=\"100\" height=\"80\" /></bpmndi:BPMNShape>\n")
+            );
+            routes.forEach((id, points) -> {
+                xml.append("      <bpmndi:BPMNEdge id=\"")
+                    .append(id)
+                    .append("_di\" bpmnElement=\"")
+                    .append(id)
+                    .append("\">");
+                for (int i = 0; i < points.length; i += 2) {
+                    xml.append("<di:waypoint x=\"")
+                        .append(points[i])
+                        .append("\" y=\"")
+                        .append(points[i + 1])
+                        .append("\" />");
+                }
+                xml.append("</bpmndi:BPMNEdge>\n");
+            });
+            xml.append("    </bpmndi:BPMNPlane>\n  </bpmndi:BPMNDiagram>\n");
+        }
+        xml.append("</bpmn:definitions>\n");
         return BpmnDocument.read(xml.toString().getBytes(StandardCharsets.UTF_8));
     }
 
