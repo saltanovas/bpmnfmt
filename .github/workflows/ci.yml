@@ -38,16 +38,20 @@ jobs:
         # install, so that the Spotless example below can use this build.
         run: ./mvnw -B -ntp install "-Djvm=${{ env.JAVA_17 }}"
       - name: Format through Spotless in another project
-        shell: bash
+        # PowerShell runs on every system and picks mvnw.cmd on Windows.
+        shell: pwsh
         working-directory: examples/spotless
         run: |
-          processes=src/main/resources/processes
+          $processes = "src/main/resources/processes"
           # The committed order.bpmn is the parallel-gateway fixture formatted with this project's
           # .bpmnfmt.yaml (4 spaces), so formatting the fixture again must give exactly that file.
-          cp ../../fixtures/branching/parallel-gateway/input.bpmn "$processes/unformatted.bpmn"
-          if ../../mvnw -B -ntp verify; then
-            echo "spotless:check accepted an unformatted file"; exit 1
-          fi
-          ../../mvnw -B -ntp spotless:apply
-          cmp "$processes/unformatted.bpmn" "$processes/order.bpmn"
+          Copy-Item ../../fixtures/branching/parallel-gateway/input.bpmn "$processes/unformatted.bpmn"
           ../../mvnw -B -ntp verify
+          if ($LASTEXITCODE -eq 0) { throw "spotless:check accepted an unformatted file" }
+          ../../mvnw -B -ntp spotless:apply
+          if ($LASTEXITCODE -ne 0) { throw "spotless:apply failed" }
+          if ((Get-FileHash "$processes/unformatted.bpmn").Hash -ne (Get-FileHash "$processes/order.bpmn").Hash) {
+            throw "Spotless's result differs from the committed order.bpmn"
+          }
+          ../../mvnw -B -ntp verify
+          if ($LASTEXITCODE -ne 0) { throw "spotless:check failed after spotless:apply" }
