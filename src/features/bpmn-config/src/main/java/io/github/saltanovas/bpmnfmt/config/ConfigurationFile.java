@@ -142,6 +142,7 @@ public final class ConfigurationFile {
             : section.activity;
         SizeSection gateway = section.gateway == null ? new SizeSection() : section.gateway;
         SizeSection event = section.event == null ? new SizeSection() : section.event;
+        SizeSection grid = section.grid == null ? new SizeSection() : section.grid;
         return new LayoutOptions(
             spacing(
                 file,
@@ -153,7 +154,15 @@ public final class ConfigurationFile {
             size(file, "layout.activity.width", activity.width, defaults.activityWidth()),
             size(file, "layout.activity.height", activity.height, defaults.activityHeight()),
             size(file, "layout.gateway.size", gateway.size, defaults.gatewaySize()),
-            size(file, "layout.event.size", event.size, defaults.eventSize())
+            size(file, "layout.event.size", event.size, defaults.eventSize()),
+            inRange(
+                file,
+                "layout.grid.size",
+                grid.size,
+                defaults.gridSize(),
+                1,
+                LayoutOptions.MAX_GRID
+            )
         );
     }
 
@@ -237,6 +246,8 @@ public final class ConfigurationFile {
         private @Nullable SizeSection gateway;
         @JsonProperty
         private @Nullable SizeSection event;
+        @JsonProperty
+        private @Nullable SizeSection grid;
     }
 
     private static final class SpacingSection {

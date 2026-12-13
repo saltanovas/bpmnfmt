@@ -15,6 +15,8 @@ package io.github.saltanovas.bpmnfmt.layout;
  *            the width and height of gateways
  * @param eventSize
  *            the width and height of events
+ * @param gridSize
+ *            the grid that the centres of shapes are snapped to; 1 means no grid
  */
 public record LayoutOptions(
     int horizontalSpacing,
@@ -22,7 +24,8 @@ public record LayoutOptions(
     int activityWidth,
     int activityHeight,
     int gatewaySize,
-    int eventSize
+    int eventSize,
+    int gridSize
 ) {
     /** The largest spacing accepted. */
     public static final int MAX_SPACING = 1000;
@@ -30,8 +33,12 @@ public record LayoutOptions(
     /** The largest width or height accepted. */
     public static final int MAX_SIZE = 1000;
 
+    /** The largest grid accepted. */
+    public static final int MAX_GRID = 100;
+
     /**
-     * Rejects spacing outside 0 to {@link #MAX_SPACING} and sizes outside 1 to {@link #MAX_SIZE}.
+     * Rejects spacing outside 0 to {@link #MAX_SPACING}, sizes outside 1 to {@link #MAX_SIZE} and a
+     * grid outside 1 to {@link #MAX_GRID}.
      */
     public LayoutOptions {
         spacing("horizontalSpacing", horizontalSpacing);
@@ -40,11 +47,16 @@ public record LayoutOptions(
         size("activityHeight", activityHeight);
         size("gatewaySize", gatewaySize);
         size("eventSize", eventSize);
+        if (gridSize < 1 || gridSize > MAX_GRID) {
+            throw new IllegalArgumentException(
+                "gridSize must be between 1 and " + MAX_GRID + ", was " + gridSize
+            );
+        }
     }
 
-    /** Camunda Modeler's sizes, with gaps like the ones it leaves by default. */
+    /** Camunda Modeler's sizes and grid, with gaps like the ones it leaves by default. */
     public static LayoutOptions defaults() {
-        return new LayoutOptions(50, 40, 100, 80, 50, 36);
+        return new LayoutOptions(50, 40, 100, 80, 50, 36, 10);
     }
 
     private static void spacing(String name, int value) {

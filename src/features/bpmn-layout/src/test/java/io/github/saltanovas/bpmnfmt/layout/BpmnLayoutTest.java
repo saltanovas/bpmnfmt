@@ -65,21 +65,21 @@ class BpmnLayoutTest {
         """;
 
     @Test
-    void putsAStraightProcessInOneLineFromTheTopLeftCorner() {
+    void putsAStraightProcessInOneLineOnTheGrid() {
         BpmnDocument result = layout(LINEAR, LayoutOptions.defaults());
 
         assertThat(result.geometry().box("Start")).hasValue(new Box(152, 112, 36, 36));
-        assertThat(result.geometry().box("Task")).hasValue(new Box(238, 90, 100, 80));
-        assertThat(result.geometry().box("End")).hasValue(new Box(388, 112, 36, 36));
+        assertThat(result.geometry().box("Task")).hasValue(new Box(240, 90, 100, 80));
+        assertThat(result.geometry().box("End")).hasValue(new Box(392, 112, 36, 36));
         assertThat(result.geometry().waypoints("Flow_1"))
-            .containsExactly(new Point(188, 130), new Point(238, 130));
+            .containsExactly(new Point(188, 130), new Point(240, 130));
         assertThat(result.geometry().waypoints("Flow_2"))
-            .containsExactly(new Point(338, 130), new Point(388, 130));
+            .containsExactly(new Point(340, 130), new Point(392, 130));
     }
 
     @Test
     void usesTheConfiguredSizesAndSpacing() {
-        BpmnDocument result = layout(LINEAR, new LayoutOptions(80, 40, 120, 60, 50, 30));
+        BpmnDocument result = layout(LINEAR, new LayoutOptions(80, 40, 120, 60, 50, 30, 1));
 
         assertThat(result.geometry().box("Start")).hasValue(new Box(152, 105, 30, 30));
         assertThat(result.geometry().box("Task")).hasValue(new Box(262, 90, 120, 60));
@@ -92,21 +92,18 @@ class BpmnLayoutTest {
 
         assertThat(text).contains("<dc:Bounds x='152' y='112' width='36' height='36'/>")
             .contains(
-                "<di:waypoint x=\"338\" y=\"130\" />\n        <di:waypoint x=\"388\" y=\"130\" />"
+                "<di:waypoint x=\"340\" y=\"130\" />\n        <di:waypoint x=\"392\" y=\"130\" />"
             );
     }
 
     @Test
-    void movesLabelsWithTheirShapeOrConnection() {
-        BpmnDocument input = BpmnDocument.read(LINEAR.getBytes(StandardCharsets.UTF_8));
-        String text = new BpmnLayout(LayoutOptions.defaults()).layout(input).document().text();
+    void putsLabelsWhereCamundaModelerPutsThem() {
+        String text = layout(LINEAR, LayoutOptions.defaults()).text();
 
-        // The start event moved 12 down; its label too.
+        // Centred below the start event, 7 under it.
         assertThat(text).contains("<dc:Bounds x=\"130\" y=\"155\" width=\"80\" height=\"14\" />");
-        // Flow_1's middle moved from (244, 169) to (213, 130).
-        assertThat(BpmnLayout.middle(input.geometry().waypoints("Flow_1")))
-            .isEqualTo(new Point(244, 169));
-        assertThat(text).contains("<dc:Bounds x=\"209\" y=\"111\" width=\"20\" height=\"14\" />");
+        // Centred above the middle of Flow_1, 7 over it.
+        assertThat(text).contains("<dc:Bounds x=\"204\" y=\"109\" width=\"20\" height=\"14\" />");
     }
 
     @Test
@@ -165,10 +162,10 @@ class BpmnLayoutTest {
 
     @Test
     void rejectsSettingsOutOfRange() {
-        assertThatThrownBy(() -> new LayoutOptions(-1, 40, 100, 80, 50, 36))
+        assertThatThrownBy(() -> new LayoutOptions(-1, 40, 100, 80, 50, 36, 10))
             .isInstanceOf(IllegalArgumentException.class)
             .hasMessage("horizontalSpacing must be between 0 and 1000, was -1");
-        assertThatThrownBy(() -> new LayoutOptions(50, 40, 100, 80, 0, 36))
+        assertThatThrownBy(() -> new LayoutOptions(50, 40, 100, 80, 0, 36, 10))
             .isInstanceOf(IllegalArgumentException.class)
             .hasMessage("gatewaySize must be between 1 and 1000, was 0");
     }

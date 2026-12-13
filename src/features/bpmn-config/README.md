@@ -21,6 +21,8 @@ layout:
     size: 50
   event:
     size: 36
+  grid:
+    size: 10
 ```
 
 Every key except `version` is optional.
@@ -34,6 +36,7 @@ Every key except `version` is optional.
 | `layout.activity.width`, `.height` | Size of tasks and other activities, 1 to 1000. | 100 × 80, as Camunda Modeler draws them |
 | `layout.gateway.size` | Width and height of gateways, 1 to 1000. | 50 |
 | `layout.event.size` | Width and height of events, 1 to 1000. | 36 |
+| `layout.grid.size` | The grid the centres of shapes are snapped to, 1 to 100. 1 turns the grid off. | 10, as Camunda Modeler snaps |
 
 Only settings for features that exist are accepted. New keys come with the features they control.
 

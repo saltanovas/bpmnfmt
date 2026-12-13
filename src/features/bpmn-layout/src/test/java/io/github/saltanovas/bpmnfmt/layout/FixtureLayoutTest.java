@@ -152,12 +152,27 @@ class FixtureLayoutTest {
 
     @ParameterizedTest
     @MethodSource("supported")
-    void keepsTheTopLeftCornerOfTheDiagram(String fixture) {
+    void keepsTheTopLeftCornerOfTheDiagramUpToTheGrid(String fixture) {
         BpmnDocument input = Fixtures.read(fixture);
         BpmnDocument output = layout(input).document();
         List<String> nodes = graph(input).nodes();
 
-        assertThat(corner(output, nodes)).isEqualTo(corner(input, nodes));
+        Point before = corner(input, nodes);
+        Point after = corner(output, nodes);
+        assertThat(after.x() - before.x()).isGreaterThanOrEqualTo(0).isLessThan(OPTIONS.gridSize());
+        assertThat(after.y() - before.y()).isGreaterThanOrEqualTo(0).isLessThan(OPTIONS.gridSize());
+    }
+
+    @ParameterizedTest
+    @MethodSource("supported")
+    void putsTheCentresOfShapesOnTheGrid(String fixture) {
+        BpmnDocument output = layout(Fixtures.read(fixture)).document();
+
+        for (String id : graph(output).nodes()) {
+            Box box = output.geometry().box(id).orElseThrow();
+            assertThat(box.centerX() % OPTIONS.gridSize()).as(id).isZero();
+            assertThat(box.centerY() % OPTIONS.gridSize()).as(id).isZero();
+        }
     }
 
     @ParameterizedTest
@@ -195,18 +210,11 @@ class FixtureLayoutTest {
     private static Point corner(BpmnDocument document, List<String> nodes) {
         DiagramGeometry geometry = document.geometry();
         return new Point(
-            Math.round(
-                nodes.stream()
-                    .mapToDouble(id -> geometry.box(id).orElseThrow().x())
-                    .min()
-                    .orElseThrow()
-            ),
-            Math.round(
-                nodes.stream()
-                    .mapToDouble(id -> geometry.box(id).orElseThrow().y())
-                    .min()
-                    .orElseThrow()
-            )
+            nodes.stream()
+                .mapToDouble(id -> geometry.box(id).orElseThrow().x())
+                .min()
+                .orElseThrow(),
+            nodes.stream().mapToDouble(id -> geometry.box(id).orElseThrow().y()).min().orElseThrow()
         );
     }
 }

@@ -43,6 +43,8 @@ class ConfigurationFileTest {
                 width: 120
               event:
                 size: 30
+              grid:
+                size: 5
             """);
 
         LayoutOptions defaults = LayoutOptions.defaults();
@@ -53,7 +55,8 @@ class ConfigurationFileTest {
                 120,
                 defaults.activityHeight(),
                 defaults.gatewaySize(),
-                30
+                30,
+                5
             )
         );
     }
@@ -66,7 +69,8 @@ class ConfigurationFileTest {
             "newer version | 'version: 2\n' | version 2 is not supported",
             "unknown key | 'version: 1\nformat:\n  indent: 4\n' | unknown key \"format.indent\"; known keys here: indentation",
             "unknown section | 'version: 1\nlint: {}\n' | unknown key \"lint\"",
-            "unknown layout key | 'version: 1\nlayout:\n  grid: 10\n' | unknown key \"layout.grid\"; known keys here: activity, event, gateway, spacing",
+            "unknown layout key | 'version: 1\nlayout:\n  lanes: 10\n' | unknown key \"layout.lanes\"; known keys here: activity, event, gateway, grid, spacing",
+            "grid out of range | 'version: 1\nlayout:\n  grid:\n    size: 101\n' | layout.grid.size must be between 1 and 100, was 101",
             "layout size out of range | 'version: 1\nlayout:\n  gateway:\n    size: 0\n' | layout.gateway.size must be between 1 and 1000, was 0",
             "layout spacing out of range | 'version: 1\nlayout:\n  spacing:\n    vertical: -1\n' | layout.spacing.vertical must be between 0 and 1000, was -1",
             "number for a section | 'version: 1\nlayout:\n  spacing: 5\n' | \"layout.spacing\" must be a section of keys",

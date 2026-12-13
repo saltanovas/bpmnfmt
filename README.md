@@ -18,7 +18,7 @@ Early development. The XML formatter and a first diagram layout ([bpmn-layout](s
 | 6. Configuration and command-line tool ([bpmn-config](src/features/bpmn-config/README.md), [bpmn-cli](src/features/bpmn-cli/README.md)) | Done |
 | 7. Using bpmnfmt from Spotless and CI ([example](examples/build-tools/README.md)) | Done |
 | 8. Basic visual formatting ([bpmn-layout](src/features/bpmn-layout/README.md)): one process with tasks, events and gateways | Done |
-| 9. Advanced visual formatting: pools, lanes, subprocesses, boundary events, labels | Next |
+| 9. Advanced visual formatting: pools, lanes, subprocesses, boundary events, labels | In progress: labels and grid done |
 
 ## Building
 

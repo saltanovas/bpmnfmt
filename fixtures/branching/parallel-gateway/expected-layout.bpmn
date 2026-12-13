@@ -46,58 +46,58 @@
         <dc:Bounds x="182" y="2" width="36" height="36" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Fork_di" bpmnElement="Fork">
-        <dc:Bounds x="268" y="-5" width="50" height="50" />
+        <dc:Bounds x="275" y="-5" width="50" height="50" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="F1_di" bpmnElement="F1">
         <di:waypoint x="218" y="20" />
-        <di:waypoint x="268" y="20" />
+        <di:waypoint x="275" y="20" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Task_C_di" bpmnElement="Task_C">
-        <dc:Bounds x="368" y="220" width="100" height="80" />
+        <dc:Bounds x="380" y="220" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="F_fork_Task_C_di" bpmnElement="F_fork_Task_C">
-        <di:waypoint x="293" y="45" />
-        <di:waypoint x="293" y="260" />
-        <di:waypoint x="368" y="260" />
+        <di:waypoint x="300" y="45" />
+        <di:waypoint x="300" y="260" />
+        <di:waypoint x="380" y="260" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Task_A_di" bpmnElement="Task_A">
-        <dc:Bounds x="368" y="-20" width="100" height="80" />
+        <dc:Bounds x="380" y="-20" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="F_fork_Task_A_di" bpmnElement="F_fork_Task_A">
-        <di:waypoint x="318" y="20" />
-        <di:waypoint x="368" y="20" />
+        <di:waypoint x="325" y="20" />
+        <di:waypoint x="380" y="20" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Join_di" bpmnElement="Join">
-        <dc:Bounds x="518" y="115" width="50" height="50" />
+        <dc:Bounds x="535" y="115" width="50" height="50" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="F_Task_C_join_di" bpmnElement="F_Task_C_join">
-        <di:waypoint x="468" y="260" />
-        <di:waypoint x="543" y="260" />
-        <di:waypoint x="543" y="165" />
+        <di:waypoint x="480" y="260" />
+        <di:waypoint x="560" y="260" />
+        <di:waypoint x="560" y="165" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="F_Task_A_join_di" bpmnElement="F_Task_A_join">
-        <di:waypoint x="468" y="20" />
-        <di:waypoint x="543" y="20" />
-        <di:waypoint x="543" y="115" />
+        <di:waypoint x="480" y="20" />
+        <di:waypoint x="560" y="20" />
+        <di:waypoint x="560" y="115" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Task_B_di" bpmnElement="Task_B">
-        <dc:Bounds x="368" y="100" width="100" height="80" />
+        <dc:Bounds x="380" y="100" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="F_fork_Task_B_di" bpmnElement="F_fork_Task_B">
-        <di:waypoint x="293" y="45" />
-        <di:waypoint x="293" y="140" />
-        <di:waypoint x="368" y="140" />
+        <di:waypoint x="300" y="45" />
+        <di:waypoint x="300" y="140" />
+        <di:waypoint x="380" y="140" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="F_Task_B_join_di" bpmnElement="F_Task_B_join">
-        <di:waypoint x="468" y="140" />
-        <di:waypoint x="518" y="140" />
+        <di:waypoint x="480" y="140" />
+        <di:waypoint x="535" y="140" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="End_di" bpmnElement="End">
-        <dc:Bounds x="618" y="122" width="36" height="36" />
+        <dc:Bounds x="642" y="122" width="36" height="36" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="F2_di" bpmnElement="F2">
-        <di:waypoint x="568" y="140" />
-        <di:waypoint x="618" y="140" />
+        <di:waypoint x="585" y="140" />
+        <di:waypoint x="642" y="140" />
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>

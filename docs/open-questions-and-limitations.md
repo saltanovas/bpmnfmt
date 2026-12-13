@@ -85,9 +85,9 @@ Layout keeps the main path straight along the top and puts other branches below 
 - **Layout refuses text annotations, data objects, groups and other artifacts**, and the lines connecting them. Iteration 9 doesn't list them. No fix planned yet.
 - **Layout refuses a document with more than one process or more than one diagram.** No fix planned yet.
 - **Layout doesn't add missing shapes or arrows.** An element that isn't drawn makes it refuse the file. No fix planned yet.
-- **Labels move with their element but aren't placed anew.** A gateway's label can end up on an arrow that leaves through the gateway's bottom corner. *Planned for Iteration 9 (label positioning).*
+- **Labels can overlap other things.** They go where Camunda Modeler puts them, without checking what is already there. A label wider than the gap between two shapes reaches into them, and a long arrow label can cross another arrow. No fix planned yet.
+- **Layout doesn't add labels.** A named element without a label in the diagram stays without one; Camunda Modeler then draws the name at its default place.
 - **Loops run tightly underneath the shapes**, close enough to touch labels below them. *Planned for Iteration 9 (loop routing).*
-- **Coordinates aren't snapped to a grid.** *Planned for Iteration 9.*
 - **There is no check mode for layout**, like `check` is for `format`, so CI can't yet fail on a diagram that isn't laid out. See "Checking the layout in CI" above.
 - **ELK's helper library `xbase.lib` is pinned to 2.42.0**, because newer versions need Java 21.
 - **ELK makes the command-line zip about 10 MB bigger** (15 MB in all), mostly Guava and EMF, which ELK needs. No fix planned.

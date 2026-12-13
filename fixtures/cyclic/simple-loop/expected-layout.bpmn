@@ -37,43 +37,43 @@
         <dc:Bounds x="182" y="122" width="36" height="36" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Gw_Ok_di" bpmnElement="Gw_Ok">
-        <dc:Bounds x="568" y="115" width="50" height="50" />
+        <dc:Bounds x="575" y="115" width="50" height="50" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="563" y="172" width="60" height="14" />
+          <dc:Bounds x="570" y="172" width="60" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Task_A_di" bpmnElement="Task_A">
-        <dc:Bounds x="268" y="100" width="100" height="80" />
+        <dc:Bounds x="270" y="100" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_Start_Task_A_di" bpmnElement="Flow_Start_Task_A">
         <di:waypoint x="218" y="140" />
-        <di:waypoint x="268" y="140" />
+        <di:waypoint x="270" y="140" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Retry_di" bpmnElement="Flow_Retry">
-        <di:waypoint x="618" y="140" />
-        <di:waypoint x="628" y="140" />
-        <di:waypoint x="628" y="190" />
+        <di:waypoint x="625" y="140" />
+        <di:waypoint x="635" y="140" />
+        <di:waypoint x="635" y="190" />
         <di:waypoint x="228" y="190" />
         <di:waypoint x="228" y="140" />
-        <di:waypoint x="268" y="140" />
+        <di:waypoint x="270" y="140" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="End_di" bpmnElement="End">
-        <dc:Bounds x="668" y="122" width="36" height="36" />
+        <dc:Bounds x="682" y="122" width="36" height="36" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_Ok_di" bpmnElement="Flow_Ok">
-        <di:waypoint x="618" y="140" />
-        <di:waypoint x="668" y="140" />
+        <di:waypoint x="625" y="140" />
+        <di:waypoint x="682" y="140" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Task_B_di" bpmnElement="Task_B">
-        <dc:Bounds x="418" y="100" width="100" height="80" />
+        <dc:Bounds x="420" y="100" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_Task_A_Task_B_di" bpmnElement="Flow_Task_A_Task_B">
-        <di:waypoint x="368" y="140" />
-        <di:waypoint x="418" y="140" />
+        <di:waypoint x="370" y="140" />
+        <di:waypoint x="420" y="140" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Task_B_Gw_Ok_di" bpmnElement="Flow_Task_B_Gw_Ok">
-        <di:waypoint x="518" y="140" />
-        <di:waypoint x="568" y="140" />
+        <di:waypoint x="520" y="140" />
+        <di:waypoint x="575" y="140" />
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>

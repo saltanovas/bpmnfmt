@@ -9,8 +9,9 @@ Builds on `bpmn-model` (reading the file) and `bpmn-graph` (the order of the pro
 - **Places shapes with ELK's layered layout**, left to right. The main path runs straight along the top; other branches go below it, in the top-to-bottom order they were drawn in. Loops run back underneath.
 - **Gives every shape its standard size**: 100 × 80 for tasks and other activities, 50 × 50 for gateways, 36 × 36 for events, with 50 between shapes left to right and 40 above each other. All of these are settings.
 - **Draws arrows like Camunda Modeler.** Shapes in one row get a straight line. An arrow from a gateway to a shape above or below leaves through the gateway's top or bottom corner. An arrow to a shape above or below enters it from the bottom or top. Where such an arrow would cross another shape, and for arrows that go back, ELK's route is used.
-- **Keeps the diagram where it was**: the top-left corner stays in place, so the diagram doesn't jump around in the editor.
-- **Moves labels with their element**, keeping their distance to it. It doesn't place them anew yet.
+- **Snaps shapes to a 10-pixel grid**, as Camunda Modeler does: the centre of every shape sits on a grid line. Shapes only ever move right or down to get there, so gaps grow by a few pixels at most and nothing new overlaps.
+- **Keeps the diagram where it was**: the top-left corner stays in place, give or take the grid, so the diagram doesn't jump around in the editor.
+- **Places labels where Camunda Modeler puts them.** An event's or gateway's label goes centred below it, or above it when an arrow leaves or enters through the bottom. An arrow's label goes next to the arrow's middle segment: above it when the segment is horizontal, to its right when it is vertical. Labels keep their size, which the editor worked out from the text. Labels of other shapes move with their shape.
 - **Changes only values.** It replaces the numbers in `dc:Bounds` and `di:waypoint`; quotes, attribute order, indentation, line endings and the byte order mark stay. An arrow's waypoints are written in the style of its first one.
 - **Checks every result** before returning it: the result is read back, everything outside the diagram must be unchanged, and the diagram must say exactly what was calculated.
 
@@ -34,7 +35,7 @@ Most of these come in Iteration 9. See [open questions and limitations](../../..
 | Type | Purpose |
 |---|---|
 | `BpmnLayout` | Entry point. Create one with its options, then call `layout(document)` for each file. |
-| `LayoutOptions` | Spacing and shape sizes, with `defaults()`. |
+| `LayoutOptions` | Spacing, shape sizes and the grid, with `defaults()`. |
 | `LayoutResult` | The laid-out document and whether anything changed. |
 | `BpmnLayoutException` | The file uses something layout doesn't support yet (`isUnsupported()`), or the result failed the safety check (a bug in bpmnfmt). The input is unaffected either way. |
 

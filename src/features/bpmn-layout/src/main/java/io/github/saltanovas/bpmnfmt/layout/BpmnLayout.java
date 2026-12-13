@@ -14,6 +14,7 @@ import io.github.saltanovas.bpmnfmt.model.Scope;
 import io.github.saltanovas.bpmnfmt.model.SourceSpan;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -29,9 +30,10 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>
  * ELK places the shapes ({@link ElkPlacement}). Shapes get the sizes of {@link LayoutOptions}, and
- * the diagram keeps its top-left corner where it was. Branches keep the top-to-bottom order they
- * were drawn in, so laying out a laid-out diagram changes nothing. Labels move with their shape or
- * connection, keeping their distance to it.
+ * the diagram keeps its top-left corner where it was, give or take the grid that shapes are snapped
+ * to ({@link GridSnap}). Branches keep the top-to-bottom order they were drawn in, so laying out a
+ * laid-out diagram changes nothing. Labels of events, gateways and connections go where Camunda
+ * Modeler puts them ({@link Labels}); other labels move with their shape.
  *
  * <p>
  * Only the values of coordinates change: the process, and everything else in the document, stays
@@ -94,8 +96,25 @@ public final class BpmnLayout {
                 shape.bounds(),
                 Map.of("x", box.x(), "y", box.y(), "width", box.width(), "height", box.height())
             );
-            Box old = before.box(id).orElseThrow();
-            moveLabel(text, edits, shape.labelBounds(), box.x() - old.x(), box.y() - old.y());
+            SourceSpan label = shape.labelBounds();
+            if (label == null) {
+                return;
+            }
+            String type = document.summary(id).type();
+            if (isGateway(type) || isEvent(type)) {
+                Map<String, Double> size = TextEdits.coordinates(text, label);
+                Point corner = Labels.outside(
+                    box,
+                    Objects.requireNonNull(size.get("width")),
+                    Objects.requireNonNull(size.get("height")),
+                    touches(routes.values(), box.centerX(), box.y() + box.height()),
+                    touches(routes.values(), box.centerX(), box.y())
+                );
+                edits.setCoordinates(label, Map.of("x", corner.x(), "y", corner.y()));
+            } else {
+                Box old = before.box(id).orElseThrow();
+                moveLabel(text, edits, label, box.x() - old.x(), box.y() - old.y());
+            }
         });
         routes.forEach((id, route) -> {
             DiagramSource.Edge edge = Objects.requireNonNull(edges.get(id));
@@ -104,15 +123,16 @@ public final class BpmnLayout {
                     .unsupported(describe(document.summary(id)) + " has fewer than two waypoints");
             }
             edits.setWaypoints(edge.waypoints(), route);
-            Point oldMiddle = middle(before.waypoints(id));
-            Point newMiddle = middle(route);
-            moveLabel(
-                text,
-                edits,
-                edge.labelBounds(),
-                newMiddle.x() - oldMiddle.x(),
-                newMiddle.y() - oldMiddle.y()
-            );
+            SourceSpan label = edge.labelBounds();
+            if (label != null) {
+                Map<String, Double> size = TextEdits.coordinates(text, label);
+                Point corner = Labels.flow(
+                    route,
+                    Objects.requireNonNull(size.get("width")),
+                    Objects.requireNonNull(size.get("height"))
+                );
+                edits.setCoordinates(label, Map.of("x", corner.x(), "y", corner.y()));
+            }
         });
         String laidOut = edits.apply();
         BpmnDocument result = checked(document, source, laidOut, boxes, routes);
@@ -242,21 +262,16 @@ public final class BpmnLayout {
             .min()
             .orElseThrow();
         double newTop = placement.boxes().values().stream().mapToDouble(Box::y).min().orElseThrow();
-        double dx = Math.round(oldLeft) - newLeft;
-        double dy = Math.round(oldTop) - newTop;
-
+        double dx = oldLeft - newLeft;
+        double dy = oldTop - newTop;
+        Map<String, Box> moved = new LinkedHashMap<>();
         placement.boxes()
             .forEach(
-                (id, box) -> boxes.put(
-                    id,
-                    new Box(
-                        Math.round(box.x() + dx),
-                        Math.round(box.y() + dy),
-                        box.width(),
-                        box.height()
-                    )
-                )
+                (id, box) -> moved
+                    .put(id, new Box(box.x() + dx, box.y() + dy, box.width(), box.height()))
             );
+        GridSnap grid = GridSnap.of(moved.values(), options.gridSize());
+        moved.forEach((id, box) -> boxes.put(id, grid.box(box)));
         for (ElkPlacement.Edge edge : edges) {
             Box source = Objects.requireNonNull(boxes.get(edge.source()));
             Box target = Objects.requireNonNull(boxes.get(edge.target()));
@@ -278,18 +293,38 @@ public final class BpmnLayout {
                         others
                     )
                     .orElseGet(
-                        () -> Objects.requireNonNull(placement.routes().get(edge.id()))
-                            .stream()
-                            .map(
-                                point -> new Point(
-                                    Math.round(point.x() + dx),
-                                    Math.round(point.y() + dy)
-                                )
-                            )
-                            .toList()
+                        () -> elkRoute(
+                            Objects.requireNonNull(placement.routes().get(edge.id())),
+                            dx,
+                            dy,
+                            grid,
+                            source,
+                            target
+                        )
                     )
             );
         }
+    }
+
+    /**
+     * ELK's route, moved like the shapes. Its ends are put exactly on the middle of the source's
+     * right side and of the target's left side, where ELK started and ended it.
+     */
+    private static List<Point> elkRoute(
+        List<Point> route,
+        double dx,
+        double dy,
+        GridSnap grid,
+        Box source,
+        Box target
+    ) {
+        List<Point> points = new ArrayList<>();
+        for (Point point : route) {
+            points.add(grid.point(new Point(point.x() + dx, point.y() + dy)));
+        }
+        points.set(0, new Point(source.x() + source.width(), source.centerY()));
+        points.set(points.size() - 1, new Point(target.x(), target.centerY()));
+        return points;
     }
 
     private static void moveLabel(
@@ -314,31 +349,13 @@ public final class BpmnLayout {
         );
     }
 
-    /** The point halfway along a route. */
-    static Point middle(List<Point> route) {
-        double length = 0;
-        for (int i = 1; i < route.size(); i++) {
-            length += distance(route.get(i - 1), route.get(i));
-        }
-        double remaining = length / 2;
-        for (int i = 1; i < route.size(); i++) {
-            Point from = route.get(i - 1);
-            Point to = route.get(i);
-            double segment = distance(from, to);
-            if (remaining <= segment && segment > 0) {
-                double share = remaining / segment;
-                return new Point(
-                    Math.round(from.x() + (to.x() - from.x()) * share),
-                    Math.round(from.y() + (to.y() - from.y()) * share)
-                );
-            }
-            remaining -= segment;
-        }
-        return route.get(0);
-    }
-
-    private static double distance(Point from, Point to) {
-        return Math.hypot(to.x() - from.x(), to.y() - from.y());
+    /** Whether a route starts or ends at this point. */
+    private static boolean touches(Collection<List<Point>> routes, double x, double y) {
+        Point point = new Point(x, y);
+        return routes.stream()
+            .anyMatch(
+                route -> route.get(0).equals(point) || route.get(route.size() - 1).equals(point)
+            );
     }
 
     /**
