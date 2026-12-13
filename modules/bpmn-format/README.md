@@ -1,0 +1,39 @@
+# bpmn-format
+
+Formats the XML of a BPMN file so it reads in the same order as the process. It changes the order of declarations and the indentation, and nothing else.
+
+Builds on `bpmn-model` (reading the file) and `bpmn-graph` (working out the order).
+
+## What it does
+
+- **Puts flow nodes in reading order** in every process and subprocess: start events first, then the steps in the order the flow reaches them, then end events. Where branches join, the joining step comes after all its branches.
+- **Keeps sequence flows in their original order**, after the flow nodes. The engine checks gateway conditions in that order, so changing it would change what the process does.
+- **Moves comments with their element.** A comment on the line above an element moves with it; a comment at the end of an element's line stays with that element.
+- **Re-indents** the whitespace between elements: one line per tag, two spaces per level by default. Blank lines between elements are removed. Text is never touched, so scripts, conditions and documentation stay exactly as written.
+- **Checks every result** before returning it. A separate check reads the original and the result and confirms that only the order of flow nodes and the whitespace between elements changed. If anything else differs, formatting fails and nothing is returned.
+
+Everything else stays byte for byte as it was: attribute order, quoting, escaping, CDATA, line endings, the byte order mark, and the diagram.
+
+## Main types
+
+| Type | Purpose |
+|---|---|
+| `BpmnFormatter` | Entry point. `BpmnFormatter.format(document, options)` returns the result. |
+| `FormatOptions` | Settings. For now only the indentation size (default 2, as Camunda Modeler writes). |
+| `FormatResult` | The formatted document, whether anything changed, and warnings about parts left as they were. |
+| `BpmnFormatException` | The result failed the safety check. This means a bug in bpmnfmt; the input is unaffected. |
+
+```java
+BpmnDocument document = BpmnDocument.read(Files.readAllBytes(path));
+FormatResult result = BpmnFormatter.format(document, FormatOptions.defaults());
+if (result.changed()) {
+    Files.write(path, result.document().toBytes());
+}
+```
+
+It never writes files itself; that is the caller's decision.
+
+## Not yet
+
+- Branches are taken in the order their sequence flows are declared, not top to bottom as drawn. Ordering by the diagram comes in Iteration 5.
+- There is no command-line tool yet (Iteration 6), so for now it can only be used from Java.

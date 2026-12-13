@@ -14,7 +14,7 @@ fixtures/<topic>/<example>/
 
 Topics: `linear`, `branching`, `cyclic`, `subprocesses`, `events`, `collaborations`, `embedded-groovy`, `extensions`, `diagram-interchange`, `encoding` and `invalid`. When a new feature needs its own expected result (such as `expected-format.bpmn`), add that file next to `input.bpmn`.
 
-`expected-order.json` lists, for each process or subprocess, the ids of its tasks, events and gateways in the order we expect.
+`expected-order.json` lists, for each process or subprocess, the ids of its tasks, events and gateways in the order we expect. `expected-format.bpmn` is the exact file the XML formatter should produce.
 
 ## Rules
 
@@ -22,7 +22,8 @@ A test (`FixtureCatalogTest`, run with `./mvnw -pl fixtures verify`) checks that
 
 - every file outside `invalid/` is valid BPMN, and every file inside it is refused. Name an `invalid/` folder after what's wrong with it;
 - no file contains a `DOCTYPE`;
-- `expected-order.json` lists every element exactly once.
+- `expected-order.json` lists every element exactly once;
+- `expected-format.bpmn` is valid BPMN.
 
 Git never changes line endings in `.bpmn` files, because some examples test exact bytes (such as Windows line endings).
 

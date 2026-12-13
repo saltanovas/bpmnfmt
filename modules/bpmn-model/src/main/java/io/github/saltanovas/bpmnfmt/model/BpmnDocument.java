@@ -13,7 +13,6 @@ import java.util.regex.Pattern;
 import org.operaton.bpm.model.bpmn.Bpmn;
 import org.operaton.bpm.model.bpmn.BpmnModelInstance;
 import org.operaton.bpm.model.bpmn.instance.BaseElement;
-import org.operaton.bpm.model.bpmn.instance.FlowElement;
 import org.operaton.bpm.model.bpmn.instance.Process;
 import org.operaton.bpm.model.bpmn.instance.SubProcess;
 import org.operaton.bpm.model.xml.ModelParseException;
@@ -147,13 +146,9 @@ public final class BpmnDocument {
     /** The two parsers must agree; a missing span would make later source edits unsafe. */
     private void checkEveryFlowElementHasSpan() {
         for (Scope scope : scopes.values()) {
-            List<FlowElement> elements = new ArrayList<>(scope.flowNodes());
-            elements.addAll(scope.sequenceFlows());
-            for (FlowElement element : elements) {
-                if (index.span(element.getId()).isEmpty()) {
-                    throw new IllegalStateException(
-                        "No source position for element " + element.getId()
-                    );
+            for (String id : scope.flowElementIds()) {
+                if (index.span(id).isEmpty()) {
+                    throw new IllegalStateException("No source position for element " + id);
                 }
             }
         }

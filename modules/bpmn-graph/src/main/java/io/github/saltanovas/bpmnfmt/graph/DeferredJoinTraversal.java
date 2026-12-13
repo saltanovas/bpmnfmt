@@ -70,6 +70,7 @@ public final class DeferredJoinTraversal {
     private final Comparator<String> nodePriority;
     private final Comparator<ControlFlowEdge> branchOrder;
     private final List<String> byPriority;
+    private final Set<String> startEvents;
     private final Set<ControlFlowEdge> backEdges = new LinkedHashSet<>();
     private final Map<String, Integer> remaining = new HashMap<>();
     private final Set<String> emitted = new HashSet<>();
@@ -84,6 +85,7 @@ public final class DeferredJoinTraversal {
         this.nodePriority = nodePriority.thenComparing(graph.declarationOrder());
         this.branchOrder = branchOrder.thenComparingInt(ControlFlowEdge::declarationIndex);
         this.byPriority = graph.nodes().stream().sorted(this.nodePriority).toList();
+        this.startEvents = Set.copyOf(graph.startEvents());
     }
 
     /** Traverses with nodes and branches in declaration order. */
@@ -120,7 +122,7 @@ public final class DeferredJoinTraversal {
 
         List<String> first = new ArrayList<>();
         for (String start : byPriority) {
-            if (graph.startEvents().contains(start) && !emitted.contains(start)) {
+            if (startEvents.contains(start) && !emitted.contains(start)) {
                 for (String ready : emit(start)) {
                     if (!first.contains(ready)) {
                         first.add(ready);
@@ -167,9 +169,9 @@ public final class DeferredJoinTraversal {
 
     /** Iterative depth-first search, so large models cannot overflow the stack. */
     private void findBackEdges() {
-        List<String> roots = new ArrayList<>();
+        Set<String> roots = new LinkedHashSet<>();
         for (String node : byPriority) {
-            if (graph.startEvents().contains(node)) {
+            if (startEvents.contains(node)) {
                 roots.add(node);
             }
         }

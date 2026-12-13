@@ -11,6 +11,14 @@ Things bpmnfmt can't do, or that we decided to leave for later. Each entry says 
 - **Files that break BPMN rules**, even if they are valid XML. For example, a `<bpmn:message>` placed after the diagram section. We report the file and line, and leave it unchanged. The Camunda engine rejects such files anyway, and Camunda Modeler never creates them (decided 10 December 2026). *(Iteration 0)*
 - **Files not in UTF-8.** Camunda Modeler always saves UTF-8, so this should rarely matter. *(Iteration 2)*
 
+## XML formatting
+
+- **Branches follow the order of their sequence flows, not the drawing.** The spec asks for top-to-bottom order as drawn; that comes in Iteration 5. Today 11 of the 28 example orders from the Python prototype already match. *(Iteration 4)*
+- **Unconnected elements come after the rest, in the order they were declared**, not by their position in the diagram. *(Iteration 4, for Iteration 5)*
+- **A scope that contains an ad-hoc subprocess is not reordered.** Operaton doesn't know that element, so bpmnfmt can't tell where it belongs. Its indentation is still fixed, and the result lists a warning. *(Iteration 4)*
+- **Indentation never adds or removes line breaks inside a line.** Elements written on one line stay on one line, and long tags are not wrapped. *(Iteration 4)*
+- **Blank lines between elements are removed**, to match Camunda Modeler's output. *(Iteration 4)*
+
 ## Other limits
 
 - **BPMN errors show a line number but no column**, because Operaton only reports the line. *(Iteration 2)*

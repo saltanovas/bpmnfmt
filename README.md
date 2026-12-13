@@ -6,14 +6,15 @@ Tools that tidy up BPMN files for Camunda 7 and Operaton. The goal: when you ope
 
 ## Status
 
-Early development. **Nothing is usable yet.** So far we have the groundwork:
+Early development. The first part of the XML formatter works, but only from Java: there is no command-line tool yet.
 
 | Step | State |
 |---|---|
 | 1. Project setup | Done |
 | 2. Reading BPMN files safely ([bpmn-model](modules/bpmn-model/README.md)) | Done |
 | 3. Understanding how a process flows ([bpmn-graph](modules/bpmn-graph/README.md)) | Done |
-| 4. First version of the XML formatter | Next |
+| 4. First version of the XML formatter ([bpmn-format](modules/bpmn-format/README.md)) | Done |
+| 5. XML formatter for branching processes | Next |
 
 ## Building
 

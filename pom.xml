@@ -16,6 +16,7 @@
     <module>fixtures</module>
     <module>modules/bpmn-model</module>
     <module>modules/bpmn-graph</module>
+    <module>modules/bpmn-format</module>
   </modules>
 
   <properties>
@@ -64,6 +65,11 @@
       <dependency>
         <groupId>io.github.saltanovas.bpmnfmt</groupId>
         <artifactId>bpmn-model</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.github.saltanovas.bpmnfmt</groupId>
+        <artifactId>bpmn-graph</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>

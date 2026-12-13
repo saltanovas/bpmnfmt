@@ -79,6 +79,21 @@ class BpmnDocumentTest {
             .contains("Event_Sub", "Sub");
     }
 
+    @ParameterizedTest
+    @MethodSource("validFixtures")
+    void listsFlowElementsInDeclarationOrder(String fixture) {
+        BpmnDocument document = Fixtures.read(fixture);
+
+        for (Scope scope : document.scopes()) {
+            assertThat(scope.flowElementIds()).as(scope.id())
+                .extracting(id -> document.span(id).orElseThrow().start())
+                .isSorted();
+            assertThat(scope.flowNodes())
+                .extracting(node -> document.span(node.getId()).orElseThrow().start())
+                .isSorted();
+        }
+    }
+
     @Test
     void sequenceFlowsKeepTheirDeclarationOrder() {
         BpmnDocument document = Fixtures.read("branching/overlapping-conditions");

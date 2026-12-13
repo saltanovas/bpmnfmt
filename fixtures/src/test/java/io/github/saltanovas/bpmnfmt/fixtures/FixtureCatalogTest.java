@@ -35,6 +35,7 @@ class FixtureCatalogTest {
     private static final Path ROOT = Path.of("").toAbsolutePath();
     private static final String INPUT = "input.bpmn";
     private static final String EXPECTED_ORDER = "expected-order.json";
+    private static final String EXPECTED_FORMAT = "expected-format.bpmn";
 
     static Stream<Path> validFixtures() throws IOException {
         return fixtures().filter(dir -> !dir.startsWith(ROOT.resolve("invalid")));
@@ -46,6 +47,10 @@ class FixtureCatalogTest {
 
     static Stream<Path> fixturesWithExpectedOrder() throws IOException {
         return validFixtures().filter(dir -> Files.exists(dir.resolve(EXPECTED_ORDER)));
+    }
+
+    static Stream<Path> fixturesWithExpectedFormat() throws IOException {
+        return validFixtures().filter(dir -> Files.exists(dir.resolve(EXPECTED_FORMAT)));
     }
 
     @Test
@@ -68,6 +73,12 @@ class FixtureCatalogTest {
     @MethodSource("validFixtures")
     void validFixtureIsSchemaValidBpmn(Path dir) {
         assertThat(read(dir)).isNotNull();
+    }
+
+    @ParameterizedTest
+    @MethodSource("fixturesWithExpectedFormat")
+    void expectedFormatIsSchemaValidBpmn(Path dir) {
+        assertThat(read(dir, EXPECTED_FORMAT)).isNotNull();
     }
 
     @ParameterizedTest
@@ -118,7 +129,11 @@ class FixtureCatalogTest {
     }
 
     private static BpmnModelInstance read(Path dir) {
-        try (InputStream in = Files.newInputStream(dir.resolve(INPUT))) {
+        return read(dir, INPUT);
+    }
+
+    private static BpmnModelInstance read(Path dir, String file) {
+        try (InputStream in = Files.newInputStream(dir.resolve(file))) {
             return Bpmn.readModelFromStream(in);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
