@@ -6,7 +6,7 @@ Builds on `bpmn-model` (reading the file) and `bpmn-graph` (the order of the pro
 
 ## What it does
 
-- **Places shapes with ELK's layered layout**, left to right. The main path runs straight along the top; other branches go below it, in the top-to-bottom order they were drawn in.
+- **Places shapes with ELK's layered layout**, left to right. The main path runs straight along the top; other branches go below it, in the top-to-bottom order they were drawn in. Each shape goes as far left as its incoming arrows allow, so a short branch starts right after its gateway, as people draw it, and a long arrow takes it to the join.
 - **Gives every shape its standard size**: 100 × 80 for tasks and other activities, 50 × 50 for gateways, 36 × 36 for events, with 50 between shapes left to right and 40 above each other. All of these are settings.
 - **Draws arrows like Camunda Modeler.** Shapes in one row get a straight line. An arrow from a gateway to a shape above or below leaves through the gateway's top or bottom corner. An arrow to a shape above or below enters it from the bottom or top.
 - **Draws loops and blocked arrows around the shapes**, as people do by hand in Camunda Modeler. An arrow that goes back, or that would cross a shape on its way right, leaves the bottom of its source, runs one vertical spacing below the shapes it passes, and enters the bottom of its target. A loop around another loop runs below it. Where the bottom is already taken, the arrow goes over the top instead. Only when neither works is ELK's route used.

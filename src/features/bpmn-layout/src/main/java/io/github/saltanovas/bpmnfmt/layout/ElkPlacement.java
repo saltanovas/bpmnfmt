@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Objects;
 import org.eclipse.elk.alg.layered.options.CycleBreakingStrategy;
 import org.eclipse.elk.alg.layered.options.LayeredOptions;
+import org.eclipse.elk.alg.layered.options.LayeringStrategy;
 import org.eclipse.elk.alg.layered.options.OrderingStrategy;
 import org.eclipse.elk.core.RecursiveGraphLayoutEngine;
 import org.eclipse.elk.core.math.ElkPadding;
@@ -90,6 +91,8 @@ final class ElkPlacement {
             OrderingStrategy.NODES_AND_EDGES
         );
         root.setProperty(LayeredOptions.CYCLE_BREAKING_STRATEGY, CycleBreakingStrategy.MODEL_ORDER);
+        // Each node as far left as it can go: a short branch starts right after its gateway.
+        root.setProperty(LayeredOptions.LAYERING_STRATEGY, LayeringStrategy.LONGEST_PATH_SOURCE);
 
         Map<String, ElkNode> elkNodes = new LinkedHashMap<>();
         Map<String, ElkPort> inputs = new LinkedHashMap<>();

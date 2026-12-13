@@ -16,6 +16,7 @@ import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Point;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -248,6 +249,39 @@ class FixtureLayoutTest {
 
     @ParameterizedTest
     @MethodSource("supported")
+    void drawsNoConnectionThroughAShape(String fixture) {
+        BpmnDocument output = layout(Fixtures.read(fixture)).document();
+        DiagramGeometry geometry = output.geometry();
+        Map<String, List<String>> ends = new LinkedHashMap<>();
+        edges(output).stream()
+            .filter(ControlFlowEdge::isSequenceFlow)
+            .forEach(flow -> ends.put(flow.id(), List.of(flow.source(), flow.target())));
+        output.collaboration()
+            .messageFlows()
+            .forEach(flow -> ends.put(flow.id(), List.of(flow.source(), flow.target())));
+        List<String> obstacles = nodes(output).stream()
+            .filter(id -> output.scope(id).isEmpty())
+            .filter(id -> !output.summary(id).type().equals("boundaryEvent"))
+            .toList();
+
+        ends.forEach((flow, between) -> {
+            List<Point> points = geometry.waypoints(flow);
+            for (String id : obstacles) {
+                if (between.contains(id)) {
+                    continue;
+                }
+                Box box = geometry.box(id).orElseThrow();
+                for (int i = 1; i < points.size(); i++) {
+                    assertThat(passesThrough(points.get(i - 1), points.get(i), box))
+                        .as(flow + " through " + id)
+                        .isFalse();
+                }
+            }
+        });
+    }
+
+    @ParameterizedTest
+    @MethodSource("supported")
     void runsLeftToRightExceptForLoops(String fixture) {
         BpmnDocument output = layout(Fixtures.read(fixture)).document();
 
@@ -361,6 +395,20 @@ class FixtureLayoutTest {
                 assertThat(event.centerX()).isBetween(host.x(), host.x() + host.width());
             }
         }
+    }
+
+    /** Whether a horizontal or vertical segment runs through the inside of the box. */
+    private static boolean passesThrough(Point from, Point to, Box box) {
+        if (from.x() == to.x()) {
+            return box.x() < from.x()
+                   && from.x() < box.x() + box.width()
+                   && Math.max(Math.min(from.y(), to.y()), box.y()) < Math
+                       .min(Math.max(from.y(), to.y()), box.y() + box.height());
+        }
+        return box.y() < from.y()
+               && from.y() < box.y() + box.height()
+               && Math.max(Math.min(from.x(), to.x()), box.x()) < Math
+                   .min(Math.max(from.x(), to.x()), box.x() + box.width());
     }
 
     private static boolean overlap(Box a, Box b) {
