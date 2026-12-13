@@ -5,6 +5,7 @@ import io.github.saltanovas.bpmnfmt.graph.ControlFlowGraph;
 import io.github.saltanovas.bpmnfmt.graph.DeferredJoinTraversal;
 import io.github.saltanovas.bpmnfmt.graph.VisualOrder;
 import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
+import io.github.saltanovas.bpmnfmt.model.Collaboration.Lane;
 import io.github.saltanovas.bpmnfmt.model.DiagramGeometry;
 import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Box;
 import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Point;
@@ -17,6 +18,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.function.ToDoubleFunction;
 
 /**
@@ -28,15 +30,25 @@ import java.util.function.ToDoubleFunction;
  * connections are drawn ({@link Routes}, {@link Detours}). A subprocess is then one big shape in
  * its parent, sized to hold its content with padding around it, and its content moves along with
  * it. Event subprocesses take no part in the flow of their parent: they go in a row below
- * everything else in it. Boundary events sit on the bottom of their activity.
+ * everything else in it. Boundary events sit on the bottom of their activity. A process with lanes
+ * gets a band for each lane, and its shapes move down into their lane's band.
  *
  * <p>
  * Subprocesses get a width and height that are multiples of twice the grid, and their content is
  * padded so that it lands on the grid too.
  */
 final class ScopePlacement {
-    /** Where everything goes. */
-    record Placement(Map<String, Box> boxes, Map<String, List<Point>> routes) {}
+    /** Where a lane goes, top to bottom, in the frame of its process. */
+    record Band(double top, double height) {}
+
+    /** A process laid out in a frame of its own, with the bands of its lanes. */
+    record Laid(Map<String, Box> boxes, Map<String, List<Point>> routes, Map<String, Band> lanes) {}
+
+    /** Draws the connections of a scope between shapes that may have moved after ELK. */
+    @FunctionalInterface
+    private interface Routing {
+        Map<String, List<Point>> route(Map<String, Box> boxes, Map<String, Double> shifts);
+    }
 
     /** A scope laid out in a frame of its own. */
     private record Local(Map<String, Box> boxes, Map<String, List<Point>> routes) {
@@ -83,6 +95,9 @@ final class ScopePlacement {
     /** A subprocess's content and how it sits inside the subprocess. */
     private record Frame(Local content, double leftPadding, double topPadding, Box size) {}
 
+    /** How often lanes are arranged again to make room for loops, before giving up. */
+    private static final int MAX_PASSES = 10;
+
     private final BpmnDocument document;
     private final LayoutOptions options;
     private final DiagramGeometry before;
@@ -94,41 +109,23 @@ final class ScopePlacement {
     }
 
     /**
-     * Places everything in the process. The diagram keeps its top-left corner where it was, moved
-     * right or down by less than the grid so that shapes land on the grid.
+     * Lays out a process in a frame of its own. With lanes, each lane gets a band: the bands are
+     * stacked from 0 down, in the order the lanes were drawn.
      */
-    static Placement place(BpmnDocument document, Scope process, LayoutOptions options) {
-        ScopePlacement placement = new ScopePlacement(document, options);
-        ControlFlowGraph graph = ControlFlowGraph.of(process);
-        Local local = placement.layOut(graph);
-        List<String> placed = graph.nodes().stream().filter(id -> !graph.isAttached(id)).toList();
-        double oldLeft = placed.stream()
-            .mapToDouble(id -> placement.before.box(id).orElseThrow().x())
-            .min()
-            .orElseThrow();
-        double oldTop = placed.stream()
-            .mapToDouble(id -> placement.before.box(id).orElseThrow().y())
-            .min()
-            .orElseThrow();
-        double newLeft = placed.stream()
-            .mapToDouble(id -> Objects.requireNonNull(local.boxes().get(id)).x())
-            .min()
-            .orElseThrow();
-        double newTop = placed.stream()
-            .mapToDouble(id -> Objects.requireNonNull(local.boxes().get(id)).y())
-            .min()
-            .orElseThrow();
-        int grid = options.gridSize();
-        Local moved = moved(
-            local,
-            GridSnap.ceil(oldLeft - newLeft, grid),
-            GridSnap.ceil(oldTop - newTop, grid)
-        );
-        return new Placement(moved.boxes(), moved.routes());
+    static Laid place(
+        BpmnDocument document,
+        Scope process,
+        List<Lane> lanes,
+        LayoutOptions options
+    ) {
+        Map<String, Band> bands = new LinkedHashMap<>();
+        Local local = new ScopePlacement(document, options)
+            .layOut(ControlFlowGraph.of(process), lanes, bands);
+        return new Laid(local.boxes(), local.routes(), bands);
     }
 
     /** Lays out one scope, and the subprocesses in it, in a frame of its own. */
-    private Local layOut(ControlFlowGraph graph) {
+    private Local layOut(ControlFlowGraph graph, List<Lane> lanes, Map<String, Band> bands) {
         VisualOrder visual = VisualOrder.of(before);
         List<String> order = DeferredJoinTraversal
             .traverse(graph, visual.nodes(), visual.branches())
@@ -139,7 +136,12 @@ final class ScopePlacement {
         for (String id : order) {
             Optional<Scope> scope = document.scope(id);
             if (scope.isPresent()) {
-                frames.put(id, frame(layOut(ControlFlowGraph.of(scope.get()))));
+                frames.put(
+                    id,
+                    frame(
+                        layOut(ControlFlowGraph.of(scope.get()), List.of(), new LinkedHashMap<>())
+                    )
+                );
             }
         }
 
@@ -196,26 +198,53 @@ final class ScopePlacement {
             }
         }
 
-        Map<String, Box> boxes = new LinkedHashMap<>();
-        Map<String, List<Point>> routes = new LinkedHashMap<>();
+        Map<String, Box> placed = new LinkedHashMap<>();
+        Routing routing = (boxes, shifts) -> Map.of();
         if (!nodes.isEmpty()) {
             ElkPlacement.Placement placement = ElkPlacement.place(nodes, edges, options);
             GridSnap grid = GridSnap.of(placement.boxes().values(), options.gridSize());
-            placement.boxes().forEach((id, box) -> boxes.put(id, grid.box(box)));
+            placement.boxes().forEach((id, box) -> placed.put(id, grid.box(box)));
             attached.forEach((host, events) -> {
-                Box box = Objects.requireNonNull(boxes.get(host));
+                Box box = Objects.requireNonNull(placed.get(host));
                 for (int i = 0; i < events.size(); i++) {
-                    boxes.put(events.get(i), onBottom(box, events.size(), i + 1));
+                    placed.put(events.get(i), onBottom(box, events.size(), i + 1));
                 }
             });
-            routes.putAll(route(flows, boxes, hosts, placement, grid));
+            routing = (boxes, shifts) -> route(flows, boxes, hosts, flow -> {
+                double shift = shifts.getOrDefault(flow.source(), 0.0);
+                return elkRoute(
+                    Objects.requireNonNull(placement.routes().get(flow.id())),
+                    grid,
+                    shift,
+                    Objects.requireNonNull(boxes.get(flow.source())),
+                    hosts.containsKey(flow.source()),
+                    Objects.requireNonNull(boxes.get(flow.target()))
+                );
+            });
         }
-        placeBelow(
-            order.stream().filter(eventSubProcesses::contains).toList(),
-            frames,
-            boxes,
-            routes
-        );
+        List<String> handlers = order.stream().filter(eventSubProcesses::contains).toList();
+        Map<String, Box> boxes = new LinkedHashMap<>();
+        Map<String, List<Point>> routes = new LinkedHashMap<>();
+        if (lanes.isEmpty()) {
+            boxes.putAll(placed);
+            routes.putAll(routing.route(boxes, Map.of()));
+            placeBelow(handlers, frames, boxes, routes);
+        } else {
+            inLanes(
+                new Lanes(
+                    lanes,
+                    laneOf(graph, lanes, hosts),
+                    flows,
+                    placed,
+                    handlers,
+                    frames,
+                    routing
+                ),
+                boxes,
+                routes,
+                bands
+            );
+        }
 
         frames.forEach((id, frame) -> {
             if (frame.content().isEmpty()) {
@@ -238,8 +267,7 @@ final class ScopePlacement {
         List<ControlFlowEdge> flows,
         Map<String, Box> boxes,
         Map<String, String> hosts,
-        ElkPlacement.Placement placement,
-        GridSnap grid
+        Function<ControlFlowEdge, List<Point>> fallback
     ) {
         Map<String, List<Point>> drawn = new LinkedHashMap<>();
         List<Detours.Detour> detours = new ArrayList<>();
@@ -278,18 +306,7 @@ final class ScopePlacement {
         Map<String, List<Point>> routes = new LinkedHashMap<>();
         for (ControlFlowEdge flow : flows) {
             List<Point> route = drawn.get(flow.id());
-            routes.put(
-                flow.id(),
-                route != null
-                    ? route
-                    : elkRoute(
-                        Objects.requireNonNull(placement.routes().get(flow.id())),
-                        grid,
-                        Objects.requireNonNull(boxes.get(flow.source())),
-                        hosts.containsKey(flow.source()),
-                        Objects.requireNonNull(boxes.get(flow.target()))
-                    )
-            );
+            routes.put(flow.id(), route != null ? route : fallback.apply(flow));
         }
         return routes;
     }
@@ -318,6 +335,213 @@ final class ScopePlacement {
             boxes.put(id, new Box(x, y, size.width(), size.height()));
             x = GridSnap.ceil(x + size.width() + options.horizontalSpacing(), grid);
         }
+    }
+
+    /** What lanes are arranged from. */
+    private record Lanes(
+        List<Lane> lanes,
+        Map<String, String> laneOf,
+        List<ControlFlowEdge> flows,
+        Map<String, Box> placed,
+        List<String> handlers,
+        Map<String, Frame> frames,
+        Routing routing
+    ) {}
+
+    /**
+     * The lane of every shape in a process with lanes. A boundary event goes with its activity,
+     * whatever lane lists it.
+     */
+    private Map<String, String> laneOf(
+        ControlFlowGraph graph,
+        List<Lane> lanes,
+        Map<String, String> hosts
+    ) {
+        Set<String> nodes = Set.copyOf(graph.nodes());
+        Map<String, String> laneOf = new LinkedHashMap<>();
+        for (Lane lane : lanes) {
+            for (String id : lane.flowNodeIds()) {
+                if (!nodes.contains(id)) {
+                    throw BpmnLayoutException.unsupported(
+                        "Laying out a lane that lists a shape inside a subprocess isn't supported"
+                            + " yet: lane " + lane.id() + " lists "
+                            + BpmnLayout.describe(document.summary(id))
+                    );
+                }
+                if (!hosts.containsKey(id) && laneOf.put(id, lane.id()) != null) {
+                    throw BpmnLayoutException.unsupported(
+                        BpmnLayout.describe(document.summary(id)) + " is in more than one lane"
+                    );
+                }
+            }
+        }
+        for (String id : graph.nodes()) {
+            String host = hosts.get(id);
+            if (host != null) {
+                continue;
+            }
+            if (!laneOf.containsKey(id)) {
+                throw BpmnLayoutException.unsupported(
+                    BpmnLayout.describe(document.summary(id))
+                        + " isn't in a lane; every shape in a pool with lanes must be in one"
+                );
+            }
+        }
+        hosts.forEach((event, host) -> laneOf.put(event, Objects.requireNonNull(laneOf.get(host))));
+        return laneOf;
+    }
+
+    /**
+     * Arranges a process with lanes. Each lane gets a band of its own, top to bottom in the order
+     * the lanes were drawn, and ELK's places are moved down into the band of each shape's lane, by
+     * a multiple of the grid. Within a band, shapes keep their places relative to each other. A
+     * band holds its shapes, the loops between them and padding; event subprocesses go in a row at
+     * the bottom of their lane. Loops are only known once the shapes are placed, so the bands are
+     * arranged again, with room for them, until they fit.
+     */
+    private void inLanes(
+        Lanes in,
+        Map<String, Box> boxes,
+        Map<String, List<Point>> routes,
+        Map<String, Band> bands
+    ) {
+        List<Lane> lanes = in.lanes()
+            .stream()
+            .sorted(Comparator.comparingDouble(lane -> before.box(lane.id()).orElseThrow().y()))
+            .toList();
+        Map<String, Double> above = new LinkedHashMap<>();
+        Map<String, Double> below = new LinkedHashMap<>();
+        for (int pass = 0;; pass++) {
+            if (pass == MAX_PASSES) {
+                throw new IllegalStateException(
+                    "The lanes didn't settle in " + MAX_PASSES + " passes"
+                );
+            }
+            boxes.clear();
+            bands.clear();
+            Map<String, Double> shifts = arrange(in, lanes, above, below, boxes, bands);
+            routes.clear();
+            routes.putAll(in.routing().route(boxes, shifts));
+            if (!hasGrown(in, boxes, routes, above, below)) {
+                return;
+            }
+        }
+    }
+
+    /** Places the shapes of each lane in its band; returns how far each shape moved down. */
+    private Map<String, Double> arrange(
+        Lanes in,
+        List<Lane> lanes,
+        Map<String, Double> above,
+        Map<String, Double> below,
+        Map<String, Box> boxes,
+        Map<String, Band> bands
+    ) {
+        int grid = options.gridSize();
+        int padding = options.subprocessPadding();
+        double left = in.placed().values().stream().mapToDouble(Box::x).min().orElse(0);
+        Map<String, Double> shifts = new LinkedHashMap<>();
+        double top = 0;
+        for (Lane lane : lanes) {
+            List<String> members = members(in, lane);
+            double bottom = top + padding;
+            double next = top + padding;
+            if (!members.isEmpty()) {
+                double contentTop = top(in.placed(), members) - above.getOrDefault(lane.id(), 0.0);
+                double contentBottom = bottom(in.placed(), members)
+                    + below.getOrDefault(lane.id(), 0.0);
+                double shift = GridSnap.ceil(top + padding - contentTop, grid);
+                for (String id : members) {
+                    Box box = Objects.requireNonNull(in.placed().get(id));
+                    boxes.put(id, new Box(box.x(), box.y() + shift, box.width(), box.height()));
+                    shifts.put(id, shift);
+                }
+                bottom = contentBottom + shift;
+                next = bottom + options.verticalSpacing();
+            }
+            double x = GridSnap.ceil(left, grid);
+            double y = GridSnap.ceil(next, grid);
+            boolean isEmpty = members.isEmpty();
+            for (String id : in.handlers()) {
+                if (lane.id().equals(in.laneOf().get(id))) {
+                    Box size = Objects.requireNonNull(in.frames().get(id)).size();
+                    boxes.put(id, new Box(x, y, size.width(), size.height()));
+                    x = GridSnap.ceil(x + size.width() + options.horizontalSpacing(), grid);
+                    bottom = Math.max(bottom, y + size.height());
+                    isEmpty = false;
+                }
+            }
+            if (isEmpty) {
+                bottom = top + padding + options.activityHeight();
+            }
+            double height = GridSnap.ceil(bottom + padding - top, grid);
+            bands.put(lane.id(), new Band(top, height));
+            top += height;
+        }
+        return shifts;
+    }
+
+    /**
+     * Whether a connection between two shapes of one lane reaches further above or below them than
+     * the room left for it; if so, the room grows to fit.
+     */
+    private static boolean hasGrown(
+        Lanes in,
+        Map<String, Box> boxes,
+        Map<String, List<Point>> routes,
+        Map<String, Double> above,
+        Map<String, Double> below
+    ) {
+        boolean hasGrown = false;
+        for (ControlFlowEdge flow : in.flows()) {
+            String lane = Objects.requireNonNull(in.laneOf().get(flow.source()));
+            if (!lane.equals(in.laneOf().get(flow.target()))) {
+                continue;
+            }
+            Lane of = in.lanes()
+                .stream()
+                .filter(l -> l.id().equals(lane))
+                .findFirst()
+                .orElseThrow();
+            List<String> members = members(in, of);
+            List<Point> route = Objects.requireNonNull(routes.get(flow.id()));
+            double highest = route.stream().mapToDouble(Point::y).min().orElseThrow();
+            double lowest = route.stream().mapToDouble(Point::y).max().orElseThrow();
+            double up = top(boxes, members) - highest;
+            double down = lowest - bottom(boxes, members);
+            if (up > above.getOrDefault(lane, 0.0)) {
+                above.put(lane, up);
+                hasGrown = true;
+            }
+            if (down > below.getOrDefault(lane, 0.0)) {
+                below.put(lane, down);
+                hasGrown = true;
+            }
+        }
+        return hasGrown;
+    }
+
+    /** The shapes ELK placed in a lane, with their boundary events. */
+    private static List<String> members(Lanes in, Lane lane) {
+        return in.placed()
+            .keySet()
+            .stream()
+            .filter(id -> lane.id().equals(in.laneOf().get(id)))
+            .toList();
+    }
+
+    private static double top(Map<String, Box> boxes, List<String> ids) {
+        return ids.stream()
+            .mapToDouble(id -> Objects.requireNonNull(boxes.get(id)).y())
+            .min()
+            .orElseThrow();
+    }
+
+    private static double bottom(Map<String, Box> boxes, List<String> ids) {
+        return ids.stream().mapToDouble(id -> {
+            Box box = Objects.requireNonNull(boxes.get(id));
+            return box.y() + box.height();
+        }).max().orElseThrow();
     }
 
     /**
@@ -371,20 +595,23 @@ final class ScopePlacement {
     }
 
     /**
-     * ELK's route, snapped like the shapes. Its ends are put exactly where ELK started and ended
-     * it: the middle of the source's right side, or the bottom of a boundary event, and the middle
-     * of the target's left side.
+     * ELK's route, snapped like the shapes and moved down with its source's lane. Its ends are put
+     * exactly where ELK started and ended it: the middle of the source's right side, or the bottom
+     * of a boundary event, and the middle of the target's left side. Where the target's lane moved
+     * it to another height, the route steps up or down halfway along its last stretch.
      */
-    private static List<Point> elkRoute(
+    private List<Point> elkRoute(
         List<Point> route,
         GridSnap grid,
+        double shift,
         Box source,
         boolean isBoundary,
         Box target
     ) {
         List<Point> points = new ArrayList<>();
-        for (Point point : route) {
-            points.add(grid.point(point));
+        for (Point point : route.subList(0, route.size() - 1)) {
+            Point snapped = grid.point(point);
+            points.add(new Point(snapped.x(), snapped.y() + shift));
         }
         points.set(
             0,
@@ -392,7 +619,15 @@ final class ScopePlacement {
                 ? new Point(source.centerX(), source.y() + source.height())
                 : new Point(source.x() + source.width(), source.centerY())
         );
-        points.set(points.size() - 1, new Point(target.x(), target.centerY()));
+        Point last = points.get(points.size() - 1);
+        Point end = new Point(target.x(), target.centerY());
+        if (last.y() != end.y()) {
+            double step = options.gridSize();
+            double middle = Math.round((last.x() + end.x()) / 2 / step) * step;
+            points.add(new Point(middle, last.y()));
+            points.add(new Point(middle, end.y()));
+        }
+        points.add(end);
         return points;
     }
 

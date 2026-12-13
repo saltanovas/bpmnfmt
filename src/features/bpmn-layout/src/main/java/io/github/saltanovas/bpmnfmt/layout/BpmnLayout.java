@@ -4,14 +4,17 @@ import io.github.saltanovas.bpmnfmt.graph.ControlFlowEdge;
 import io.github.saltanovas.bpmnfmt.graph.ControlFlowGraph;
 import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
 import io.github.saltanovas.bpmnfmt.model.BpmnDocumentException;
+import io.github.saltanovas.bpmnfmt.model.Collaboration;
 import io.github.saltanovas.bpmnfmt.model.DiagramGeometry;
 import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Box;
 import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Point;
 import io.github.saltanovas.bpmnfmt.model.ElementSummary;
 import io.github.saltanovas.bpmnfmt.model.Scope;
 import io.github.saltanovas.bpmnfmt.model.SourceSpan;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -60,30 +63,43 @@ public final class BpmnLayout {
     public LayoutResult layout(BpmnDocument document) {
         String text = document.text();
         DiagramSource source = DiagramSource.read(text);
-        Scope process = supportedProcess(document, source);
+        refuseUnsupported(document, source);
         List<ControlFlowGraph> graphs = document.scopes()
             .stream()
             .map(ControlFlowGraph::of)
             .toList();
+        Collaboration collaboration = document.collaboration();
+        List<String> shapeIds = new ArrayList<>();
+        graphs.forEach(graph -> shapeIds.addAll(graph.nodes()));
+        for (Collaboration.Pool pool : collaboration.pools()) {
+            shapeIds.add(pool.id());
+            if (pool.processId() != null) {
+                document.lanes(pool.processId()).forEach(lane -> shapeIds.add(lane.id()));
+            }
+        }
+        List<String> edgeIds = new ArrayList<>();
+        graphs.forEach(
+            graph -> graph.edges()
+                .stream()
+                .filter(ControlFlowEdge::isSequenceFlow)
+                .forEach(edge -> edgeIds.add(edge.id()))
+        );
+        collaboration.messageFlows().forEach(flow -> edgeIds.add(flow.id()));
         Map<String, DiagramSource.Shape> shapes = drawn(
             document,
             source.shapes(),
             DiagramSource.Shape::element,
-            graphs.stream().flatMap(graph -> graph.nodes().stream()).toList()
+            shapeIds
         );
         Map<String, DiagramSource.Edge> edges = drawn(
             document,
             source.edges(),
             DiagramSource.Edge::element,
-            graphs.stream()
-                .flatMap(graph -> graph.edges().stream())
-                .filter(ControlFlowEdge::isSequenceFlow)
-                .map(ControlFlowEdge::id)
-                .toList()
+            edgeIds
         );
-        refuseCollapsed(document, shapes);
+        refuseCollapsedAndVertical(document, shapes);
 
-        ScopePlacement.Placement placement = ScopePlacement.place(document, process, options);
+        DiagramPlacement.Placement placement = DiagramPlacement.place(document, options);
         Map<String, Box> boxes = placement.boxes();
         Map<String, List<Point>> routes = placement.routes();
 
@@ -141,8 +157,8 @@ public final class BpmnLayout {
         return new LayoutResult(result, !Arrays.equals(result.toBytes(), document.toBytes()));
     }
 
-    /** The document's one process, after refusing what isn't supported. */
-    private static Scope supportedProcess(BpmnDocument document, DiagramSource source) {
+    /** Refuses a document whose structure layout doesn't support yet. */
+    private static void refuseUnsupported(BpmnDocument document, DiagramSource source) {
         if (source.diagrams().isEmpty()) {
             throw BpmnLayoutException.unsupported("The document has no diagram to lay out");
         }
@@ -151,22 +167,52 @@ public final class BpmnLayout {
                 "Laying out a document with more than one diagram isn't supported yet"
             );
         }
-        for (DiagramSource.Shape shape : source.shapes()) {
-            String element = shape.element();
-            if (element != null && document.summary(element).type().equals("participant")) {
-                throw BpmnLayoutException
-                    .unsupported("Laying out pools and lanes isn't supported yet");
-            }
-        }
         List<Scope> processes = document.scopes()
             .stream()
             .filter(scope -> scope.parentId() == null)
             .toList();
-        if (processes.size() != 1) {
-            throw BpmnLayoutException.unsupported(
-                "Laying out a document with " + processes.size()
-                    + " processes isn't supported yet; only one"
-            );
+        List<Collaboration.Pool> pools = document.collaboration().pools();
+        if (pools.isEmpty()) {
+            if (processes.size() != 1) {
+                throw BpmnLayoutException.unsupported(
+                    "Laying out a document with " + processes.size()
+                        + " processes and no pools isn't supported yet; only one"
+                );
+            }
+            if (!document.lanes(processes.get(0).id()).isEmpty()) {
+                throw BpmnLayoutException
+                    .unsupported("Laying out lanes outside a pool isn't supported yet");
+            }
+        } else {
+            Set<String> inPools = new HashSet<>();
+            for (Collaboration.Pool pool : pools) {
+                String processId = pool.processId();
+                if (processId != null && !inPools.add(processId)) {
+                    throw BpmnLayoutException.unsupported(
+                        "Laying out a process in more than one pool isn't supported yet: process "
+                            + processId
+                    );
+                }
+            }
+            if (inPools.isEmpty()) {
+                throw BpmnLayoutException
+                    .unsupported("The document has no process to lay out, only empty pools");
+            }
+            for (Scope process : processes) {
+                if (!inPools.contains(process.id())) {
+                    throw BpmnLayoutException.unsupported(
+                        "Laying out a process outside the pools isn't supported yet: process "
+                            + process.id()
+                    );
+                }
+                for (Collaboration.Lane lane : document.lanes(process.id())) {
+                    if (!lane.lanes().isEmpty()) {
+                        throw BpmnLayoutException.unsupported(
+                            "Laying out lanes inside lanes isn't supported yet: lane " + lane.id()
+                        );
+                    }
+                }
+            }
         }
         for (Scope scope : document.scopes()) {
             ControlFlowGraph graph = ControlFlowGraph.of(scope);
@@ -180,14 +226,13 @@ public final class BpmnLayout {
                 }
             }
         }
-        return processes.get(0);
     }
 
     /**
-     * Refuses subprocesses drawn collapsed: their content is drawn on a page of its own, or not at
-     * all.
+     * Refuses subprocesses drawn collapsed, whose content is drawn on a page of its own or not at
+     * all, and pools and lanes drawn top to bottom.
      */
-    private static void refuseCollapsed(
+    private static void refuseCollapsedAndVertical(
         BpmnDocument document,
         Map<String, DiagramSource.Shape> shapes
     ) {
@@ -195,6 +240,12 @@ public final class BpmnLayout {
             if (document.scope(id).isPresent() && !shape.isExpanded()) {
                 throw BpmnLayoutException.unsupported(
                     "Laying out collapsed subprocesses isn't supported yet: "
+                        + describe(document.summary(id))
+                );
+            }
+            if (shape.isVertical()) {
+                throw BpmnLayoutException.unsupported(
+                    "Laying out pools and lanes drawn top to bottom isn't supported yet: "
                         + describe(document.summary(id))
                 );
             }
@@ -333,7 +384,7 @@ public final class BpmnLayout {
     }
 
     /** "the user task "Review order" (Task_1)". */
-    private static String describe(ElementSummary element) {
+    static String describe(ElementSummary element) {
         String words = words(element.type());
         return element.name() == null || element.name().isBlank()
             ? words + " " + element.id()

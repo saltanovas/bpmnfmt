@@ -81,13 +81,15 @@ Layout keeps the main path straight along the top and puts other branches below 
 
 ### Diagram layout
 
-- **Layout refuses pools and lanes.** ELK has no pools or lanes, so they need our own code; this is the biggest risk for layout. *Planned for Iteration 9.*
+- **ELK doesn't know about lanes.** It places the whole process, and then each shape moves down into its lane. A process that goes back and forth between lanes can get long arrows and arrows that cross each other. A better fit would tell ELK the lanes up front, but its layered layout has no such option. No fix planned yet.
+- **Layout refuses lanes inside lanes, lanes outside a pool, pools drawn top to bottom, and a lane that lists a shape inside a subprocess.** Camunda Modeler doesn't draw the last two. No fix planned yet.
+- **Message flows can cross shapes.** A message flow runs straight between its ends and steps sideways next to its source's pool. With three or more pools, it can cross the pools in between. Pools are not lined up to shorten message flows either. No fix planned yet.
 - **Layout refuses collapsed subprocesses.** Their content is drawn on a page of its own (a second diagram), or not at all. Ad-hoc subprocesses are refused too, because Operaton doesn't know them. No fix planned yet.
 - **A subprocess's size comes from its content.** A subprocess drawn bigger or smaller than its content shrinks or grows to fit it, and an empty one gets the size of a task. Its label stays where Camunda Modeler draws it, at the top.
 - **Event subprocesses always go in a row below the rest of their scope**, even if they were drawn beside it. A long row makes the diagram wide. No fix planned yet.
 - **Boundary events always go on the bottom of their activity**, spread evenly, even if they were drawn on another side. Compensation boundary events are refused, because their handler is joined by an association, which layout doesn't support (see the next point).
 - **Layout refuses text annotations, data objects, groups and other artifacts**, and the lines connecting them. Iteration 9 doesn't list them. No fix planned yet.
-- **Layout refuses a document with more than one process or more than one diagram.** No fix planned yet.
+- **Layout refuses a document with more than one diagram, or with more than one process and no pools.** No fix planned yet.
 - **Layout doesn't add missing shapes or arrows.** An element that isn't drawn makes it refuse the file. No fix planned yet.
 - **Labels can overlap other things.** They go where Camunda Modeler puts them, without checking what is already there. A label wider than the gap between two shapes reaches into them, and a long arrow label can cross another arrow. No fix planned yet.
 - **Layout doesn't add labels.** A named element without a label in the diagram stays without one; Camunda Modeler then draws the name at its default place.

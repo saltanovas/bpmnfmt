@@ -119,6 +119,28 @@ class BpmnDocumentTest {
     }
 
     @Test
+    void readsPoolsLanesAndMessageFlows() {
+        BpmnDocument document = Fixtures.read("collaborations/lanes");
+
+        assertThat(document.collaboration().pools()).containsExactly(
+            new Collaboration.Pool("Pool_Customer", "Process_Customer"),
+            new Collaboration.Pool("Pool_Shop", "Process_Shop")
+        );
+        assertThat(document.collaboration().messageFlows()).containsExactly(
+            new Collaboration.MessageFlow("MsgFlow_Order", "Task_Order", "Start_Shop")
+        );
+        assertThat(document.lanes("Process_Shop")).containsExactly(
+            new Collaboration.Lane("Lane_Sales", List.of("Start_Shop", "Task_Check"), List.of()),
+            new Collaboration.Lane("Lane_Warehouse", List.of("Task_Ship", "End_Shop"), List.of())
+        );
+        assertThat(document.lanes("Process_Customer")).isEmpty();
+        assertThat(Fixtures.read("linear/linear").collaboration().pools()).isEmpty();
+        assertThatThrownBy(() -> document.lanes("Task_Ship"))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessage("The document has no process with id Task_Ship");
+    }
+
+    @Test
     void summarisesElementsByTypeAndLabel() {
         BpmnDocument document = Fixtures.read("subprocesses/embedded-subprocesses");
 

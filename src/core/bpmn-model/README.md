@@ -19,6 +19,7 @@ Every other module starts here. It is the only place, together with `bpmn-graph`
 |---|---|
 | `BpmnDocument` | Entry point. `BpmnDocument.read(bytes)` checks and loads a file; `withText(text)` reads a changed version of it, encoded the same way. |
 | `Scope` | One process or subprocess and its contents. |
+| `Collaboration` | The pools, from `collaboration()`, and the message flows between them. `lanes(processId)` gives the lanes of a process. |
 | `SourceSpan` | Start and end of an element in the text. |
 | `DiagramGeometry` | Where each element is drawn: shape boxes and arrow points. |
 | `ElementSummary` | An element's type, id and label, from `BpmnDocument.summary(id)`, for showing it to a person. |

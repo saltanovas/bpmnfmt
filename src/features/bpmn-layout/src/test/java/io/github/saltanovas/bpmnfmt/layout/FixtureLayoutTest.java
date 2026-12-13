@@ -7,11 +7,15 @@ import io.github.saltanovas.bpmnfmt.graph.ControlFlowEdge;
 import io.github.saltanovas.bpmnfmt.graph.ControlFlowGraph;
 import io.github.saltanovas.bpmnfmt.graph.DeferredJoinTraversal;
 import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
+import io.github.saltanovas.bpmnfmt.model.Collaboration.Lane;
+import io.github.saltanovas.bpmnfmt.model.Collaboration.MessageFlow;
+import io.github.saltanovas.bpmnfmt.model.Collaboration.Pool;
 import io.github.saltanovas.bpmnfmt.model.DiagramGeometry;
 import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Box;
 import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Point;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -26,8 +30,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 class FixtureLayoutTest {
     /** Fixtures layout refuses for now, with what the refusal must say. */
     private static final Map<String, String> REFUSED = Map.ofEntries(
-        Map.entry("collaborations/lanes", "pools and lanes"),
-        Map.entry("collaborations/multiple-pools", "pools and lanes"),
+        Map.entry("collaborations/multiple-pools", "isn't drawn in the diagram"),
         Map.entry("diagram-interchange/missing-coordinates", "isn't drawn in the diagram"),
         Map.entry("diagram-interchange/multiple-diagrams", "more than one diagram"),
         Map.entry("linear/disconnected-nodes", "isn't drawn in the diagram")
@@ -138,6 +141,68 @@ class FixtureLayoutTest {
 
     @ParameterizedTest
     @MethodSource("supported")
+    void stacksLanesInsideTheirPoolAndShapesInsideTheirLane(String fixture) {
+        BpmnDocument output = layout(Fixtures.read(fixture)).document();
+        DiagramGeometry geometry = output.geometry();
+
+        for (Pool pool : output.collaboration().pools()) {
+            Box box = geometry.box(pool.id()).orElseThrow();
+            if (pool.processId() == null) {
+                continue;
+            }
+            double top = box.y();
+            List<Lane> lanes = output.lanes(pool.processId())
+                .stream()
+                .sorted(
+                    Comparator.comparingDouble(lane -> geometry.box(lane.id()).orElseThrow().y())
+                )
+                .toList();
+            for (Lane lane : lanes) {
+                Box band = geometry.box(lane.id()).orElseThrow();
+                assertThat(band).as(lane.id())
+                    .isEqualTo(new Box(box.x() + 30, top, box.width() - 30, band.height()));
+                top += band.height();
+                for (String id : lane.flowNodeIds()) {
+                    if (output.summary(id).type().equals("boundaryEvent")) {
+                        continue;
+                    }
+                    Box shape = geometry.box(id).orElseThrow();
+                    assertThat(shape.y()).as(id).isGreaterThan(band.y());
+                    assertThat(shape.y() + shape.height()).as(id)
+                        .isLessThan(band.y() + band.height());
+                    assertThat(shape.x()).as(id).isGreaterThan(band.x() + 30);
+                }
+            }
+            if (!output.lanes(pool.processId()).isEmpty()) {
+                assertThat(top).as(pool.id()).isEqualTo(box.y() + box.height());
+            }
+        }
+    }
+
+    @ParameterizedTest
+    @MethodSource("supported")
+    void drawsMessageFlowsAtRightAnglesFromShapeToShape(String fixture) {
+        BpmnDocument output = layout(Fixtures.read(fixture)).document();
+        DiagramGeometry geometry = output.geometry();
+
+        for (MessageFlow flow : output.collaboration().messageFlows()) {
+            List<Point> points = geometry.waypoints(flow.id());
+            for (int i = 1; i < points.size(); i++) {
+                Point from = points.get(i - 1);
+                Point to = points.get(i);
+                assertThat(from.x() == to.x() || from.y() == to.y()).as(flow.id()).isTrue();
+            }
+            assertThat(onBorder(points.get(0), geometry.box(flow.source()).orElseThrow()))
+                .as(flow.id() + " starts on " + flow.source())
+                .isTrue();
+            assertThat(
+                onBorder(points.get(points.size() - 1), geometry.box(flow.target()).orElseThrow())
+            ).as(flow.id() + " ends on " + flow.target()).isTrue();
+        }
+    }
+
+    @ParameterizedTest
+    @MethodSource("supported")
     void putsEventSubprocessesBelowEverythingElseInTheirScope(String fixture) {
         BpmnDocument output = layout(Fixtures.read(fixture)).document();
         DiagramGeometry geometry = output.geometry();
@@ -147,7 +212,7 @@ class FixtureLayoutTest {
             for (String handler : handlers) {
                 double top = geometry.box(handler).orElseThrow().y();
                 for (String id : graph.nodes()) {
-                    if (!handlers.contains(id)) {
+                    if (!handlers.contains(id) && isInOneLane(output, graph, handler, id)) {
                         Box box = geometry.box(id).orElseThrow();
                         assertThat(box.y() + box.height()).as(id).isLessThan(top);
                     }
@@ -204,7 +269,8 @@ class FixtureLayoutTest {
     void keepsTheTopLeftCornerOfTheDiagramUpToTheGrid(String fixture) {
         BpmnDocument input = Fixtures.read(fixture);
         BpmnDocument output = layout(input).document();
-        List<String> nodes = graph(input).nodes();
+        List<String> pools = input.collaboration().pools().stream().map(Pool::id).toList();
+        List<String> nodes = pools.isEmpty() ? graph(input).nodes() : pools;
 
         Point before = corner(input, nodes);
         Point after = corner(output, nodes);
@@ -239,6 +305,25 @@ class FixtureLayoutTest {
 
     private static ControlFlowGraph graph(BpmnDocument document) {
         return ControlFlowGraph.of(document.scopes().get(0));
+    }
+
+    /** Whether the two are in the same lane of their process, or their scope has no lanes. */
+    private static boolean isInOneLane(
+        BpmnDocument document,
+        ControlFlowGraph graph,
+        String one,
+        String other
+    ) {
+        if (document.scope(graph.scope().id()).orElseThrow().parentId() != null) {
+            return true;
+        }
+        List<Lane> lanes = document.lanes(graph.scope().id());
+        return lanes.isEmpty()
+               || lanes.stream()
+                   .anyMatch(
+                       lane -> lane.flowNodeIds().contains(one)
+                               && lane.flowNodeIds().contains(other)
+                   );
     }
 
     private static List<ControlFlowGraph> graphs(BpmnDocument document) {

@@ -14,6 +14,8 @@ Builds on `bpmn-model` (reading the file) and `bpmn-graph` (the order of the pro
 - **Lays out subprocesses and transactions from the inside out.** Their content is laid out first, on its own, and the subprocess becomes one big shape in its parent, sized to fit the content with 30 pixels of padding around it. Only expanded subprocesses are laid out.
 - **Puts event subprocesses below the rest of their process or subprocess**, side by side from its left edge. They are handlers that can start at any time, not steps of the flow.
 - **Draws an arrow from a shape back to itself** as a small loop under the shape: out three quarters along its bottom, back in a quarter along.
+- **Lays out pools and lanes.** Pools are stacked top to bottom in the order they were drawn, 40 apart, all as wide as the widest. Each lane gets a band of the pool: ELK places the whole process, then every shape moves down into its lane's band, keeping its place relative to the other shapes of that lane. A lane is as high as its shapes and the loops between them, plus 30 pixels of padding. A pool drawn as a black box, without a process, keeps its height.
+- **Draws message flows** straight down or up from their source towards the other pool. Where source and target aren't lined up, the flow steps sideways in the gap next to the source's pool.
 - **Snaps shapes to a 10-pixel grid**, as Camunda Modeler does: the centre of every shape sits on a grid line. Shapes only ever move right or down to get there, so gaps grow by a few pixels at most and nothing new overlaps.
 - **Keeps the diagram where it was**: the top-left corner stays in place, give or take the grid, so the diagram doesn't jump around in the editor.
 - **Places labels where Camunda Modeler puts them.** An event's or gateway's label goes centred below it, or above it when an arrow leaves or enters through the bottom. A boundary event's label goes below it, right of its arrow. An arrow's label goes next to the arrow's middle segment: above it when the segment is horizontal, to its right when it is vertical, and below the bottom line of a loop. Labels keep their size, which the editor worked out from the text. Labels of other shapes move with their shape.
@@ -26,13 +28,14 @@ Laying out a laid-out diagram changes nothing.
 
 Layout refuses a file it can't handle yet, with a message that says why, and the file stays as it was:
 
-- pools and lanes;
+- lanes inside lanes, lanes outside a pool, and pools drawn top to bottom;
+- a process outside the pools, or in more than one;
 - collapsed subprocesses and ad-hoc subprocesses;
 - text annotations, data objects and other artifacts;
-- a document with more than one process or more than one diagram;
+- a document with more than one diagram, or with more than one process and no pools;
 - an element that isn't drawn, or a diagram without the elements.
 
-Most of these come in Iteration 9. See [open questions and limitations](../../../docs/open-questions-and-limitations.md).
+See [open questions and limitations](../../../docs/open-questions-and-limitations.md).
 
 ## Main types
 

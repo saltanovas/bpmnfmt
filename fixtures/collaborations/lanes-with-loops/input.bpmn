@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_Claims" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_Claims">
+    <bpmn:participant id="Pool_Insurer" name="Insurer" processRef="Process_Claims" />
+    <bpmn:participant id="Pool_Customer" name="Customer" />
+    <bpmn:messageFlow id="Msg_Claim" sourceRef="Pool_Customer" targetRef="Start" />
+    <bpmn:messageFlow id="Msg_Answer" sourceRef="Task_Notify" targetRef="Pool_Customer" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Claims" isExecutable="true">
+    <bpmn:laneSet id="LaneSet_Claims">
+      <bpmn:lane id="Lane_Desk" name="Front desk">
+        <bpmn:flowNodeRef>Start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Register</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Notify</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Expert" name="Expert">
+        <bpmn:flowNodeRef>Task_Assess</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Complete</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Ask</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Timer_Assess</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Escalate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_Sub_Cancel</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start" name="Claim received">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="Msg_Start_Def" />
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_Register" name="Register claim">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Assess" name="Assess claim">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_Complete" name="Complete?">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_Ask" name="Ask for details">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sendTask id="Task_Notify" name="Notify customer">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="End" name="Claim handled">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:boundaryEvent id="Timer_Assess" name="5 days" attachedToRef="Task_Assess">
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="Timer_Assess_Def">
+        <bpmn:timeDuration>P5D</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:userTask id="Task_Escalate" name="Escalate">
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:subProcess id="Event_Sub_Cancel" name="On cancel" triggeredByEvent="true">
+      <bpmn:startEvent id="Cancel_Start" name="Cancelled">
+        <bpmn:outgoing>Cancel_Flow_1</bpmn:outgoing>
+        <bpmn:messageEventDefinition id="Cancel_Start_Def" />
+      </bpmn:startEvent>
+      <bpmn:task id="Cancel_Close" name="Close claim">
+        <bpmn:incoming>Cancel_Flow_1</bpmn:incoming>
+        <bpmn:outgoing>Cancel_Flow_2</bpmn:outgoing>
+      </bpmn:task>
+      <bpmn:endEvent id="Cancel_End">
+        <bpmn:incoming>Cancel_Flow_2</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="Cancel_Flow_1" sourceRef="Cancel_Start" targetRef="Cancel_Close" />
+      <bpmn:sequenceFlow id="Cancel_Flow_2" sourceRef="Cancel_Close" targetRef="Cancel_End" />
+    </bpmn:subProcess>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start" targetRef="Task_Register" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_Register" targetRef="Task_Assess" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_Assess" targetRef="Gateway_Complete" />
+    <bpmn:sequenceFlow id="Flow_4" name="no" sourceRef="Gateway_Complete" targetRef="Task_Ask" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_Ask" targetRef="Task_Assess" />
+    <bpmn:sequenceFlow id="Flow_6" name="yes" sourceRef="Gateway_Complete" targetRef="Task_Notify" />
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Task_Notify" targetRef="End" />
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Timer_Assess" targetRef="Task_Escalate" />
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="Task_Escalate" targetRef="End" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_Claims">
+    <bpmndi:BPMNPlane id="Plane_Claims" bpmnElement="Collaboration_Claims">
+      <bpmndi:BPMNShape id="Pool_Customer_di" bpmnElement="Pool_Customer" isHorizontal="true">
+        <dc:Bounds x="100" y="40" width="900" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Pool_Insurer_di" bpmnElement="Pool_Insurer" isHorizontal="true">
+        <dc:Bounds x="100" y="140" width="900" height="420" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Desk_di" bpmnElement="Lane_Desk" isHorizontal="true">
+        <dc:Bounds x="130" y="140" width="870" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Expert_di" bpmnElement="Lane_Expert" isHorizontal="true">
+        <dc:Bounds x="130" y="290" width="870" height="270" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start">
+        <dc:Bounds x="182" y="192" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="163" y="235" width="74" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Register_di" bpmnElement="Task_Register">
+        <dc:Bounds x="260" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Assess_di" bpmnElement="Task_Assess">
+        <dc:Bounds x="400" y="320" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Complete_di" bpmnElement="Gateway_Complete" isMarkerVisible="true">
+        <dc:Bounds x="545" y="335" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="544" y="392" width="52" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Ask_di" bpmnElement="Task_Ask">
+        <dc:Bounds x="640" y="430" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Notify_di" bpmnElement="Task_Notify">
+        <dc:Bounds x="640" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_di" bpmnElement="End">
+        <dc:Bounds x="802" y="192" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="784" y="235" width="72" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Escalate_di" bpmnElement="Task_Escalate">
+        <dc:Bounds x="770" y="430" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_Sub_Cancel_di" bpmnElement="Event_Sub_Cancel" isExpanded="true">
+        <dc:Bounds x="180" y="420" width="350" height="120" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Cancel_Start_di" bpmnElement="Cancel_Start">
+        <dc:Bounds x="212" y="462" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="205" y="505" width="50" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Cancel_Close_di" bpmnElement="Cancel_Close">
+        <dc:Bounds x="300" y="440" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Cancel_End_di" bpmnElement="Cancel_End">
+        <dc:Bounds x="452" y="462" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Cancel_Flow_1_di" bpmnElement="Cancel_Flow_1">
+        <di:waypoint x="248" y="480" />
+        <di:waypoint x="300" y="480" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Cancel_Flow_2_di" bpmnElement="Cancel_Flow_2">
+        <di:waypoint x="400" y="480" />
+        <di:waypoint x="452" y="480" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Timer_Assess_di" bpmnElement="Timer_Assess">
+        <dc:Bounds x="432" y="382" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="475" y="425" width="32" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="218" y="210" />
+        <di:waypoint x="260" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <di:waypoint x="360" y="210" />
+        <di:waypoint x="450" y="320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <di:waypoint x="500" y="360" />
+        <di:waypoint x="545" y="360" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
+        <di:waypoint x="570" y="385" />
+        <di:waypoint x="640" y="470" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="578" y="420" width="14" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5">
+        <di:waypoint x="690" y="510" />
+        <di:waypoint x="450" y="400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6">
+        <di:waypoint x="570" y="335" />
+        <di:waypoint x="640" y="210" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="578" y="270" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7">
+        <di:waypoint x="740" y="210" />
+        <di:waypoint x="802" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8">
+        <di:waypoint x="450" y="418" />
+        <di:waypoint x="770" y="470" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9">
+        <di:waypoint x="820" y="430" />
+        <di:waypoint x="820" y="228" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Msg_Claim_di" bpmnElement="Msg_Claim">
+        <di:waypoint x="200" y="100" />
+        <di:waypoint x="200" y="192" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Msg_Answer_di" bpmnElement="Msg_Answer">
+        <di:waypoint x="690" y="170" />
+        <di:waypoint x="690" y="100" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

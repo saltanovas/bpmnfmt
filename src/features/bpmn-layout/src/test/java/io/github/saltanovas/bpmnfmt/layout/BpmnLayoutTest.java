@@ -11,6 +11,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class BpmnLayoutTest {
     /** Start, a task and an end, drawn badly: shapes out of line and the task too small. */
@@ -174,6 +176,31 @@ class BpmnLayoutTest {
         assertThatThrownBy(() -> layout(collapsed, LayoutOptions.defaults()))
             .isInstanceOf(BpmnLayoutException.class)
             .hasMessageStartingWith("Laying out collapsed subprocesses isn't supported yet: ");
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        textBlock = """
+            bpmnElement="Pool_Shop" isHorizontal="true" | bpmnElement="Pool_Shop" isHorizontal="false" | Laying out pools and lanes drawn top to bottom isn't supported yet: participant "Shop" (Pool_Shop)
+            <bpmn:flowNodeRef>Task_Ship</bpmn:flowNodeRef> | '' | task "Ship" (Task_Ship) isn't in a lane; every shape in a pool with lanes must be in one
+            <bpmn:flowNodeRef>Task_Check</bpmn:flowNodeRef> | <bpmn:flowNodeRef>Task_Check</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_Ship</bpmn:flowNodeRef> | task "Ship" (Task_Ship) is in more than one lane
+            <bpmn:flowNodeRef>End_Shop</bpmn:flowNodeRef> | <bpmn:flowNodeRef>End_Shop</bpmn:flowNodeRef><bpmn:childLaneSet id="Inner"><bpmn:lane id="Lane_Inner" /></bpmn:childLaneSet> | Laying out lanes inside lanes isn't supported yet: lane Lane_Warehouse
+            '<bpmn:participant id="Pool_Customer" name="Customer" processRef="Process_Customer" />' | '<bpmn:participant id="Pool_Customer" name="Customer" />' | Laying out a process outside the pools isn't supported yet: process Process_Customer
+            """
+    )
+    void refusesPoolsAndLanesItCannotLayOut(String from, String to, String message)
+        throws IOException {
+        String changed = Files
+            .readString(
+                Fixtures.ROOT.resolve("collaborations/lanes/input.bpmn"),
+                StandardCharsets.UTF_8
+            )
+            .replace(from, to);
+
+        assertThatThrownBy(() -> layout(changed, LayoutOptions.defaults()))
+            .isInstanceOf(BpmnLayoutException.class)
+            .hasMessage(message);
     }
 
     @Test

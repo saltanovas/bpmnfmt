@@ -37,6 +37,7 @@ public final class BpmnDocument {
     private final BpmnModelInstance model;
     private final Map<String, Scope> scopes;
     private final DiagramGeometry geometry;
+    private final Collaboration collaboration;
 
     private BpmnDocument(SourceText source, SourceIndex index, BpmnModelInstance model) {
         this.source = source;
@@ -44,6 +45,7 @@ public final class BpmnDocument {
         this.model = model;
         this.scopes = collectScopes(model);
         this.geometry = DiagramGeometry.of(model);
+        this.collaboration = Collaboration.of(model);
         checkEveryFlowElementHasSpan();
     }
 
@@ -118,6 +120,26 @@ public final class BpmnDocument {
             ? "eventSubProcess"
             : element.getElementType().getTypeName();
         return new ElementSummary(id, type, element.getAttributeValue("name"));
+    }
+
+    /** The document's pools and the messages between them. */
+    public Collaboration collaboration() {
+        return collaboration;
+    }
+
+    /**
+     * The lanes of a process, in declaration order.
+     *
+     * @throws IllegalArgumentException
+     *             if the document has no process with this id
+     */
+    public List<Collaboration.Lane> lanes(String processId) {
+        return element(processId, Process.class).map(Collaboration::lanes)
+            .orElseThrow(
+                () -> new IllegalArgumentException(
+                    "The document has no process with id " + processId
+                )
+            );
     }
 
     /** Where the elements are drawn in the document's diagrams. */

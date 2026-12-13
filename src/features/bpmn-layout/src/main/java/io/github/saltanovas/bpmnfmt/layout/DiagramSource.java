@@ -39,12 +39,15 @@ final class DiagramSource {
      *            the start tag of its label's {@code dc:Bounds}, if it has a label with bounds
      * @param isExpanded
      *            whether it says {@code isExpanded="true"}: a subprocess drawn with its content
+     * @param isVertical
+     *            whether it says {@code isHorizontal="false"}: a pool or lane drawn top to bottom
      */
     record Shape(
         @Nullable String element,
         SourceSpan bounds,
         @Nullable SourceSpan labelBounds,
-        boolean isExpanded
+        boolean isExpanded,
+        boolean isVertical
     ) {}
 
     /**
@@ -110,6 +113,7 @@ final class DiagramSource {
         final int startTagEnd;
         final @Nullable String bpmnElement;
         final boolean isExpanded;
+        final boolean isVertical;
         @Nullable
         SourceSpan bounds;
         @Nullable
@@ -122,7 +126,8 @@ final class DiagramSource {
             int start,
             int startTagEnd,
             @Nullable String element,
-            boolean isExpanded
+            boolean isExpanded,
+            boolean isVertical
         ) {
             this.namespace = namespace;
             this.name = name;
@@ -130,6 +135,7 @@ final class DiagramSource {
             this.startTagEnd = startTagEnd;
             this.bpmnElement = element;
             this.isExpanded = isExpanded;
+            this.isVertical = isVertical;
         }
 
         boolean is(String namespace, String name) {
@@ -144,18 +150,16 @@ final class DiagramSource {
             LocationInfo location = reader.getLocationInfo();
             if (event == XMLStreamConstants.START_ELEMENT) {
                 String namespace = Objects.requireNonNullElse(reader.getNamespaceURI(), "");
+                boolean isDi = BPMNDI.equals(namespace);
                 open.push(
                     new Open(
                         namespace,
                         reader.getLocalName(),
                         (int) location.getStartingCharOffset(),
                         (int) location.getEndingCharOffset(),
-                        BPMNDI.equals(namespace)
-                            ? reader.getAttributeValue(null, "bpmnElement")
-                            : null,
-                        BPMNDI.equals(
-                            namespace
-                        ) && "true".equals(reader.getAttributeValue(null, "isExpanded"))
+                        isDi ? reader.getAttributeValue(null, "bpmnElement") : null,
+                        isDi && "true".equals(reader.getAttributeValue(null, "isExpanded")),
+                        isDi && "false".equals(reader.getAttributeValue(null, "isHorizontal"))
                     )
                 );
             } else if (event == XMLStreamConstants.END_ELEMENT) {
@@ -176,7 +180,8 @@ final class DiagramSource {
                     element.bpmnElement,
                     Objects.requireNonNull(element.bounds, "BPMNShape without dc:Bounds"),
                     element.labelBounds,
-                    element.isExpanded
+                    element.isExpanded,
+                    element.isVertical
                 )
             );
         } else if (element.is(BPMNDI, "BPMNEdge")) {
