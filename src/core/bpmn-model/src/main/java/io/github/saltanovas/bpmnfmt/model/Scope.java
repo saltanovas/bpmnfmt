@@ -90,6 +90,11 @@ public record Scope(
         return element.getId();
     }
 
+    /** Ids of the flow nodes declared directly in this scope, in declaration order. */
+    public List<String> flowNodeIds() {
+        return flowNodes.stream().map(FlowNode::getId).toList();
+    }
+
     /** Subprocesses declared directly in this scope. */
     List<SubProcess> subProcesses() {
         return flowNodes.stream()

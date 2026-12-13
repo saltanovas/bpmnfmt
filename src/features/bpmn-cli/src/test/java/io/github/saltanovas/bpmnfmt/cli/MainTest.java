@@ -280,6 +280,72 @@ class MainTest {
     }
 
     @Test
+    void listsTheOrderPerProcessAndSubprocessWithoutChangingTheFile() throws IOException {
+        Path file = copy(FIXTURES.resolve("subprocesses/embedded-subprocesses"), "process.bpmn");
+        byte[] before = Files.readAllBytes(file);
+
+        Result result = run("order", file.toString());
+
+        assertThat(result.code()).isEqualTo(Main.OK);
+        assertThat(result.out()).isEqualTo(
+            String.join(
+                System.lineSeparator(),
+                file.toString(),
+                "Process (Process_Sub)",
+                "  1. Start event (Start)",
+                "  2. Subprocess \"Sub process\" (Sub)",
+                "     1. Start event (Sub_Start)",
+                "     2. Task (Sub_A)",
+                "     3. Task (Sub_B)",
+                "     4. End event (Sub_End)",
+                "  3. Task (Task_After)",
+                "  4. Event subprocess \"On error\" (Event_Sub)",
+                "     1. Start event (ESub_Start)",
+                "     2. User task (ESub_Handle)",
+                "     3. End event (ESub_End)",
+                "  5. End event (End)",
+                ""
+            )
+        );
+        assertThat(result.err()).isEmpty();
+        assertThat(file).hasBinaryContent(before);
+    }
+
+    @Test
+    void listsSeveralFilesAndStandardInput() throws IOException {
+        Path first = copy(LINEAR, "a.bpmn");
+        Path second = copy(LINEAR, "b.bpmn");
+
+        Result files = run("order", root.toString());
+        Result stdin = run(Files.readAllBytes(LINEAR.resolve("input.bpmn")), "order", "--stdin");
+
+        String linear = String.join(
+            System.lineSeparator(),
+            "Process (Process_Linear)",
+            "  1. Start event \"Order received\" (Start)",
+            "  2. User task \"Check order\" (Task_A)",
+            "  3. Service task \"Reserve stock\" (Task_B)"
+        );
+        assertThat(files.out()).startsWith(first + System.lineSeparator() + linear)
+            .contains(
+                System.lineSeparator() + System.lineSeparator() + second + System.lineSeparator()
+                    + linear
+            );
+        assertThat(stdin.out()).startsWith("<stdin>" + System.lineSeparator() + linear);
+    }
+
+    @Test
+    void listsNothingForAFileThatCannotBeFormatted() throws IOException {
+        Path broken = Files.writeString(root.resolve("broken.bpmn"), "<x");
+
+        Result result = run("order", broken.toString());
+
+        assertThat(result.code()).isEqualTo(Main.ERROR);
+        assertThat(result.out()).isEmpty();
+        assertThat(result.err()).startsWith("Error: " + broken);
+    }
+
+    @Test
     void explainsAWrongCommandLine() throws IOException {
         Path file = copy(LINEAR, "process.bpmn");
 

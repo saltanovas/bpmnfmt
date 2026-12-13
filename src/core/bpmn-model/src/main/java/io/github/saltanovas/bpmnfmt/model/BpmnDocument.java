@@ -92,6 +92,23 @@ public final class BpmnDocument {
         return type.isInstance(element) ? Optional.of(type.cast(element)) : Optional.empty();
     }
 
+    /**
+     * The type and label of the element with this id.
+     *
+     * @throws IllegalArgumentException
+     *             if the document has no element with this id
+     */
+    public ElementSummary summary(String id) {
+        ModelElementInstance element = model.getModelElementById(id);
+        if (element == null) {
+            throw new IllegalArgumentException("The document has no element with id " + id);
+        }
+        String type = element instanceof SubProcess subProcess && subProcess.triggeredByEvent()
+            ? "eventSubProcess"
+            : element.getElementType().getTypeName();
+        return new ElementSummary(id, type, element.getAttributeValue("name"));
+    }
+
     /** Where the elements are drawn in the document's diagrams. */
     public DiagramGeometry geometry() {
         return geometry;

@@ -1,6 +1,7 @@
 package io.github.saltanovas.bpmnfmt.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 
 import java.nio.charset.StandardCharsets;
@@ -115,6 +116,29 @@ class BpmnDocumentTest {
         assertThat(document.element("Unknown", Task.class)).isEmpty();
         assertThat(document.scope("Unknown")).isEmpty();
         assertThat(document.span("Unknown")).isEmpty();
+    }
+
+    @Test
+    void summarisesElementsByTypeAndLabel() {
+        BpmnDocument document = Fixtures.read("subprocesses/embedded-subprocesses");
+
+        assertThat(document.summary("Sub"))
+            .isEqualTo(new ElementSummary("Sub", "subProcess", "Sub process"));
+        assertThat(document.summary("Event_Sub"))
+            .isEqualTo(new ElementSummary("Event_Sub", "eventSubProcess", "On error"));
+        assertThat(document.summary("Sub_A")).isEqualTo(new ElementSummary("Sub_A", "task", null));
+        assertThatThrownBy(() -> document.summary("Unknown"))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessageContaining("Unknown");
+    }
+
+    @Test
+    void listsTheFlowNodeIdsOfAScope() {
+        Scope sub = Fixtures.read("subprocesses/embedded-subprocesses").scope("Sub").orElseThrow();
+
+        assertThat(sub.flowNodeIds())
+            .isEqualTo(sub.flowNodes().stream().map(node -> node.getId()).toList())
+            .contains("Sub_A");
     }
 
     @Test

@@ -21,6 +21,7 @@ Every other module starts here. It is the only place, together with `bpmn-graph`
 | `Scope` | One process or subprocess and its contents. |
 | `SourceSpan` | Start and end of an element in the text. |
 | `DiagramGeometry` | Where each element is drawn: shape boxes and arrow points. |
+| `ElementSummary` | An element's type, id and label, from `BpmnDocument.summary(id)`, for showing it to a person. |
 | `BpmnDocumentException` | Why a file was refused, with its line (and column, where known). |
 
 ```java
