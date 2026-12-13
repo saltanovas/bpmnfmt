@@ -39,7 +39,7 @@
       <bpmndi:BPMNShape id="Gw_Ok_di" bpmnElement="Gw_Ok">
         <dc:Bounds x="575" y="115" width="50" height="50" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="570" y="172" width="60" height="14" />
+          <dc:Bounds x="570" y="94" width="60" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Task_A_di" bpmnElement="Task_A">
@@ -50,12 +50,10 @@
         <di:waypoint x="270" y="140" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_Retry_di" bpmnElement="Flow_Retry">
-        <di:waypoint x="625" y="140" />
-        <di:waypoint x="635" y="140" />
-        <di:waypoint x="635" y="190" />
-        <di:waypoint x="228" y="190" />
-        <di:waypoint x="228" y="140" />
-        <di:waypoint x="270" y="140" />
+        <di:waypoint x="600" y="165" />
+        <di:waypoint x="600" y="220" />
+        <di:waypoint x="320" y="220" />
+        <di:waypoint x="320" y="180" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="End_di" bpmnElement="End">
         <dc:Bounds x="682" y="122" width="36" height="36" />

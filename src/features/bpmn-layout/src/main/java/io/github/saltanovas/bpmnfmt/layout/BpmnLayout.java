@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import org.jspecify.annotations.Nullable;
@@ -272,6 +273,8 @@ public final class BpmnLayout {
             );
         GridSnap grid = GridSnap.of(moved.values(), options.gridSize());
         moved.forEach((id, box) -> boxes.put(id, grid.box(box)));
+        Map<String, List<Point>> drawn = new LinkedHashMap<>();
+        List<Detours.Detour> detours = new ArrayList<>();
         for (ElkPlacement.Edge edge : edges) {
             Box source = Objects.requireNonNull(boxes.get(edge.source()));
             Box target = Objects.requireNonNull(boxes.get(edge.target()));
@@ -283,24 +286,40 @@ public final class BpmnLayout {
                 )
                 .map(Map.Entry::getValue)
                 .toList();
+            Optional<List<Point>> route = Routes.modelerStyle(
+                source,
+                isGateway(document.summary(edge.source()).type()),
+                target,
+                others
+            );
+            if (route.isPresent()) {
+                drawn.put(edge.id(), route.get());
+            } else if (!edge.source().equals(edge.target())) {
+                detours.add(new Detours.Detour(edge.id(), edge.source(), edge.target()));
+            }
+        }
+        drawn.putAll(
+            Detours.route(
+                detours,
+                boxes,
+                drawn.values(),
+                options.verticalSpacing(),
+                options.gridSize()
+            )
+        );
+        for (ElkPlacement.Edge edge : edges) {
+            List<Point> route = drawn.get(edge.id());
             routes.put(
                 edge.id(),
-                Routes
-                    .modelerStyle(
-                        source,
-                        isGateway(document.summary(edge.source()).type()),
-                        target,
-                        others
-                    )
-                    .orElseGet(
-                        () -> elkRoute(
-                            Objects.requireNonNull(placement.routes().get(edge.id())),
-                            dx,
-                            dy,
-                            grid,
-                            source,
-                            target
-                        )
+                route != null
+                    ? route
+                    : elkRoute(
+                        Objects.requireNonNull(placement.routes().get(edge.id())),
+                        dx,
+                        dy,
+                        grid,
+                        Objects.requireNonNull(boxes.get(edge.source())),
+                        Objects.requireNonNull(boxes.get(edge.target()))
                     )
             );
         }
