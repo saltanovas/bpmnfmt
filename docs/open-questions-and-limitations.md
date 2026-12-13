@@ -35,6 +35,12 @@ The spec asks for one, so editors can complete and check `.bpmnfmt.yaml`. With a
 
 *Revisit when the file has more settings, or with the VS Code extension in Iteration 13. Raised 13 December 2026.*
 
+### A faster Spotless integration
+
+Spotless runs bpmnfmt as an outside program, once per file, which costs about half a second each time and doesn't let Spotless see `.bpmnfmt.yaml`. A small Spotless step written in Java would run bpmnfmt inside the build without new processes, and could tell Spotless about the configuration file. The spec allows such an adapter only if the existing mechanism has a concrete problem; these two might count.
+
+*Revisit when someone formats a project with many BPMN files, or before release in Iteration 17. Raised 13 December 2026.*
+
 ## Limitations
 
 ### Configuration and command line
@@ -67,7 +73,11 @@ The spec asks for one, so editors can complete and check `.bpmnfmt.yaml`. With a
 
 - **Camunda Modeler changes files when it saves them:** it removes comments inside processes and rewrites some special characters. Our order survives. Out of our hands.
 - **A Modeler plugin can reach bpmnfmt only in an unofficial way.** *To be tried first in Iteration 15.*
-- **Spotless gives external tools the file's content, not its name**, so settings have to be passed as arguments. *To be handled in Iteration 7.*
+- **Through Spotless, the configuration file must be named explicitly** with `--config`, because Spotless passes a file's content, not its name. One file therefore applies to the whole Maven project. No fix planned: Spotless offers no way to pass the name.
+- **Spotless doesn't notice changes to `.bpmnfmt.yaml`.** It remembers which files passed and only checks changed files again; after changing the configuration, run `mvn clean` once. No fix planned unless it bites; see "A faster Spotless integration" above.
+- **Spotless shows only the first line of an error**, so bpmnfmt's reason for refusing a file is cut off. Run `bpmnfmt check <file>` to see it. Out of our hands.
+- **Through Spotless, every file starts its own Java process** (about half a second each, twice for a changed file). Repeat runs are fast thanks to Spotless's memory of passed files. See "A faster Spotless integration" above.
+- **`spotless:apply` on its own needs bpmnfmt unpacked first** (`mvn initialize spotless:apply`), because a single plugin goal doesn't run the lifecycle. No fix planned: it's how Maven works.
 
 ### Not checked yet
 

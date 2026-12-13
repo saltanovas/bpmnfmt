@@ -35,4 +35,19 @@ jobs:
           if [ "$RUNNER_OS" = Windows ]; then java17="$java17.exe"; fi
           echo "JAVA_17=$java17" >> "$GITHUB_ENV"
       - name: Build on JDK 25, test on Java 17
-        run: ./mvnw -B -ntp verify "-Djvm=${{ env.JAVA_17 }}"
+        # install, so that the Spotless example below can use this build.
+        run: ./mvnw -B -ntp install "-Djvm=${{ env.JAVA_17 }}"
+      - name: Format through Spotless in another project
+        shell: bash
+        working-directory: examples/spotless
+        run: |
+          processes=src/main/resources/processes
+          # The committed order.bpmn is the parallel-gateway fixture formatted with this project's
+          # .bpmnfmt.yaml (4 spaces), so formatting the fixture again must give exactly that file.
+          cp ../../fixtures/branching/parallel-gateway/input.bpmn "$processes/unformatted.bpmn"
+          if ../../mvnw -B -ntp verify; then
+            echo "spotless:check accepted an unformatted file"; exit 1
+          fi
+          ../../mvnw -B -ntp spotless:apply
+          cmp "$processes/unformatted.bpmn" "$processes/order.bpmn"
+          ../../mvnw -B -ntp verify
