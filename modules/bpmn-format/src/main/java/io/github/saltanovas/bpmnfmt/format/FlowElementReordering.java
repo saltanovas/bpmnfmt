@@ -19,12 +19,10 @@ import java.util.Set;
  *
  * <p>
  * The flow elements of a scope are one contiguous block (the BPMN schema requires it). The block is
- * cut into chunks, one per flow element. A chunk starts at the first line break after the previous
- * element, so it carries the element's indentation and any comment lines directly above it, and
- * ends at the first line break after the element, so a comment on the element's own line stays with
- * it. The chunks are put back with the flow nodes first, in {@link DeclarationOrder}, followed by
- * the other flow elements (sequence flows, data objects and so on) in their original relative
- * order. No character is added, removed or changed.
+ * cut into chunks, one per flow element (see {@link TextChunks}). The chunks are put back with the
+ * flow nodes first, in {@link DeclarationOrder}, followed by the other flow elements (sequence
+ * flows, data objects and so on) in their original relative order. No character is added, removed
+ * or changed.
  */
 final class FlowElementReordering {
     private final BpmnDocument document;
@@ -118,25 +116,14 @@ final class FlowElementReordering {
             return Optional.empty();
         }
         List<SourceSpan> spans = ids.stream().map(this::span).toList();
-        boolean safe = true;
-        for (int i = 1; i < spans.size(); i++) {
-            if (!onlyWhitespaceAndComments(spans.get(i - 1).end(), spans.get(i).start())) {
-                safe = false;
-            }
-        }
+        boolean safe = TextChunks.separatedOnlyByWhitespaceAndComments(text, spans);
         if (!safe) {
             warnings.add(
                 "Scope " + scope.id() + " was not reordered: it contains flow elements that"
                     + " cannot be ordered, such as an ad-hoc subprocess"
             );
         }
-        List<Integer> boundaries = new ArrayList<>(spans.size() + 1);
-        boundaries.add(leadingBoundary(spans.get(0).start()));
-        for (int i = 1; i < spans.size(); i++) {
-            boundaries.add(lineBreakOr(spans.get(i - 1).end(), spans.get(i).start()));
-        }
-        SourceSpan last = spans.get(spans.size() - 1);
-        boundaries.add(lineBreakOr(last.end(), skipWhitespaceAndComments(last.end())));
+        List<Integer> boundaries = TextChunks.boundaries(text, spans);
         List<Chunk> chunks = new ArrayList<>(ids.size());
         for (int i = 0; i < ids.size(); i++) {
             chunks.add(new Chunk(ids.get(i), boundaries.get(i), boundaries.get(i + 1)));
@@ -148,54 +135,6 @@ final class FlowElementReordering {
     private SourceSpan span(String id) {
         return document.span(id)
             .orElseThrow(() -> new BpmnFormatException("No source position for element " + id));
-    }
-
-    /**
-     * Where the chunk of the first flow element starts: the first line break after the preceding
-     * markup, so comment lines directly above the element move with it.
-     */
-    private int leadingBoundary(int elementStart) {
-        int position = elementStart;
-        while (true) {
-            int beforeSpace = position;
-            while (beforeSpace > 0 && Character.isWhitespace(text.charAt(beforeSpace - 1))) {
-                beforeSpace--;
-            }
-            if (beforeSpace >= 3 && text.startsWith("-->", beforeSpace - 3)) {
-                position = text.lastIndexOf("<!--", beforeSpace - 3);
-            } else {
-                return lineBreakOr(beforeSpace, elementStart);
-            }
-        }
-    }
-
-    /** The first line break in the range, or {@code from} if there is none. */
-    private int lineBreakOr(int from, int to) {
-        for (int i = from; i < to; i++) {
-            char c = text.charAt(i);
-            if (c == '\n' || c == '\r') {
-                return i;
-            }
-        }
-        return from;
-    }
-
-    private int skipWhitespaceAndComments(int from) {
-        int position = from;
-        while (true) {
-            while (position < text.length() && Character.isWhitespace(text.charAt(position))) {
-                position++;
-            }
-            if (text.startsWith("<!--", position)) {
-                position = text.indexOf("-->", position) + 3;
-            } else {
-                return position;
-            }
-        }
-    }
-
-    private boolean onlyWhitespaceAndComments(int from, int to) {
-        return skipWhitespaceAndComments(from) >= to;
     }
 
     private record Chunk(String id, int start, int end) {}

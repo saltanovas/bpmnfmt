@@ -4,6 +4,7 @@ import com.ctc.wstx.stax.WstxInputFactory;
 import java.io.StringReader;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
@@ -25,7 +26,8 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  * <li>whitespace between elements, inside elements that contain no text;
  * <li>the order of flow nodes (tasks, events, gateways, subprocesses) and comments directly inside
- * a process or subprocess.
+ * a process or subprocess;
+ * <li>the order of shapes, edges and comments directly inside a diagram plane.
  * </ul>
  * Everything else must match: element and attribute names, prefixes and values in order, namespace
  * declarations, text, CDATA, comments, the relative order of all other children (sequence flows in
@@ -85,6 +87,8 @@ final class FormatCheck {
         List<Node> right = ignoreWhitespace ? withoutWhitespace(after.children) : after.children;
         if (before.isScope()) {
             compareScope(left, right, here);
+        } else if (before.isPlane()) {
+            compareInOrder(sortedForComparison(left), sortedForComparison(right), here);
         } else {
             compareInOrder(left, right, here);
         }
@@ -120,6 +124,21 @@ final class FormatCheck {
             throw mismatch(path, "comments changed");
         }
         compareInOrder(fixed(left), fixed(right), path);
+    }
+
+    /**
+     * The children of a diagram plane in a canonical order: elements by name and attributes, then
+     * comments by text.
+     */
+    private static List<Node> sortedForComparison(List<Node> nodes) {
+        return nodes.stream().sorted(Comparator.comparing(FormatCheck::sortKey)).toList();
+    }
+
+    private static String sortKey(Node node) {
+        if (node instanceof Element element) {
+            return "1" + element.name + element.attributes;
+        }
+        return node instanceof Comment comment ? "2" + comment.text() : "3";
     }
 
     private static void compareNodes(Node before, Node after, String path) {
@@ -334,6 +353,11 @@ final class FormatCheck {
 
         boolean isScope() {
             return name.startsWith("{" + BPMN + "}") && SCOPES.contains(localName());
+        }
+
+        boolean isPlane() {
+            return name.startsWith("{" + DiagramOrdering.BPMNDI + "}")
+                   && "BPMNPlane".equals(localName());
         }
 
         boolean isFlowNode() {

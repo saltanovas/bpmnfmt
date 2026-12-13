@@ -79,6 +79,7 @@ This is not conventional XML pretty-printing alone. The formatter must understan
 - Keep boundary events associated with their attached activities.
 - Recursively format subprocesses.
 - Support multiple processes within a document.
+- Sort the shapes and edges of every diagram plane in the order their elements are declared, so the diagram section reads in the same order as the process (decided 13 December 2026). Only their order changes, never their coordinates.
 - Apply consistent XML indentation and whitespace conventions.
 
 ### Ordering priorities

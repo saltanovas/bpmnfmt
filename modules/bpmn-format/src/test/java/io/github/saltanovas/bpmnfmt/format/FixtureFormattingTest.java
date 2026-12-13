@@ -19,6 +19,13 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 /** Formats every valid fixture and checks the invariants that hold for all of them. */
 class FixtureFormattingTest {
+    private static final Pattern SHAPE = Pattern
+        .compile("(<bpmndi:(BPMNShape|BPMNEdge)\\b[^>]*?(?:/>|>.*?</bpmndi:\\2>))", Pattern.DOTALL);
+    private static final Pattern SHAPE_ELEMENT = Pattern
+        .compile("<bpmndi:BPMN(?:Shape|Edge)\\b[^>]*?\\bbpmnElement=\"([^\"]+)\"");
+    private static final Pattern DECLARED_ID = Pattern
+        .compile("<bpmn:\\w+\\b[^>]*?\\sid=\"([^\"]+)\"");
+    private static final Pattern PLANE_START = Pattern.compile("<bpmndi:BPMNPlane");
     private static final Pattern SCRIPT = Pattern.compile(
         "<(?:bpmn|camunda):script\\b[^>]*>(.*?)</(?:bpmn|camunda):script>",
         Pattern.DOTALL
@@ -63,11 +70,25 @@ class FixtureFormattingTest {
 
     @ParameterizedTest
     @MethodSource("fixtures")
-    void keepsTheDiagramByteForByte(String fixture) {
+    void keepsEveryDiagramShapeAsItWas(String fixture) {
         BpmnDocument input = Fixtures.read(fixture);
 
-        assertThat(diagram(format(input).document().text()).replaceAll("\\s+", " "))
-            .isEqualTo(diagram(input.text()).replaceAll("\\s+", " "));
+        assertThat(shapes(format(input).document().text()))
+            .containsExactlyInAnyOrderElementsOf(shapes(input.text()));
+    }
+
+    @ParameterizedTest
+    @MethodSource("fixtures")
+    void sortsDiagramShapesInDeclarationOrder(String fixture) {
+        String output = format(Fixtures.read(fixture)).document().text();
+        int diagram = output.indexOf("<bpmndi:BPMNDiagram");
+        List<String> declared = matches(DECLARED_ID, output.substring(0, diagram));
+
+        for (String plane : PLANE_START.split(output.substring(diagram), -1)) {
+            assertThat(matches(SHAPE_ELEMENT, plane)).extracting(declared::indexOf)
+                .isSorted()
+                .doesNotContain(-1);
+        }
     }
 
     @ParameterizedTest
@@ -117,16 +138,21 @@ class FixtureFormattingTest {
     }
 
     private static List<String> scripts(String text) {
+        return matches(SCRIPT, text);
+    }
+
+    /** Every shape and edge, with its whitespace collapsed. */
+    private static List<String> shapes(String text) {
+        return matches(SHAPE, text).stream().map(shape -> shape.replaceAll("\\s+", " ")).toList();
+    }
+
+    /** The first group of every match. */
+    private static List<String> matches(Pattern pattern, String text) {
         List<String> result = new ArrayList<>();
-        Matcher matcher = SCRIPT.matcher(text);
+        Matcher matcher = pattern.matcher(text);
         while (matcher.find()) {
             result.add(matcher.group(1));
         }
         return result;
-    }
-
-    private static String diagram(String text) {
-        int start = text.indexOf("<bpmndi:BPMNDiagram");
-        return start < 0 ? "" : text.substring(start);
     }
 }

@@ -89,4 +89,26 @@ class FormatCheckTest {
         assertThatThrownBy(() -> FormatCheck.verify(withSub, moved))
             .isInstanceOf(BpmnFormatException.class);
     }
+
+    @Test
+    void acceptsReorderedDiagramShapesButNotChangedOnes() {
+        String plane = """
+            <bpmndi:BPMNPlane xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" id="P">
+              <bpmndi:BPMNShape id="B_di" bpmnElement="B" />
+              <bpmndi:BPMNShape id="A_di" bpmnElement="A" />
+            </bpmndi:BPMNPlane>
+            """;
+        String swapped = plane.replace("<bpmndi:BPMNShape id=\"B_di\" bpmnElement=\"B\" />", "TMP")
+            .replace(
+                "<bpmndi:BPMNShape id=\"A_di\" bpmnElement=\"A\" />",
+                "<bpmndi:BPMNShape id=\"B_di\" bpmnElement=\"B\" />"
+            )
+            .replace("TMP", "<bpmndi:BPMNShape id=\"A_di\" bpmnElement=\"A\" />");
+
+        assertThatCode(() -> FormatCheck.verify(plane, swapped)).doesNotThrowAnyException();
+        assertThatThrownBy(
+            () -> FormatCheck
+                .verify(plane, swapped.replace("bpmnElement=\"A\"", "bpmnElement=\"C\""))
+        ).isInstanceOf(BpmnFormatException.class);
+    }
 }

@@ -8,11 +8,12 @@ Builds on `bpmn-model` (reading the file) and `bpmn-graph` (working out the orde
 
 - **Puts flow nodes in reading order** in every process and subprocess: start events first, then the steps in the order the flow reaches them, then end events. Where branches join, the joining step comes after all its branches.
 - **Keeps sequence flows in their original order**, after the flow nodes. The engine checks gateway conditions in that order, so changing it would change what the process does.
+- **Sorts the diagram the same way.** In the diagram section at the end of the file, shapes and arrows follow the order of the elements they draw: pools and lanes first, then the flow nodes as the process runs, then the sequence flows. Their coordinates never change.
 - **Moves comments with their element.** A comment on the line above an element moves with it; a comment at the end of an element's line stays with that element.
 - **Re-indents** the whitespace between elements: one line per tag, two spaces per level by default. Blank lines between elements are removed. Text is never touched, so scripts, conditions and documentation stay exactly as written.
-- **Checks every result** before returning it. A separate check reads the original and the result and confirms that only the order of flow nodes and the whitespace between elements changed. If anything else differs, formatting fails and nothing is returned.
+- **Checks every result** before returning it. A separate check reads the original and the result and confirms that only the order of flow nodes and diagram shapes, and the whitespace between elements, changed. If anything else differs, formatting fails and nothing is returned.
 
-Everything else stays byte for byte as it was: attribute order, quoting, escaping, CDATA, line endings, the byte order mark, and the diagram.
+Everything else stays byte for byte as it was: attribute order, quoting, escaping, CDATA, line endings, the byte order mark, and every coordinate in the diagram.
 
 ## Main types
 

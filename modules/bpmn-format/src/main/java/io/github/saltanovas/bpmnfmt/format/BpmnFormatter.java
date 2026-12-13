@@ -4,6 +4,7 @@ import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
 import io.github.saltanovas.bpmnfmt.model.BpmnDocumentException;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.stream.Stream;
 
 /**
  * Formats the XML of a BPMN document.
@@ -13,6 +14,7 @@ import java.util.Arrays;
  * first, end events last, the rest following the control flow (see {@link DeclarationOrder}).
  * Sequence flows and other flow elements follow them, in their original relative order, because the
  * engine evaluates gateway conditions in sequence-flow declaration order.
+ * <li>The shapes and edges of every diagram follow the same order (see {@link DiagramOrdering}).
  * <li>Whitespace between elements is re-indented (see {@link XmlIndentation}).
  * </ul>
  *
@@ -32,13 +34,14 @@ public final class BpmnFormatter {
      */
     public static FormatResult format(BpmnDocument document, FormatOptions options) {
         FlowElementReordering.Result reordered = FlowElementReordering.apply(document);
-        String text = XmlIndentation.apply(reordered.text(), options);
+        DiagramOrdering.Result diagrams = DiagramOrdering.apply(reordered.text());
+        String text = XmlIndentation.apply(diagrams.text(), options);
         FormatCheck.verify(document.text(), text);
         BpmnDocument result = readBack(document, text);
         return new FormatResult(
             result,
             !Arrays.equals(result.toBytes(), document.toBytes()),
-            reordered.warnings()
+            Stream.concat(reordered.warnings().stream(), diagrams.warnings().stream()).toList()
         );
     }
 

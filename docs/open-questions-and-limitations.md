@@ -27,12 +27,6 @@ The formatter has one option today, the indentation size. Possible additions, no
 
 *Revisit when the configuration file arrives in Iteration 6. Raised 13 December 2026.*
 
-### Sorting diagram shapes in process order
-
-The diagram section (`bpmndi`) keeps its shapes in the order they were drawn. Sorting them to follow the process would make that part of the file easier to read too. Not planned.
-
-*Revisit with the layout work in Iteration 8. Raised 13 December 2026.*
-
 ### Formatting Groovy scripts
 
 Postponed on 10 December 2026. The only usable Groovy formatter (Groovy-Eclipse) fixes indentation but not spacing, so it can't produce what the spec asks for. It also downloads 71 MB on first use and is hard to use outside Spotless. Until then, scripts are kept exactly as written.
@@ -63,6 +57,8 @@ CI runs on Linux only, to keep it fast (decided 10 December 2026). Iterations 1 
 - **Branches follow the order of their sequence flows, not the drawing.** Today 11 of the 28 example orders from the Python prototype match. *Fix planned in Iteration 5.*
 - **Unconnected elements come after the rest in the order they were declared**, not by their position in the diagram. *Fix planned in Iteration 5.*
 - **A process or subprocess that contains an ad-hoc subprocess is not reordered**, because Operaton doesn't know that element. Its indentation is still fixed, and the result includes a warning. No fix planned.
+- **A diagram is not sorted if one of its shapes draws no declared element** (a shape without `bpmnElement`, or one that points to an element bpmnfmt doesn't know). The result includes a warning. No fix planned.
+- **We haven't checked whether Camunda Modeler keeps the sorted diagram order** when it saves the file again. If it doesn't, the next format run sorts it again.
 - **Line breaks are never added or removed inside a line.** Elements written on one line stay on one line, and long tags are not wrapped. See "More XML format options" above.
 
 ### Diagram layout
