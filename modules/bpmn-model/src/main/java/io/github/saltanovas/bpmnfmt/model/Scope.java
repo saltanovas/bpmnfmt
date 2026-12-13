@@ -19,7 +19,7 @@ import org.operaton.bpm.model.xml.instance.DomElement;
  *
  * <p>
  * Transactions and event subprocesses are subprocesses. Ad-hoc subprocesses are not: the Operaton
- * model has no type for them (see {@code docs/known-limitations.md}).
+ * model has no type for them (see {@code docs/open-questions-and-limitations.md}).
  *
  * @param element
  *            the {@code process} or {@code subProcess} element (Operaton has no common container

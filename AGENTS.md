@@ -25,6 +25,6 @@ These rules apply to every change made by an AI agent. [ARCHITECTURE.md](ARCHITE
 - Add tests for every behaviour. Whole example files go in `fixtures/`. Never delete working tests to make code simpler.
 - Run `./mvnw spotless:apply`, then `./mvnw verify`. It must pass. Don't silence warnings to make it pass.
 - Remove code you replaced, unused dependencies, debug output and failed experiments.
-- Make sure the docs describe what the code really does. Add anything bpmnfmt can't do to `docs/known-limitations.md`.
+- Make sure the docs describe what the code really does. Add anything bpmnfmt can't do, and any choice to revisit later, to `docs/open-questions-and-limitations.md`.
 - Commit as `feat(iteration-N): summary`.
 - Say clearly what isn't finished or only partly works. Never call a half-done feature supported.

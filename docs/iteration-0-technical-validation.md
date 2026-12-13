@@ -17,7 +17,7 @@ This page explains what we found and what we decided because of it.
 | What about files that break BPMN rules? | We refuse them with a clear error and leave the file alone. |
 | What draws the diagram layout? | ELK, an existing layout library. |
 | How do other projects use bpmnfmt in their build? | Through Spotless's existing "run an external command" feature. No special plugin needed. |
-| Formatting Groovy scripts inside BPMN? | Postponed. See [known limitations](known-limitations.md). |
+| Formatting Groovy scripts inside BPMN? | Postponed. See [open questions and limitations](open-questions-and-limitations.md). |
 
 ## What we found
 

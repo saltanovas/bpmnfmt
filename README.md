@@ -28,6 +28,6 @@ You need JDK 17. Maven is downloaded automatically.
 
 - [Architecture and roadmap](ARCHITECTURE.md)
 - [How to contribute](CONTRIBUTING.md)
-- [Known limitations](docs/known-limitations.md)
+- [Open questions and limitations](docs/open-questions-and-limitations.md)
 - [Iteration 0: checking the risky parts first](docs/iteration-0-technical-validation.md)
 - [Decision records](docs/decisions/)

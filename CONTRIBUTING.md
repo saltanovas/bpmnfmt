@@ -51,7 +51,7 @@ Don't upgrade these tools. Their newer versions need Java 21.
 - Work on one iteration at a time (see [ARCHITECTURE.md](ARCHITECTURE.md) §8). Don't add code "for later".
 - Every change needs tests. Whole example BPMN files go in [`fixtures/`](fixtures/README.md), and must be made up, never real company files.
 - Code must work on Linux, macOS and Windows: use `Path` and `Files` for file paths, and pass program arguments as a list, never as one shell string.
-- If you find something bpmnfmt can't do, add it to [known limitations](docs/known-limitations.md). Write important decisions down in `docs/decisions/`.
+- If you find something bpmnfmt can't do, or a choice that should be looked at again later, add it to [open questions and limitations](docs/open-questions-and-limitations.md). Write settled decisions down in `docs/decisions/`.
 
 ## Workflow
 

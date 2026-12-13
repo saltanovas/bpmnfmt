@@ -30,3 +30,7 @@ for (Scope scope : document.scopes()) {
 ```
 
 It only reads. It never writes or changes a file.
+
+## Note for contributors
+
+Don't use Operaton's `getModelElementsByType` on a whole document: it gets very slow on big files (up to 29 seconds on 8,000 elements). Walk the processes and subprocesses instead, as `BpmnDocument` does.

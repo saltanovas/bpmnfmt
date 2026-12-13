@@ -235,7 +235,7 @@ Introduce support for complex BPMN structures incrementally.
 
 ## 2.3 Embedded Groovy formatting
 
-> **Deferred (decision of 10 December 2026).** Iteration 0 found that the only established candidate, Groovy-Eclipse, re-indents but does not normalise spacing, so the behaviour described below cannot currently be delivered. Groovy formatting is not implemented in any iteration for now. Embedded scripts must still be preserved byte-for-byte by every other operation. See `docs/known-limitations.md`.
+> **Deferred (decision of 10 December 2026).** Iteration 0 found that the only established candidate, Groovy-Eclipse, re-indents but does not normalise spacing, so the behaviour described below cannot currently be delivered. Groovy formatting is not implemented in any iteration for now. Embedded scripts must still be preserved byte-for-byte by every other operation. See `docs/open-questions-and-limitations.md`.
 
 Provide formatting for Groovy scripts embedded within BPMN XML.
 
@@ -986,7 +986,7 @@ Implement special BPMN positioning requirements incrementally as representative 
 
 ## 3.5 Groovy formatter
 
-> Deferred, see §2.3 and `docs/known-limitations.md`.
+> Deferred, see §2.3 and `docs/open-questions-and-limitations.md`.
 
 Use an established Groovy formatter.
 
@@ -2237,7 +2237,7 @@ Do not create an architecture decision record for every minor implementation cho
 
 The following functionality is outside the initial implementation scope:
 
-- Embedded Groovy formatting (see §2.3 and `docs/known-limitations.md`).
+- Embedded Groovy formatting (see §2.3 and `docs/open-questions-and-limitations.md`).
 - Language Server Protocol.
 - JavaScript formatting.
 - JavaScript syntax highlighting.
