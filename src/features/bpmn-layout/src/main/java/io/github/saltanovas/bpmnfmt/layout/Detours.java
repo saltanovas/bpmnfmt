@@ -26,7 +26,9 @@ import java.util.Set;
  * Where the bottom of the source or the target is already taken by another connection, or the way
  * down would cross a shape, the detour goes over the top instead. Where the middle of the target's
  * bottom or top is in the way, such as by a boundary event sitting there, the detour enters a
- * quarter of the way along instead. Where all that fails, it is left out and keeps ELK's route.
+ * quarter of the way along instead. A connection from a shape to itself leaves three quarters along
+ * its bottom and comes back a quarter along, half a vertical spacing below it. Where all that
+ * fails, a connection is left out and keeps ELK's route.
  */
 final class Detours {
     /** A connection from source to target that can't go straight to the right. */
@@ -68,20 +70,23 @@ final class Detours {
         for (Detour detour : shortestFirst) {
             Box source = Objects.requireNonNull(boxes.get(detour.source()));
             Box target = Objects.requireNonNull(boxes.get(detour.target()));
-            List<Double> entries = List.of(
-                target.centerX(),
-                Math.round((target.x() + target.width() / 4) / grid) * (double) grid
-            );
+            boolean isSelfLoop = detour.source().equals(detour.target());
+            double exit = isSelfLoop ? along(source, 0.75, grid) : source.centerX();
+            List<Double> entries = isSelfLoop
+                ? List.of(along(target, 0.25, grid))
+                : List.of(target.centerX(), along(target, 0.25, grid));
+            int clearance = isSelfLoop ? spacing / 2 : spacing;
             search : for (boolean isBelow : List.of(true, false)) {
                 for (double entry : entries) {
                     List<Point> route = route(
                         source,
+                        exit,
                         target,
                         entry,
                         isBelow,
                         boxes,
                         placed,
-                        spacing,
+                        clearance,
                         grid
                     );
                     if (!isFree(route, ends, boxes, source, target)) {
@@ -121,39 +126,46 @@ final class Detours {
         return Math.abs(source.centerX() - target.centerX());
     }
 
+    /** The point that far along the box's width, from its left, rounded to the grid. */
+    private static double along(Box box, double share, int grid) {
+        return Math.round((box.x() + box.width() * share) / grid) * (double) grid;
+    }
+
     private static List<Point> route(
         Box source,
+        double exit,
         Box target,
         double entry,
         boolean isBelow,
         Map<String, Box> boxes,
         List<Placed> placed,
-        int spacing,
+        int clearance,
         int grid
     ) {
         double left = Math.min(source.x(), target.x());
         double right = Math.max(source.x() + source.width(), target.x() + target.width());
         double level = isBelow ? Double.NEGATIVE_INFINITY : Double.POSITIVE_INFINITY;
-        for (Box box : boxes.values()) {
+        Collection<Box> passed = source.equals(target) ? List.of(source) : boxes.values();
+        for (Box box : passed) {
             if (box.x() < right && box.x() + box.width() > left) {
                 level = isBelow
-                    ? Math.max(level, box.y() + box.height() + spacing)
-                    : Math.min(level, box.y() - spacing);
+                    ? Math.max(level, box.y() + box.height() + clearance)
+                    : Math.min(level, box.y() - clearance);
             }
         }
         for (Placed other : placed) {
             if (other.isBelow() == isBelow && other.left() < right && other.right() > left) {
                 level = isBelow
-                    ? Math.max(level, other.level() + spacing / 2.0)
-                    : Math.min(level, other.level() - spacing / 2.0);
+                    ? Math.max(level, other.level() + clearance / 2.0)
+                    : Math.min(level, other.level() - clearance / 2.0);
             }
         }
         level = isBelow ? Math.ceil(level / grid) * grid : Math.floor(level / grid) * grid;
         double sourceSide = isBelow ? source.y() + source.height() : source.y();
         double targetSide = isBelow ? target.y() + target.height() : target.y();
         return List.of(
-            new Point(source.centerX(), sourceSide),
-            new Point(source.centerX(), level),
+            new Point(exit, sourceSide),
+            new Point(exit, level),
             new Point(entry, level),
             new Point(entry, targetSide)
         );

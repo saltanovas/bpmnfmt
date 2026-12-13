@@ -14,7 +14,9 @@ import java.util.List;
  * too, above and to the left of the connection.
  * <li>A boundary event's label goes below it, right of the connection that leaves its bottom.
  * <li>A connection's label goes next to the middle segment of the connection, as Camunda Modeler
- * puts it: above a horizontal segment, to the right of a vertical one.
+ * puts it: above a horizontal segment, to the right of a vertical one. Where the connection dips
+ * below its ends, as a loop under the shapes does, the label goes below the segment, away from the
+ * shapes.
  * </ul>
  */
 final class Labels {
@@ -65,7 +67,8 @@ final class Labels {
         double x = (from.x() + to.x()) / 2;
         double y = (from.y() + to.y()) / 2;
         if (from.y() == to.y()) {
-            return rounded(x - width / 2, y - GAP - height);
+            boolean isBelowTheEnds = route.get(0).y() < y && route.get(route.size() - 1).y() < y;
+            return rounded(x - width / 2, isBelowTheEnds ? y + GAP : y - GAP - height);
         }
         return rounded(x + GAP, y - height / 2);
     }

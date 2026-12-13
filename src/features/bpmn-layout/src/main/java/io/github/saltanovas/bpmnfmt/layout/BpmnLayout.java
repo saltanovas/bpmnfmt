@@ -2,8 +2,6 @@ package io.github.saltanovas.bpmnfmt.layout;
 
 import io.github.saltanovas.bpmnfmt.graph.ControlFlowEdge;
 import io.github.saltanovas.bpmnfmt.graph.ControlFlowGraph;
-import io.github.saltanovas.bpmnfmt.graph.DeferredJoinTraversal;
-import io.github.saltanovas.bpmnfmt.graph.VisualOrder;
 import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
 import io.github.saltanovas.bpmnfmt.model.BpmnDocumentException;
 import io.github.saltanovas.bpmnfmt.model.DiagramGeometry;
@@ -12,16 +10,13 @@ import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Point;
 import io.github.saltanovas.bpmnfmt.model.ElementSummary;
 import io.github.saltanovas.bpmnfmt.model.Scope;
 import io.github.saltanovas.bpmnfmt.model.SourceSpan;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import org.jspecify.annotations.Nullable;
@@ -47,9 +42,6 @@ import org.jspecify.annotations.Nullable;
  * and other artifacts, elements without a shape) is refused with a {@link BpmnLayoutException}.
  */
 public final class BpmnLayout {
-    private static final Set<String> SUBPROCESS_TYPES = Set
-        .of("subProcess", "transaction", "adHocSubProcess", "eventSubProcess");
-
     private final LayoutOptions options;
 
     /** Lays out every document with the same options. */
@@ -68,27 +60,32 @@ public final class BpmnLayout {
     public LayoutResult layout(BpmnDocument document) {
         String text = document.text();
         DiagramSource source = DiagramSource.read(text);
-        ControlFlowGraph graph = supportedGraph(document, source);
+        Scope process = supportedProcess(document, source);
+        List<ControlFlowGraph> graphs = document.scopes()
+            .stream()
+            .map(ControlFlowGraph::of)
+            .toList();
         Map<String, DiagramSource.Shape> shapes = drawn(
             document,
             source.shapes(),
             DiagramSource.Shape::element,
-            graph.nodes()
+            graphs.stream().flatMap(graph -> graph.nodes().stream()).toList()
         );
-        List<ControlFlowEdge> flows = graph.edges()
-            .stream()
-            .filter(ControlFlowEdge::isSequenceFlow)
-            .toList();
         Map<String, DiagramSource.Edge> edges = drawn(
             document,
             source.edges(),
             DiagramSource.Edge::element,
-            flows.stream().map(ControlFlowEdge::id).toList()
+            graphs.stream()
+                .flatMap(graph -> graph.edges().stream())
+                .filter(ControlFlowEdge::isSequenceFlow)
+                .map(ControlFlowEdge::id)
+                .toList()
         );
+        refuseCollapsed(document, shapes);
 
-        Map<String, Box> boxes = new LinkedHashMap<>();
-        Map<String, List<Point>> routes = new LinkedHashMap<>();
-        place(document, graph, boxes, routes);
+        ScopePlacement.Placement placement = ScopePlacement.place(document, process, options);
+        Map<String, Box> boxes = placement.boxes();
+        Map<String, List<Point>> routes = placement.routes();
 
         TextEdits edits = new TextEdits(text);
         DiagramGeometry before = document.geometry();
@@ -106,7 +103,7 @@ public final class BpmnLayout {
             if (type.equals("boundaryEvent")) {
                 Point corner = Labels.boundary(box);
                 edits.setCoordinates(label, Map.of("x", corner.x(), "y", corner.y()));
-            } else if (isGateway(type) || isEvent(type)) {
+            } else if (ScopePlacement.isGateway(type) || ScopePlacement.isEvent(type)) {
                 Map<String, Double> size = TextEdits.coordinates(text, label);
                 Point corner = Labels.outside(
                     box,
@@ -144,8 +141,8 @@ public final class BpmnLayout {
         return new LayoutResult(result, !Arrays.equals(result.toBytes(), document.toBytes()));
     }
 
-    /** The control flow of the document's one process, after refusing what isn't supported. */
-    private static ControlFlowGraph supportedGraph(BpmnDocument document, DiagramSource source) {
+    /** The document's one process, after refusing what isn't supported. */
+    private static Scope supportedProcess(BpmnDocument document, DiagramSource source) {
         if (source.diagrams().isEmpty()) {
             throw BpmnLayoutException.unsupported("The document has no diagram to lay out");
         }
@@ -171,17 +168,37 @@ public final class BpmnLayout {
                     + " processes isn't supported yet; only one"
             );
         }
-        ControlFlowGraph graph = ControlFlowGraph.of(processes.get(0));
-        for (String id : graph.nodes()) {
-            ElementSummary summary = document.summary(id);
-            if (
-                SUBPROCESS_TYPES.contains(summary.type())
-                || (summary.type().equals("boundaryEvent") && !graph.isAttached(id))
-            ) {
-                throw unsupported(summary);
+        for (Scope scope : document.scopes()) {
+            ControlFlowGraph graph = ControlFlowGraph.of(scope);
+            for (String id : graph.nodes()) {
+                ElementSummary summary = document.summary(id);
+                if (
+                    summary.type().equals("adHocSubProcess")
+                    || (summary.type().equals("boundaryEvent") && !graph.isAttached(id))
+                ) {
+                    throw unsupported(summary);
+                }
             }
         }
-        return graph;
+        return processes.get(0);
+    }
+
+    /**
+     * Refuses subprocesses drawn collapsed: their content is drawn on a page of its own, or not at
+     * all.
+     */
+    private static void refuseCollapsed(
+        BpmnDocument document,
+        Map<String, DiagramSource.Shape> shapes
+    ) {
+        shapes.forEach((id, shape) -> {
+            if (document.scope(id).isPresent() && !shape.isExpanded()) {
+                throw BpmnLayoutException.unsupported(
+                    "Laying out collapsed subprocesses isn't supported yet: "
+                        + describe(document.summary(id))
+                );
+            }
+        });
     }
 
     /**
@@ -219,205 +236,6 @@ public final class BpmnLayout {
             }
         }
         return byElement;
-    }
-
-    /** Runs ELK, then moves the result to where the diagram was and draws the connections. */
-    private void place(
-        BpmnDocument document,
-        ControlFlowGraph graph,
-        Map<String, Box> boxes,
-        Map<String, List<Point>> routes
-    ) {
-        VisualOrder visual = VisualOrder.of(document.geometry());
-        List<String> order = DeferredJoinTraversal
-            .traverse(graph, visual.nodes(), visual.branches())
-            .order();
-        DiagramGeometry before = document.geometry();
-        Map<String, List<String>> attached = new LinkedHashMap<>();
-        for (String id : order) {
-            graph.outgoing(id)
-                .stream()
-                .filter(edge -> edge.kind() == ControlFlowEdge.Kind.ATTACHMENT)
-                .map(ControlFlowEdge::target)
-                .sorted(
-                    Comparator
-                        .<String>comparingDouble(event -> before.box(event).orElseThrow().centerX())
-                        .thenComparing(Comparator.naturalOrder())
-                )
-                .forEach(
-                    event -> attached.computeIfAbsent(id, host -> new ArrayList<>()).add(event)
-                );
-        }
-        Map<String, String> hosts = new LinkedHashMap<>();
-        attached.forEach((host, events) -> events.forEach(event -> hosts.put(event, host)));
-
-        List<ElkPlacement.Node> nodes = new ArrayList<>();
-        List<ControlFlowEdge> flows = new ArrayList<>();
-        List<ElkPlacement.Edge> edges = new ArrayList<>();
-        for (String id : order) {
-            String host = hosts.get(id);
-            if (host == null) {
-                String type = document.summary(id).type();
-                int width = isGateway(type)
-                    ? options.gatewaySize()
-                    : isEvent(type) ? options.eventSize() : options.activityWidth();
-                int height = isGateway(type)
-                    ? options.gatewaySize()
-                    : isEvent(type) ? options.eventSize() : options.activityHeight();
-                nodes.add(
-                    new ElkPlacement.Node(
-                        id,
-                        width,
-                        height,
-                        attached.getOrDefault(id, List.of()).size()
-                    )
-                );
-            }
-            for (ControlFlowEdge flow : graph.outgoing(id)
-                .stream()
-                .filter(ControlFlowEdge::isSequenceFlow)
-                .sorted(visual.branches())
-                .toList()) {
-                flows.add(flow);
-                edges.add(
-                    host == null
-                        ? new ElkPlacement.Edge(flow.id(), id, flow.target(), 0)
-                        : new ElkPlacement.Edge(
-                            flow.id(),
-                            host,
-                            flow.target(),
-                            Objects.requireNonNull(attached.get(host)).indexOf(id) + 1
-                        )
-                );
-            }
-        }
-        ElkPlacement.Placement placement = ElkPlacement.place(nodes, edges, options);
-
-        List<String> placed = nodes.stream().map(ElkPlacement.Node::id).toList();
-        double oldLeft = placed.stream()
-            .mapToDouble(id -> before.box(id).orElseThrow().x())
-            .min()
-            .orElseThrow();
-        double oldTop = placed.stream()
-            .mapToDouble(id -> before.box(id).orElseThrow().y())
-            .min()
-            .orElseThrow();
-        double newLeft = placement.boxes()
-            .values()
-            .stream()
-            .mapToDouble(Box::x)
-            .min()
-            .orElseThrow();
-        double newTop = placement.boxes().values().stream().mapToDouble(Box::y).min().orElseThrow();
-        double dx = oldLeft - newLeft;
-        double dy = oldTop - newTop;
-        Map<String, Box> moved = new LinkedHashMap<>();
-        placement.boxes()
-            .forEach(
-                (id, box) -> moved
-                    .put(id, new Box(box.x() + dx, box.y() + dy, box.width(), box.height()))
-            );
-        GridSnap grid = GridSnap.of(moved.values(), options.gridSize());
-        moved.forEach((id, box) -> boxes.put(id, grid.box(box)));
-        attached.forEach((host, events) -> {
-            Box box = Objects.requireNonNull(boxes.get(host));
-            for (int i = 0; i < events.size(); i++) {
-                boxes.put(events.get(i), onBottom(box, events.size(), i + 1));
-            }
-        });
-
-        Map<String, List<Point>> drawn = new LinkedHashMap<>();
-        List<Detours.Detour> detours = new ArrayList<>();
-        for (ControlFlowEdge flow : flows) {
-            Box source = Objects.requireNonNull(boxes.get(flow.source()));
-            Box target = Objects.requireNonNull(boxes.get(flow.target()));
-            List<Box> others = boxes.entrySet()
-                .stream()
-                .filter(
-                    entry -> !entry.getKey().equals(flow.source())
-                             && !entry.getKey().equals(flow.target())
-                )
-                .map(Map.Entry::getValue)
-                .toList();
-            Optional<List<Point>> route = Routes.modelerStyle(
-                source,
-                isGateway(document.summary(flow.source()).type())
-                        || hosts.containsKey(flow.source()),
-                target,
-                others
-            );
-            if (route.isPresent()) {
-                drawn.put(flow.id(), route.get());
-            } else if (!flow.isSelfLoop()) {
-                detours.add(new Detours.Detour(flow.id(), flow.source(), flow.target()));
-            }
-        }
-        drawn.putAll(
-            Detours.route(
-                detours,
-                boxes,
-                drawn.values(),
-                options.verticalSpacing(),
-                options.gridSize()
-            )
-        );
-        for (ControlFlowEdge flow : flows) {
-            List<Point> route = drawn.get(flow.id());
-            routes.put(
-                flow.id(),
-                route != null
-                    ? route
-                    : elkRoute(
-                        Objects.requireNonNull(placement.routes().get(flow.id())),
-                        dx,
-                        dy,
-                        grid,
-                        Objects.requireNonNull(boxes.get(flow.source())),
-                        hosts.containsKey(flow.source()),
-                        Objects.requireNonNull(boxes.get(flow.target()))
-                    )
-            );
-        }
-    }
-
-    /**
-     * A boundary event on the bottom of its host: the given one of several, spread evenly as the
-     * host's ports are, with its centre on the host's bottom edge.
-     */
-    private Box onBottom(Box host, int count, int index) {
-        double size = options.eventSize();
-        double x = host.x() + ElkPlacement.bottomPortX(host.width(), count, index);
-        double grid = options.gridSize();
-        double centreX = Math.round(x / grid) * grid;
-        return new Box(centreX - size / 2, host.y() + host.height() - size / 2, size, size);
-    }
-
-    /**
-     * ELK's route, moved like the shapes. Its ends are put exactly where ELK started and ended it:
-     * the middle of the source's right side, or the bottom of a boundary event, and the middle of
-     * the target's left side.
-     */
-    private static List<Point> elkRoute(
-        List<Point> route,
-        double dx,
-        double dy,
-        GridSnap grid,
-        Box source,
-        boolean isBoundary,
-        Box target
-    ) {
-        List<Point> points = new ArrayList<>();
-        for (Point point : route) {
-            points.add(grid.point(new Point(point.x() + dx, point.y() + dy)));
-        }
-        points.set(
-            0,
-            isBoundary
-                ? new Point(source.centerX(), source.y() + source.height())
-                : new Point(source.x() + source.width(), source.centerY())
-        );
-        points.set(points.size() - 1, new Point(target.x(), target.centerY()));
-        return points;
     }
 
     private static void moveLabel(
@@ -506,14 +324,6 @@ public final class BpmnLayout {
             copied = diagram.end();
         }
         return result.append(text, copied, text.length()).toString();
-    }
-
-    private static boolean isGateway(String type) {
-        return type.endsWith("Gateway");
-    }
-
-    private static boolean isEvent(String type) {
-        return type.endsWith("Event");
     }
 
     private static BpmnLayoutException unsupported(ElementSummary element) {

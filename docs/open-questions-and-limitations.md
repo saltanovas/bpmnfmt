@@ -81,7 +81,10 @@ Layout keeps the main path straight along the top and puts other branches below 
 
 ### Diagram layout
 
-- **Layout refuses pools and lanes, subprocesses and event subprocesses.** ELK has no pools or lanes, so they need our own code; this is the biggest risk for layout. *Planned for Iteration 9.*
+- **Layout refuses pools and lanes.** ELK has no pools or lanes, so they need our own code; this is the biggest risk for layout. *Planned for Iteration 9.*
+- **Layout refuses collapsed subprocesses.** Their content is drawn on a page of its own (a second diagram), or not at all. Ad-hoc subprocesses are refused too, because Operaton doesn't know them. No fix planned yet.
+- **A subprocess's size comes from its content.** A subprocess drawn bigger or smaller than its content shrinks or grows to fit it, and an empty one gets the size of a task. Its label stays where Camunda Modeler draws it, at the top.
+- **Event subprocesses always go in a row below the rest of their scope**, even if they were drawn beside it. A long row makes the diagram wide. No fix planned yet.
 - **Boundary events always go on the bottom of their activity**, spread evenly, even if they were drawn on another side. Compensation boundary events are refused, because their handler is joined by an association, which layout doesn't support (see the next point).
 - **Layout refuses text annotations, data objects, groups and other artifacts**, and the lines connecting them. Iteration 9 doesn't list them. No fix planned yet.
 - **Layout refuses a document with more than one process or more than one diagram.** No fix planned yet.

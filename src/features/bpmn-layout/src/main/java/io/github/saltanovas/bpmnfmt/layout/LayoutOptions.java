@@ -17,6 +17,8 @@ package io.github.saltanovas.bpmnfmt.layout;
  *            the width and height of events
  * @param gridSize
  *            the grid that the centres of shapes are snapped to; 1 means no grid
+ * @param subprocessPadding
+ *            the space between the edge of a subprocess and its content
  */
 public record LayoutOptions(
     int horizontalSpacing,
@@ -25,7 +27,8 @@ public record LayoutOptions(
     int activityHeight,
     int gatewaySize,
     int eventSize,
-    int gridSize
+    int gridSize,
+    int subprocessPadding
 ) {
     /** The largest spacing accepted. */
     public static final int MAX_SPACING = 1000;
@@ -37,8 +40,8 @@ public record LayoutOptions(
     public static final int MAX_GRID = 100;
 
     /**
-     * Rejects spacing outside 0 to {@link #MAX_SPACING}, sizes outside 1 to {@link #MAX_SIZE} and a
-     * grid outside 1 to {@link #MAX_GRID}.
+     * Rejects spacing and padding outside 0 to {@link #MAX_SPACING}, sizes outside 1 to
+     * {@link #MAX_SIZE} and a grid outside 1 to {@link #MAX_GRID}.
      */
     public LayoutOptions {
         spacing("horizontalSpacing", horizontalSpacing);
@@ -47,6 +50,7 @@ public record LayoutOptions(
         size("activityHeight", activityHeight);
         size("gatewaySize", gatewaySize);
         size("eventSize", eventSize);
+        spacing("subprocessPadding", subprocessPadding);
         if (gridSize < 1 || gridSize > MAX_GRID) {
             throw new IllegalArgumentException(
                 "gridSize must be between 1 and " + MAX_GRID + ", was " + gridSize
@@ -56,7 +60,7 @@ public record LayoutOptions(
 
     /** Camunda Modeler's sizes and grid, with gaps like the ones it leaves by default. */
     public static LayoutOptions defaults() {
-        return new LayoutOptions(50, 40, 100, 80, 50, 36, 10);
+        return new LayoutOptions(50, 40, 100, 80, 50, 36, 10, 30);
     }
 
     private static void spacing(String name, int value) {

@@ -47,6 +47,14 @@ class LabelsTest {
     }
 
     @Test
+    void putsItBelowTheBottomOfALoop() {
+        List<Point> route = List
+            .of(new Point(0, 0), new Point(0, 20), new Point(40, 20), new Point(40, 0));
+
+        assertThat(Labels.flow(route, 20, 14)).isEqualTo(new Point(10, 27));
+    }
+
+    @Test
     void usesTheMiddleSegmentOfLongerRoutes() {
         List<Point> route = List.of(
             new Point(0, 0),

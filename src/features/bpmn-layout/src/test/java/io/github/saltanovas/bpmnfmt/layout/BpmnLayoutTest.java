@@ -6,7 +6,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
 import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Box;
 import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Point;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -79,7 +81,7 @@ class BpmnLayoutTest {
 
     @Test
     void usesTheConfiguredSizesAndSpacing() {
-        BpmnDocument result = layout(LINEAR, new LayoutOptions(80, 40, 120, 60, 50, 30, 1));
+        BpmnDocument result = layout(LINEAR, new LayoutOptions(80, 40, 120, 60, 50, 30, 1, 30));
 
         assertThat(result.geometry().box("Start")).hasValue(new Box(152, 105, 30, 30));
         assertThat(result.geometry().box("Task")).hasValue(new Box(262, 90, 120, 60));
@@ -161,11 +163,25 @@ class BpmnLayoutTest {
     }
 
     @Test
+    void refusesACollapsedSubprocess() throws IOException {
+        String collapsed = Files
+            .readString(
+                Fixtures.ROOT.resolve("subprocesses/embedded-subprocesses/input.bpmn"),
+                StandardCharsets.UTF_8
+            )
+            .replace("bpmnElement=\"Sub\" isExpanded=\"true\"", "bpmnElement=\"Sub\"");
+
+        assertThatThrownBy(() -> layout(collapsed, LayoutOptions.defaults()))
+            .isInstanceOf(BpmnLayoutException.class)
+            .hasMessageStartingWith("Laying out collapsed subprocesses isn't supported yet: ");
+    }
+
+    @Test
     void rejectsSettingsOutOfRange() {
-        assertThatThrownBy(() -> new LayoutOptions(-1, 40, 100, 80, 50, 36, 10))
+        assertThatThrownBy(() -> new LayoutOptions(-1, 40, 100, 80, 50, 36, 10, 30))
             .isInstanceOf(IllegalArgumentException.class)
             .hasMessage("horizontalSpacing must be between 0 and 1000, was -1");
-        assertThatThrownBy(() -> new LayoutOptions(50, 40, 100, 80, 0, 36, 10))
+        assertThatThrownBy(() -> new LayoutOptions(50, 40, 100, 80, 0, 36, 10, 30))
             .isInstanceOf(IllegalArgumentException.class)
             .hasMessage("gatewaySize must be between 1 and 1000, was 0");
     }

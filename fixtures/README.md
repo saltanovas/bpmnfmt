@@ -29,4 +29,4 @@ Git never changes line endings in `.bpmn` files, because some examples test exac
 
 ## Where they came from
 
-28 examples come from the earlier Python prototype, `bpmn-formatter`. Two of them broke BPMN rules, so we fixed them. The original, broken version of one is kept in `invalid/root-element-after-diagram`. The other 3 were written for Iteration 0.
+28 examples come from the earlier Python prototype, `bpmn-formatter`. Two of them broke BPMN rules, so we fixed them. The original, broken version of one is kept in `invalid/root-element-after-diagram`. The other 3 were written for Iteration 0, and `subprocesses/nested-transaction` for Iteration 9.

@@ -60,11 +60,16 @@ final class GridSnap {
         double shift = 0;
         for (Map.Entry<Double, Double> entry : shifts.entrySet()) {
             double moved = entry.getKey() + shift;
-            double snapped = Math.ceil(moved / grid - EPSILON) * grid;
+            double snapped = ceil(moved, grid);
             shift = snapped - entry.getKey();
             entry.setValue(shift);
         }
         return shifts;
+    }
+
+    /** The value rounded up to a multiple of the grid; values already on it stay. */
+    static double ceil(double value, int grid) {
+        return Math.ceil(value / grid - EPSILON) * grid;
     }
 
     /** Coordinates before the first centre move with the first centre. */

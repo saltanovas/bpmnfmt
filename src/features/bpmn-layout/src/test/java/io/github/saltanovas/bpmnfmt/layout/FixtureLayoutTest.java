@@ -28,8 +28,6 @@ class FixtureLayoutTest {
     private static final Map<String, String> REFUSED = Map.ofEntries(
         Map.entry("collaborations/lanes", "pools and lanes"),
         Map.entry("collaborations/multiple-pools", "pools and lanes"),
-        Map.entry("subprocesses/embedded-subprocesses", "event subprocesses"),
-        Map.entry("subprocesses/loops-boundary-event-subprocess", "subprocesses"),
         Map.entry("diagram-interchange/missing-coordinates", "isn't drawn in the diagram"),
         Map.entry("diagram-interchange/multiple-diagrams", "more than one diagram"),
         Map.entry("linear/disconnected-nodes", "isn't drawn in the diagram")
@@ -91,21 +89,68 @@ class FixtureLayoutTest {
     void givesShapesTheirSizesWithoutOverlaps(String fixture) {
         BpmnDocument output = layout(Fixtures.read(fixture)).document();
         DiagramGeometry geometry = output.geometry();
-        ControlFlowGraph graph = graph(output);
-        List<String> nodes = graph.nodes();
 
-        for (String id : nodes) {
-            Box box = geometry.box(id).orElseThrow();
-            String type = output.summary(id).type();
-            int width = type.endsWith("Gateway")
-                ? OPTIONS.gatewaySize()
-                : type.endsWith("Event") ? OPTIONS.eventSize() : OPTIONS.activityWidth();
-            assertThat(box.width()).as(id).isEqualTo(width);
-            for (String other : nodes) {
-                if (!other.equals(id) && !isAttachedTo(graph, id, other)) {
-                    assertThat(overlap(box, geometry.box(other).orElseThrow()))
-                        .as(id + " and " + other)
-                        .isFalse();
+        for (ControlFlowGraph graph : graphs(output)) {
+            List<String> nodes = graph.nodes();
+            for (String id : nodes) {
+                Box box = geometry.box(id).orElseThrow();
+                String type = output.summary(id).type();
+                if (output.scope(id).isEmpty()) {
+                    int width = type.endsWith("Gateway")
+                        ? OPTIONS.gatewaySize()
+                        : type.endsWith("Event") ? OPTIONS.eventSize() : OPTIONS.activityWidth();
+                    assertThat(box.width()).as(id).isEqualTo(width);
+                }
+                for (String other : nodes) {
+                    if (!other.equals(id) && !isAttachedTo(graph, id, other)) {
+                        assertThat(overlap(box, geometry.box(other).orElseThrow()))
+                            .as(id + " and " + other)
+                            .isFalse();
+                    }
+                }
+            }
+        }
+    }
+
+    @ParameterizedTest
+    @MethodSource("supported")
+    void putsTheContentOfSubprocessesInsideThemWithPadding(String fixture) {
+        BpmnDocument output = layout(Fixtures.read(fixture)).document();
+        DiagramGeometry geometry = output.geometry();
+
+        for (ControlFlowGraph graph : graphs(output)) {
+            if (output.scope(graph.scope().id()).orElseThrow().parentId() == null) {
+                continue;
+            }
+            Box frame = geometry.box(graph.scope().id()).orElseThrow();
+            for (String id : graph.nodes()) {
+                Box box = geometry.box(id).orElseThrow();
+                int padding = OPTIONS.subprocessPadding();
+                assertThat(box.x()).as(id).isGreaterThanOrEqualTo(frame.x() + padding);
+                assertThat(box.y()).as(id).isGreaterThanOrEqualTo(frame.y() + padding);
+                assertThat(box.x() + box.width()).as(id)
+                    .isLessThanOrEqualTo(frame.x() + frame.width() - padding);
+                assertThat(box.y() + box.height()).as(id)
+                    .isLessThanOrEqualTo(frame.y() + frame.height() - padding);
+            }
+        }
+    }
+
+    @ParameterizedTest
+    @MethodSource("supported")
+    void putsEventSubprocessesBelowEverythingElseInTheirScope(String fixture) {
+        BpmnDocument output = layout(Fixtures.read(fixture)).document();
+        DiagramGeometry geometry = output.geometry();
+
+        for (ControlFlowGraph graph : graphs(output)) {
+            List<String> handlers = graph.eventSubProcesses();
+            for (String handler : handlers) {
+                double top = geometry.box(handler).orElseThrow().y();
+                for (String id : graph.nodes()) {
+                    if (!handlers.contains(id)) {
+                        Box box = geometry.box(id).orElseThrow();
+                        assertThat(box.y() + box.height()).as(id).isLessThan(top);
+                    }
                 }
             }
         }
@@ -117,7 +162,7 @@ class FixtureLayoutTest {
         BpmnDocument output = layout(Fixtures.read(fixture)).document();
         DiagramGeometry geometry = output.geometry();
 
-        for (ControlFlowEdge flow : graph(output).edges()) {
+        for (ControlFlowEdge flow : edges(output)) {
             if (!flow.isSequenceFlow()) {
                 continue;
             }
@@ -140,14 +185,16 @@ class FixtureLayoutTest {
     @MethodSource("supported")
     void runsLeftToRightExceptForLoops(String fixture) {
         BpmnDocument output = layout(Fixtures.read(fixture)).document();
-        ControlFlowGraph graph = graph(output);
-        Set<ControlFlowEdge> loops = Set.copyOf(DeferredJoinTraversal.traverse(graph).backEdges());
 
-        for (ControlFlowEdge flow : graph.edges()) {
-            if (flow.isSequenceFlow() && !loops.contains(flow)) {
-                Box source = output.geometry().box(flow.source()).orElseThrow();
-                Box target = output.geometry().box(flow.target()).orElseThrow();
-                assertThat(target.x()).as(flow.id()).isGreaterThan(source.x() + source.width());
+        for (ControlFlowGraph graph : graphs(output)) {
+            Set<ControlFlowEdge> loops = Set
+                .copyOf(DeferredJoinTraversal.traverse(graph).backEdges());
+            for (ControlFlowEdge flow : graph.edges()) {
+                if (flow.isSequenceFlow() && !loops.contains(flow)) {
+                    Box source = output.geometry().box(flow.source()).orElseThrow();
+                    Box target = output.geometry().box(flow.target()).orElseThrow();
+                    assertThat(target.x()).as(flow.id()).isGreaterThan(source.x() + source.width());
+                }
             }
         }
     }
@@ -170,7 +217,7 @@ class FixtureLayoutTest {
     void putsTheCentresOfShapesOnTheGrid(String fixture) {
         BpmnDocument output = layout(Fixtures.read(fixture)).document();
 
-        for (String id : graph(output).nodes()) {
+        for (String id : nodes(output)) {
             Box box = output.geometry().box(id).orElseThrow();
             assertThat(box.centerX() % OPTIONS.gridSize()).as(id).isZero();
             assertThat(box.centerY() % OPTIONS.gridSize()).as(id).isZero();
@@ -194,6 +241,18 @@ class FixtureLayoutTest {
         return ControlFlowGraph.of(document.scopes().get(0));
     }
 
+    private static List<ControlFlowGraph> graphs(BpmnDocument document) {
+        return ControlFlowGraph.of(document);
+    }
+
+    private static List<String> nodes(BpmnDocument document) {
+        return graphs(document).stream().flatMap(graph -> graph.nodes().stream()).toList();
+    }
+
+    private static List<ControlFlowEdge> edges(BpmnDocument document) {
+        return graphs(document).stream().flatMap(graph -> graph.edges().stream()).toList();
+    }
+
     /** Whether one of the two is a boundary event attached to the other. */
     private static boolean isAttachedTo(ControlFlowGraph graph, String one, String other) {
         return graph.outgoing(one)
@@ -208,9 +267,8 @@ class FixtureLayoutTest {
     @MethodSource("supported")
     void putsBoundaryEventsOnTheBottomOfTheirActivity(String fixture) {
         BpmnDocument output = layout(Fixtures.read(fixture)).document();
-        ControlFlowGraph graph = graph(output);
 
-        for (ControlFlowEdge attachment : graph.edges()) {
+        for (ControlFlowEdge attachment : edges(output)) {
             if (!attachment.isSequenceFlow()) {
                 Box host = output.geometry().box(attachment.source()).orElseThrow();
                 Box event = output.geometry().box(attachment.target()).orElseThrow();

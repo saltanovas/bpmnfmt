@@ -23,6 +23,8 @@ layout:
     size: 36
   grid:
     size: 10
+  subprocess:
+    padding: 30
 ```
 
 Every key except `version` is optional.
@@ -37,6 +39,7 @@ Every key except `version` is optional.
 | `layout.gateway.size` | Width and height of gateways, 1 to 1000. | 50 |
 | `layout.event.size` | Width and height of events, 1 to 1000. | 36 |
 | `layout.grid.size` | The grid the centres of shapes are snapped to, 1 to 100. 1 turns the grid off. | 10, as Camunda Modeler snaps |
+| `layout.subprocess.padding` | Space between the edge of a subprocess and its content, 0 to 1000. A little more is added on the left and top where needed to keep the content on the grid. | 30 |
 
 Only settings for features that exist are accepted. New keys come with the features they control.
 

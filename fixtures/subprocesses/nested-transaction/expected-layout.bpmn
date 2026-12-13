@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_Nested" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="Process_Nested" isExecutable="true">
+    <bpmn:startEvent id="Start" name="Order placed">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:transaction id="Tx_Pay" name="Pay">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+      <bpmn:startEvent id="Tx_Start">
+        <bpmn:outgoing>Tx_Flow_1</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:subProcess id="Sub_Charge" name="Charge">
+        <bpmn:incoming>Tx_Flow_1</bpmn:incoming>
+        <bpmn:outgoing>Tx_Flow_2</bpmn:outgoing>
+        <bpmn:startEvent id="Charge_Start">
+          <bpmn:outgoing>Charge_Flow_1</bpmn:outgoing>
+        </bpmn:startEvent>
+        <bpmn:serviceTask id="Task_Reserve" name="Reserve amount">
+          <bpmn:incoming>Charge_Flow_1</bpmn:incoming>
+          <bpmn:outgoing>Charge_Flow_2</bpmn:outgoing>
+        </bpmn:serviceTask>
+        <bpmn:serviceTask id="Task_Capture" name="Capture amount">
+          <bpmn:incoming>Charge_Flow_2</bpmn:incoming>
+          <bpmn:outgoing>Charge_Flow_3</bpmn:outgoing>
+        </bpmn:serviceTask>
+        <bpmn:endEvent id="Charge_End">
+          <bpmn:incoming>Charge_Flow_3</bpmn:incoming>
+        </bpmn:endEvent>
+        <bpmn:sequenceFlow id="Charge_Flow_1" sourceRef="Charge_Start" targetRef="Task_Reserve" />
+        <bpmn:sequenceFlow id="Charge_Flow_2" sourceRef="Task_Reserve" targetRef="Task_Capture" />
+        <bpmn:sequenceFlow id="Charge_Flow_3" sourceRef="Task_Capture" targetRef="Charge_End" />
+      </bpmn:subProcess>
+      <bpmn:userTask id="Task_Confirm" name="Confirm payment">
+        <bpmn:incoming>Tx_Flow_2</bpmn:incoming>
+        <bpmn:outgoing>Tx_Flow_3</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:endEvent id="Tx_End">
+        <bpmn:incoming>Tx_Flow_3</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="Tx_Flow_1" sourceRef="Tx_Start" targetRef="Sub_Charge" />
+      <bpmn:sequenceFlow id="Tx_Flow_2" sourceRef="Sub_Charge" targetRef="Task_Confirm" />
+      <bpmn:sequenceFlow id="Tx_Flow_3" sourceRef="Task_Confirm" targetRef="Tx_End" />
+    </bpmn:transaction>
+    <bpmn:endEvent id="End" name="Order paid">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start" targetRef="Tx_Pay" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Tx_Pay" targetRef="End" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_Nested">
+    <bpmndi:BPMNPlane id="Plane_Nested" bpmnElement="Process_Nested">
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start">
+        <dc:Bounds x="152" y="142" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="138" y="185" width="64" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Tx_Pay_di" bpmnElement="Tx_Pay" isExpanded="true">
+        <dc:Bounds x="240" y="60" width="900" height="200" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Tx_Start_di" bpmnElement="Tx_Start">
+        <dc:Bounds x="272" y="142" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sub_Charge_di" bpmnElement="Sub_Charge" isExpanded="true">
+        <dc:Bounds x="360" y="90" width="500" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Charge_Start_di" bpmnElement="Charge_Start">
+        <dc:Bounds x="392" y="142" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Reserve_di" bpmnElement="Task_Reserve">
+        <dc:Bounds x="480" y="120" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Capture_di" bpmnElement="Task_Capture">
+        <dc:Bounds x="630" y="120" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Charge_End_di" bpmnElement="Charge_End">
+        <dc:Bounds x="782" y="142" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Charge_Flow_1_di" bpmnElement="Charge_Flow_1">
+        <di:waypoint x="428" y="160" />
+        <di:waypoint x="480" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Charge_Flow_2_di" bpmnElement="Charge_Flow_2">
+        <di:waypoint x="580" y="160" />
+        <di:waypoint x="630" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Charge_Flow_3_di" bpmnElement="Charge_Flow_3">
+        <di:waypoint x="730" y="160" />
+        <di:waypoint x="782" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Task_Confirm_di" bpmnElement="Task_Confirm">
+        <dc:Bounds x="910" y="120" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Tx_End_di" bpmnElement="Tx_End">
+        <dc:Bounds x="1062" y="142" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Tx_Flow_1_di" bpmnElement="Tx_Flow_1">
+        <di:waypoint x="308" y="160" />
+        <di:waypoint x="360" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Tx_Flow_2_di" bpmnElement="Tx_Flow_2">
+        <di:waypoint x="860" y="160" />
+        <di:waypoint x="910" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Tx_Flow_3_di" bpmnElement="Tx_Flow_3">
+        <di:waypoint x="1010" y="160" />
+        <di:waypoint x="1062" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="End_di" bpmnElement="End">
+        <dc:Bounds x="1192" y="142" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1183" y="185" width="54" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="188" y="160" />
+        <di:waypoint x="240" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <di:waypoint x="1140" y="160" />
+        <di:waypoint x="1192" y="160" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

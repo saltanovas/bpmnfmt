@@ -37,8 +37,15 @@ final class DiagramSource {
      *            the start tag of its {@code dc:Bounds}
      * @param labelBounds
      *            the start tag of its label's {@code dc:Bounds}, if it has a label with bounds
+     * @param isExpanded
+     *            whether it says {@code isExpanded="true"}: a subprocess drawn with its content
      */
-    record Shape(@Nullable String element, SourceSpan bounds, @Nullable SourceSpan labelBounds) {}
+    record Shape(
+        @Nullable String element,
+        SourceSpan bounds,
+        @Nullable SourceSpan labelBounds,
+        boolean isExpanded
+    ) {}
 
     /**
      * A {@code BPMNEdge}.
@@ -102,18 +109,27 @@ final class DiagramSource {
         final int start;
         final int startTagEnd;
         final @Nullable String bpmnElement;
+        final boolean isExpanded;
         @Nullable
         SourceSpan bounds;
         @Nullable
         SourceSpan labelBounds;
         final List<SourceSpan> waypoints = new ArrayList<>();
 
-        Open(String namespace, String name, int start, int startTagEnd, @Nullable String element) {
+        Open(
+            String namespace,
+            String name,
+            int start,
+            int startTagEnd,
+            @Nullable String element,
+            boolean isExpanded
+        ) {
             this.namespace = namespace;
             this.name = name;
             this.start = start;
             this.startTagEnd = startTagEnd;
             this.bpmnElement = element;
+            this.isExpanded = isExpanded;
         }
 
         boolean is(String namespace, String name) {
@@ -136,7 +152,10 @@ final class DiagramSource {
                         (int) location.getEndingCharOffset(),
                         BPMNDI.equals(namespace)
                             ? reader.getAttributeValue(null, "bpmnElement")
-                            : null
+                            : null,
+                        BPMNDI.equals(
+                            namespace
+                        ) && "true".equals(reader.getAttributeValue(null, "isExpanded"))
                     )
                 );
             } else if (event == XMLStreamConstants.END_ELEMENT) {
@@ -156,7 +175,8 @@ final class DiagramSource {
                 new Shape(
                     element.bpmnElement,
                     Objects.requireNonNull(element.bounds, "BPMNShape without dc:Bounds"),
-                    element.labelBounds
+                    element.labelBounds,
+                    element.isExpanded
                 )
             );
         } else if (element.is(BPMNDI, "BPMNEdge")) {

@@ -34,6 +34,24 @@ class DetoursTest {
     }
 
     @Test
+    void runsAConnectionFromAShapeToItselfCloseBelowIt() {
+        Map<String, List<Point>> routes = Detours.route(
+            List.of(new Detours.Detour("Again", "Second", "Second")),
+            boxes(),
+            List.of(),
+            40,
+            10
+        );
+
+        assertThat(routes.get("Again")).containsExactly(
+            new Point(330, 180),
+            new Point(330, 200),
+            new Point(280, 200),
+            new Point(280, 180)
+        );
+    }
+
+    @Test
     void runsAnOuterLoopBelowAnInnerOneEnteringBesideIt() {
         Map<String, List<Point>> routes = Detours.route(
             List.of(

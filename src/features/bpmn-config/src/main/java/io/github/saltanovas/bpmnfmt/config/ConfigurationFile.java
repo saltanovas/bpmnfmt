@@ -143,6 +143,9 @@ public final class ConfigurationFile {
         SizeSection gateway = section.gateway == null ? new SizeSection() : section.gateway;
         SizeSection event = section.event == null ? new SizeSection() : section.event;
         SizeSection grid = section.grid == null ? new SizeSection() : section.grid;
+        PaddingSection subprocess = section.subprocess == null
+            ? new PaddingSection()
+            : section.subprocess;
         return new LayoutOptions(
             spacing(
                 file,
@@ -162,6 +165,12 @@ public final class ConfigurationFile {
                 defaults.gridSize(),
                 1,
                 LayoutOptions.MAX_GRID
+            ),
+            spacing(
+                file,
+                "layout.subprocess.padding",
+                subprocess.padding,
+                defaults.subprocessPadding()
             )
         );
     }
@@ -248,6 +257,13 @@ public final class ConfigurationFile {
         private @Nullable SizeSection event;
         @JsonProperty
         private @Nullable SizeSection grid;
+        @JsonProperty
+        private @Nullable PaddingSection subprocess;
+    }
+
+    private static final class PaddingSection {
+        @JsonProperty
+        private @Nullable Integer padding;
     }
 
     private static final class SpacingSection {
