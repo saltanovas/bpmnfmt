@@ -1,6 +1,6 @@
 # bpmn-spotless
 
-A [Spotless](https://github.com/diffplug/spotless) step that formats BPMN files with bpmnfmt inside the build. Gradle uses it through `addStep(BpmnfmtStep.create(file(".bpmnfmt.yaml")))`; see [examples/spotless](../../../examples/spotless/README.md). Maven can't load steps from outside Spotless, so Maven builds run bpmnfmt as their own goal instead ([ADR 0003](../../../docs/decisions/0003-maven-runs-bpmnfmt-next-to-spotless.md)).
+A [Spotless](https://github.com/diffplug/spotless) step that formats BPMN files with bpmnfmt inside the build. Gradle uses it through `addStep(BpmnfmtStep.create(file(".bpmnfmt.yaml")))`; see [examples/build-tools](../../../examples/build-tools/README.md). Maven can't load steps from outside Spotless, so Maven builds run bpmnfmt as their own goal instead ([ADR 0003](../../../docs/decisions/0003-maven-runs-bpmnfmt-next-to-spotless.md)).
 
 Builds on `bpmn-format` (formatting) and `bpmn-config` (reading `.bpmnfmt.yaml`). Spotless's own library is not bundled: the Spotless plugin that loads the step provides it.
 

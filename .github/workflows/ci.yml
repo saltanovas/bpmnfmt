@@ -43,7 +43,7 @@ jobs:
       - name: Check and format BPMN in another project (Maven)
         # PowerShell runs on every system and picks mvnw.cmd on Windows.
         shell: pwsh
-        working-directory: examples/spotless
+        working-directory: examples/build-tools
         run: |
           $processes = "src/main/resources/processes"
           # The committed order.bpmn is the parallel-gateway fixture formatted with this project's
@@ -66,7 +66,7 @@ jobs:
           exit 0
       - name: Format through Spotless in another project (Gradle)
         shell: pwsh
-        working-directory: examples/spotless
+        working-directory: examples/build-tools
         run: |
           $processes = "src/main/resources/processes"
           Copy-Item ../../fixtures/branching/parallel-gateway/input.bpmn "$processes/unformatted.bpmn"

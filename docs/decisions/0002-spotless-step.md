@@ -36,7 +36,7 @@ What that leaves, per build tool:
 
 Maven keeps these until Spotless itself includes a bpmnfmt step, because Maven can't load steps from outside Spotless. Offering the step to Spotless is a later step, which needs bpmnfmt on Maven Central first. It's tracked in [open questions and limitations](../open-questions-and-limitations.md).
 
-Both examples live in one folder, [`examples/spotless`](../../examples/spotless), sharing the same files and configuration, and CI runs both on all three systems.
+Both examples live in one folder, [`examples/build-tools`](../../examples/build-tools), sharing the same files and configuration, and CI runs both on all three systems.
 
 ## Consequences
 
