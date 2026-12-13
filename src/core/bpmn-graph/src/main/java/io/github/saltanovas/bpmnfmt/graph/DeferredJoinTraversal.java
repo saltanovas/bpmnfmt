@@ -28,8 +28,8 @@ import java.util.Set;
  * <li><b>Boundary events</b> are visited together with their host; their outgoing flows become
  * further branches of the host.
  * <li><b>Totality.</b> All start events are visited first, then the walk; then nodes without
- * forward predecessors that were not reached; then anything left over (reported as a fallback,
- * which a well-formed graph never needs); then event subprocesses.
+ * forward predecessors that were not reached; then event subprocesses. That reaches every node; if
+ * it ever doesn't, the traversal fails instead of guessing.
  * </ol>
  *
  * <p>
@@ -49,20 +49,12 @@ public final class DeferredJoinTraversal {
      *            every node exactly once
      * @param backEdges
      *            sequence flows that close a loop, in declaration order
-     * @param fallback
-     *            nodes the walk could not place and that were appended in priority order; empty for
-     *            every graph built from a valid document
      */
-    public record Result(
-        List<String> order,
-        List<ControlFlowEdge> backEdges,
-        List<String> fallback
-    ) {
+    public record Result(List<String> order, List<ControlFlowEdge> backEdges) {
         /** Copies the lists so the result stays immutable. */
         public Result {
             order = List.copyOf(order);
             backEdges = List.copyOf(backEdges);
-            fallback = List.copyOf(fallback);
         }
     }
 
@@ -141,29 +133,23 @@ public final class DeferredJoinTraversal {
                 walk(List.of(node));
             }
         }
-        List<String> fallback = new ArrayList<>();
-        for (String node : byPriority) {
-            if (!emitted.contains(node) && !eventSubProcesses.contains(node)) {
-                fallback.add(node);
-                walk(List.of(node));
-            }
-        }
         for (String node : byPriority) {
             if (eventSubProcesses.contains(node)) {
                 walk(List.of(node));
             }
         }
+        // Every node without forward predecessors starts a walk, and back edges are excluded, so
+        // every node is reached. If not, that is a bug here, not a property of the document.
         if (order.size() != byPriority.size()) {
             throw new IllegalStateException(
-                "Traversal of scope " + graph.scope().id() + " is not total"
+                "Traversal of scope " + graph.scope().id() + " did not reach every node"
             );
         }
         return new Result(
             order,
             backEdges.stream()
                 .sorted(Comparator.comparingInt(ControlFlowEdge::declarationIndex))
-                .toList(),
-            fallback
+                .toList()
         );
     }
 

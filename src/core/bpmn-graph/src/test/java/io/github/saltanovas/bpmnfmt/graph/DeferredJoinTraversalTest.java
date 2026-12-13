@@ -94,7 +94,6 @@ class DeferredJoinTraversalTest {
         DeferredJoinTraversal.Result result = DeferredJoinTraversal.traverse(graph);
 
         assertThat(result.order()).containsExactly("Start", "A", "End", "Orphan", "EsubCancel");
-        assertThat(result.fallback()).isEmpty();
     }
 
     @Test
@@ -121,7 +120,6 @@ class DeferredJoinTraversalTest {
             DeferredJoinTraversal.Result result = DeferredJoinTraversal.traverse(graph);
 
             assertThat(result.order()).containsExactlyInAnyOrderElementsOf(graph.nodes());
-            assertThat(result.fallback()).isEmpty();
             assertForwardEdgesPointForward(graph, result);
         }
     }
@@ -151,7 +149,6 @@ class DeferredJoinTraversalTest {
         assertThat(result.order()).doesNotHaveDuplicates()
             .containsExactlyInAnyOrderElementsOf(process.graph().nodes());
         assertThat(result.order().get(0)).isEqualTo("Start");
-        assertThat(result.fallback()).isEmpty();
         assertForwardEdgesPointForward(process.graph(), result);
 
         DeferredJoinTraversal.Result again = byId(shuffled.graph());

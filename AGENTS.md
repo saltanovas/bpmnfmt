@@ -16,6 +16,7 @@ These rules apply to every change made by an AI agent. [ARCHITECTURE.md](ARCHITE
 - **Operaton only reads.** Use Operaton to read and understand BPMN files, and keep its classes inside the model and graph modules. Never let it write a file. To change a file, cut and paste pieces of the original text, then check the result ([ADR 0001](docs/decisions/0001-source-preserving-xml-rewriting.md) explains why).
 - **Refuse unsafe files** (files that break BPMN rules, contain a `DOCTYPE`, or aren't UTF-8) with a clear error, and leave them unchanged.
 - **Never change the order of sequence flows** within a process or subprocess. The engine checks gateway conditions in that order, so changing it changes what the process does.
+- **Fail fast and loudly.** If something can't happen, is very rare, or isn't worth handling, don't add a default value, a fallback or a silent skip. Throw an exception that says what's wrong. Simple code matters more than graceful handling of cases that shouldn't occur. A user's BPMN file is different: problems in it are expected, so refuse the file or warn with a clear message.
 - **Few dependencies.** Prefer well-known libraries. No frameworks such as Spring.
 - **BPMN files are untrusted.** Never run scripts from them, and never send their content to outside services.
 - **Cross-platform.** Use `Path` and `Files`, pass program arguments as a list, and handle Windows line endings, byte order marks and non-English text.

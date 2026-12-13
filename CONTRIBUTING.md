@@ -58,6 +58,7 @@ Don't upgrade these tools. Their newer versions need Java 21.
 
 - Work on one iteration at a time (see [ARCHITECTURE.md](ARCHITECTURE.md) §8). Don't add code "for later".
 - Every change needs tests. Whole example BPMN files go in [`fixtures/`](fixtures/README.md), and must be made up, never real company files.
+- **Fail fast and loudly.** If something can't happen, is very rare, or isn't worth handling, don't add a default value, a fallback or a silent skip. Throw an exception that says what's wrong. Simple code matters more than graceful handling of cases that shouldn't occur. A user's BPMN file is different: problems in it are expected, so refuse the file or warn with a clear message.
 - Code must work on Linux, macOS and Windows: use `Path` and `Files` for file paths, and pass program arguments as a list, never as one shell string.
 - If you find something bpmnfmt can't do, or a choice that should be looked at again later, add it to [open questions and limitations](docs/open-questions-and-limitations.md). Write settled decisions down in `docs/decisions/`.
 

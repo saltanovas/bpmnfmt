@@ -11,6 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -32,7 +33,13 @@ import tools.jackson.databind.json.JsonMapper;
  * {@code invalid/} must be schema-valid, and every fixture inside it must be refused.
  */
 class FixtureCatalogTest {
-    private static final Path ROOT = Path.of("").toAbsolutePath();
+    /** Set by Maven (see the root pom); a test run without it is a setup error, not a fallback. */
+    private static final Path ROOT = Path.of(
+        Objects.requireNonNull(
+            System.getProperty("bpmnfmt.fixtures"),
+            "System property bpmnfmt.fixtures is not set: run the tests through Maven"
+        )
+    );
     private static final String INPUT = "input.bpmn";
     private static final String EXPECTED_ORDER = "expected-order.json";
     private static final String EXPECTED_FORMAT = "expected-format.bpmn";

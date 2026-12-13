@@ -25,8 +25,7 @@ import org.jspecify.annotations.Nullable;
  * and lanes first, then the flow nodes as the process runs, then the sequence flows. Elements are
  * moved by cutting and pasting their original text in chunks (see {@link TextChunks}); shapes
  * declared for the same element keep their relative order. A plane is left as it is, with a
- * warning, if a shape refers to no declared element, or if anything other than whitespace and
- * comments separates its shapes.
+ * warning, if a shape refers to no declared element.
  */
 final class DiagramOrdering {
     static final String BPMN = "http://www.omg.org/spec/BPMN/20100524/MODEL";
@@ -91,10 +90,10 @@ final class DiagramOrdering {
                 plane.shapes.stream().map(Shape::span).toList()
             )
         ) {
-            warnings.add(
-                "Diagram " + plane.name + " was not sorted: it contains text between its shapes"
+            // The BPMN schema allows only shapes, edges and comments in a plane.
+            throw new IllegalStateException(
+                "Diagram " + plane.name + " has text between its shapes"
             );
-            return null;
         }
         List<Integer> order = new ArrayList<>(plane.shapes.size());
         for (int i = 0; i < plane.shapes.size(); i++) {

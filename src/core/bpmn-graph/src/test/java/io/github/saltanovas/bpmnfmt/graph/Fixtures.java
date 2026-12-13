@@ -5,11 +5,18 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 /** Access to the shared fixture collection in {@code fixtures/}. */
 final class Fixtures {
-    static final Path ROOT = Path.of(System.getProperty("bpmnfmt.fixtures", "../../../fixtures"));
+    /** Set by Maven (see the root pom); a test run without it is a setup error, not a fallback. */
+    static final Path ROOT = Path.of(
+        Objects.requireNonNull(
+            System.getProperty("bpmnfmt.fixtures"),
+            "System property bpmnfmt.fixtures is not set: run the tests through Maven"
+        )
+    );
 
     private Fixtures() {}
 
