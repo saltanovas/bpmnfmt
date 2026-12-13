@@ -35,6 +35,4 @@ if (result.changed()) {
 
 It never writes files itself; that is the caller's decision.
 
-## Not yet
-
-- There is no command-line tool yet (Iteration 6), so for now it can only be used from Java.
+To use it from a terminal, see [bpmn-cli](../bpmn-cli/README.md).

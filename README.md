@@ -6,7 +6,7 @@ Tools that tidy up BPMN files for Camunda 7 and Operaton. The goal: when you ope
 
 ## Status
 
-Early development. The first part of the XML formatter works, but only from Java: there is no command-line tool yet.
+Early development. The XML formatter works from Java and from the command line ([bpmn-cli](src/features/bpmn-cli/README.md)), and reads its settings from `.bpmnfmt.yaml` ([bpmn-config](src/features/bpmn-config/README.md)). Nothing is published yet: build the command-line tool yourself.
 
 | Step | State |
 |---|---|
@@ -15,7 +15,8 @@ Early development. The first part of the XML formatter works, but only from Java
 | 3. Understanding how a process flows ([bpmn-graph](src/core/bpmn-graph/README.md)) | Done |
 | 4. First version of the XML formatter ([bpmn-format](src/features/bpmn-format/README.md)) | Done |
 | 5. XML formatter for branching processes | Done |
-| 6. Configuration and command-line tool | Next |
+| 6. Configuration and command-line tool ([bpmn-config](src/features/bpmn-config/README.md), [bpmn-cli](src/features/bpmn-cli/README.md)) | Done |
+| 7. Using bpmnfmt from Spotless and CI | Next |
 
 ## Building
 
@@ -24,6 +25,8 @@ You need JDK 25 to build. bpmnfmt itself runs on Java 17 or newer. Maven is down
 ```bash
 ./mvnw verify
 ```
+
+This also builds the command-line tool as a zip in `src/features/bpmn-cli/target/`. See [bpmn-cli](src/features/bpmn-cli/README.md) for how to run it.
 
 ## Documentation
 

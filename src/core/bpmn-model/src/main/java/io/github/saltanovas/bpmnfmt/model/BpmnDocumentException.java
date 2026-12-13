@@ -10,6 +10,7 @@ import org.jspecify.annotations.Nullable;
 public final class BpmnDocumentException extends RuntimeException {
     private static final long serialVersionUID = 1L;
 
+    private final String reason;
     private final int line;
     private final int column;
 
@@ -19,8 +20,14 @@ public final class BpmnDocumentException extends RuntimeException {
 
     BpmnDocumentException(String reason, int line, int column, @Nullable Throwable cause) {
         super(describe(reason, line, column), cause);
+        this.reason = reason;
         this.line = line;
         this.column = column;
+    }
+
+    /** What is wrong, without the position. */
+    public String reason() {
+        return reason;
     }
 
     /** The 1-based line of the problem, if known. */

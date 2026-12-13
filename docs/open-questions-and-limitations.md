@@ -13,7 +13,9 @@ Decisions that are settled live elsewhere: in [ARCHITECTURE.md](../ARCHITECTURE.
 
 The formatter has one option today, the indentation size. Possible additions, none of them in the spec yet: keep one blank line where the author put one (today all blank lines between elements are removed), wrap long tags, indent with tabs.
 
-*Revisit when the configuration file arrives in Iteration 6. Raised 13 December 2026.*
+The configuration file exists since Iteration 6, so any of these would be one more key in `.bpmnfmt.yaml`. None was added, because none was asked for.
+
+*Revisit when someone asks for one. Raised 13 December 2026.*
 
 ### Formatting Groovy scripts
 
@@ -27,13 +29,20 @@ Decided for now (10 December 2026): such files are refused. The engine rejects t
 
 *Revisit with the linter in Iteration 12.*
 
-### Testing on macOS and Windows in CI
+### A JSON Schema for the configuration file
 
-CI runs on Linux only, to keep it fast (decided 10 December 2026). Iterations 1 to 3 also passed on macOS and Windows; since then we rely on writing cross-platform code.
+The spec asks for one, so editors can complete and check `.bpmnfmt.yaml`. With a single setting it would add little; bpmnfmt itself already refuses anything it doesn't understand.
 
-*Revisit before release in Iteration 17, and as soon as anything platform-specific appears, such as the CLI's file handling in Iteration 6.*
+*Revisit when the file has more settings, or with the VS Code extension in Iteration 13. Raised 13 December 2026.*
 
 ## Limitations
+
+### Configuration and command line
+
+- **The configuration search stops at the Git repository root.** Outside a Git repository it goes up to the root of the drive. Other version control systems are not recognised. No fix planned unless asked.
+- **An unknown key, a wrong type or a value out of range in `.bpmnfmt.yaml` is always an error.** There is no way to keep settings for a newer bpmnfmt in the same file. This is on purpose: `version` is the way to change the format. No fix planned.
+- **On Windows, file permissions and other file attributes are not copied** when a file is replaced; on macOS and Linux the permissions are kept. No fix planned unless someone hits it.
+- **The command-line tool is not published anywhere yet.** You build the zip yourself. *Planned for release in Iteration 17.*
 
 ### Reading files
 

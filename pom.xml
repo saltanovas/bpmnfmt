@@ -17,6 +17,8 @@
     <module>src/core/bpmn-model</module>
     <module>src/core/bpmn-graph</module>
     <module>src/features/bpmn-format</module>
+    <module>src/features/bpmn-config</module>
+    <module>src/features/bpmn-cli</module>
   </modules>
 
   <properties>
@@ -33,6 +35,7 @@
     <woodstox.version>7.3.0</woodstox.version>
     <jgrapht.version>1.5.3</jgrapht.version>
     <jackson.version>3.3.0</jackson.version>
+    <picocli.version>4.7.7</picocli.version>
     <jspecify.version>1.0.1</jspecify.version>
     <junit.version>6.1.3</junit.version>
     <assertj.version>3.27.7</assertj.version>
@@ -49,6 +52,7 @@
     <maven-surefire-plugin.version>3.6.1</maven-surefire-plugin.version>
     <maven-enforcer-plugin.version>3.7.0</maven-enforcer-plugin.version>
     <extra-enforcer-rules.version>1.13.0</extra-enforcer-rules.version>
+    <maven-assembly-plugin.version>3.8.0</maven-assembly-plugin.version>
     <maven-jar-plugin.version>3.5.1</maven-jar-plugin.version>
   </properties>
 
@@ -73,6 +77,21 @@
         <groupId>io.github.saltanovas.bpmnfmt</groupId>
         <artifactId>bpmn-graph</artifactId>
         <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.github.saltanovas.bpmnfmt</groupId>
+        <artifactId>bpmn-format</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.github.saltanovas.bpmnfmt</groupId>
+        <artifactId>bpmn-config</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>info.picocli</groupId>
+        <artifactId>picocli</artifactId>
+        <version>${picocli.version}</version>
       </dependency>
       <dependency>
         <groupId>org.jgrapht</groupId>
@@ -153,6 +172,11 @@
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-jar-plugin</artifactId>
           <version>${maven-jar-plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-assembly-plugin</artifactId>
+          <version>${maven-assembly-plugin.version}</version>
         </plugin>
       </plugins>
     </pluginManagement>

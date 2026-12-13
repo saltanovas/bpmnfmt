@@ -9,7 +9,7 @@
 ## Where things are
 
 - `src/core/`: building blocks the features share (`bpmn-model`, `bpmn-graph`).
-- `src/features/`: what users run or depend on (`bpmn-format`, later layout, lint and the command-line tool).
+- `src/features/`: what users run or depend on (`bpmn-format`, `bpmn-config`, `bpmn-cli`, later layout and lint).
 - `src/integrations/`: editor and build-tool integrations, once the first one exists.
 - At the root: the build (`pom.xml`, `mvnw`), docs, shared tool configuration in `config/`, and example BPMN files for tests in `fixtures/`.
 
