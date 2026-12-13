@@ -69,6 +69,7 @@ This is not conventional XML pretty-printing alone. The formatter must understan
 
 - Place start events before other flow-node declarations.
 - Place end events after other flow-node declarations.
+- Place event subprocesses after the end events of their scope. They are handlers that can start at any time, not steps of the flow; each is a scope of its own, ordered by the same rules.
 - Order activities according to logical control flow.
 - Process branches from top to bottom by default.
 - Keep related branch activities together.

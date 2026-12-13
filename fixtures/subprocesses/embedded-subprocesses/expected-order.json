@@ -3,8 +3,8 @@
     "Start",
     "Sub",
     "Task_After",
-    "Event_Sub",
-    "End"
+    "End",
+    "Event_Sub"
   ],
   "Sub": [
     "Sub_Start",
