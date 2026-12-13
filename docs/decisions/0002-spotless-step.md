@@ -24,8 +24,17 @@ Problems 1 to 3 come from running bpmnfmt outside the build. The spec allows a c
 
 A. The new module `src/integrations/bpmn-spotless` holds `BpmnfmtStep`.
 
-- **Gradle** uses it now. All five problems are gone there except publishing: the same 31 files take under 2 seconds, a changed `.bpmnfmt.yaml` makes Spotless check every file again, and errors show bpmnfmt's reason and line.
-- **Maven** keeps `nativeCmd` with its documented caveats, until Spotless includes a bpmnfmt step. Offering it to Spotless is a later step, tracked in [open questions and limitations](../open-questions-and-limitations.md).
+What that leaves, per build tool:
+
+| Problem | Gradle (`BpmnfmtStep`) | Maven (`nativeCmd`) |
+|---|---|---|
+| 1. Config changes go unnoticed | fixed | **remains**: run `mvn clean` once after changing `.bpmnfmt.yaml` |
+| 2. Errors lose their reason | fixed: reason and line are shown | **remains**: run `bpmnfmt check <file>` to see the reason |
+| 3. Slow | fixed: 31 files in under 2 seconds | **remains**: about a second per file on a first run or in CI |
+| 4. Extra `initialize` step | fixed | **remains**: `mvn initialize spotless:apply` after a clean |
+| 5. Not published | **remains** | **remains** |
+
+Maven keeps these until Spotless itself includes a bpmnfmt step, because Maven can't load steps from outside Spotless. Offering the step to Spotless is a later step, which needs bpmnfmt on Maven Central first. It's tracked in [open questions and limitations](../open-questions-and-limitations.md).
 
 Both examples live in one folder, [`examples/spotless`](../../examples/spotless), sharing the same files and configuration, and CI runs both on all three systems.
 
