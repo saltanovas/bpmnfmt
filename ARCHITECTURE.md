@@ -884,7 +884,7 @@ Linting should remain a separate CI/CD quality check.
 
 No custom Spotless adapter should be introduced unless a concrete limitation of existing mechanisms requires it.
 
-Such limitations were found in Iteration 7, so bpmnfmt now has a Spotless step of its own, used by Gradle; Maven keeps `nativeCmd` until Spotless itself includes the step. See [ADR 0002](docs/decisions/0002-spotless-step.md).
+Such limitations were found in Iteration 7. Gradle now uses a Spotless step of our own ([ADR 0002](docs/decisions/0002-spotless-step.md)). Maven can't load outside steps, so for now it runs bpmnfmt as its own goal next to Spotless, and `mvn spotless:apply` doesn't cover BPMN files there ([ADR 0003](docs/decisions/0003-maven-runs-bpmnfmt-next-to-spotless.md)).
 
 ---
 

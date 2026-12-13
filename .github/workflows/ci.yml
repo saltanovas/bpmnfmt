@@ -40,7 +40,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: 9.9.4
-      - name: Format through Spotless in another project (Maven)
+      - name: Check and format BPMN in another project (Maven)
         # PowerShell runs on every system and picks mvnw.cmd on Windows.
         shell: pwsh
         working-directory: examples/spotless
@@ -50,14 +50,18 @@ jobs:
           # .bpmnfmt.yaml (4 spaces), so formatting the fixture again must give exactly that file.
           Copy-Item ../../fixtures/branching/parallel-gateway/input.bpmn "$processes/unformatted.bpmn"
           ../../mvnw -B -ntp verify
-          if ($LASTEXITCODE -eq 0) { throw "spotless:check accepted an unformatted file" }
-          ../../mvnw -B -ntp spotless:apply
-          if ($LASTEXITCODE -ne 0) { throw "spotless:apply failed" }
+          if ($LASTEXITCODE -eq 0) { throw "verify accepted an unformatted file" }
+          ../../mvnw -B -ntp exec:java@bpmnfmt-format
+          if ($LASTEXITCODE -ne 0) { throw "bpmnfmt-format failed" }
           if ((Get-FileHash "$processes/unformatted.bpmn").Hash -ne (Get-FileHash "$processes/order.bpmn").Hash) {
-            throw "Spotless's result differs from the committed order.bpmn"
+            throw "bpmnfmt's result differs from the committed order.bpmn"
           }
           ../../mvnw -B -ntp verify
-          if ($LASTEXITCODE -ne 0) { throw "spotless:check failed after spotless:apply" }
+          if ($LASTEXITCODE -ne 0) { throw "verify failed after formatting" }
+          Set-Content "$processes/broken.bpmn" "<x"
+          ../../mvnw -B -ntp verify
+          if ($LASTEXITCODE -eq 0) { throw "verify accepted a file bpmnfmt refuses" }
+          Remove-Item "$processes/broken.bpmn"
       - name: Format through Spotless in another project (Gradle)
         shell: pwsh
         working-directory: examples/spotless

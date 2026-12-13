@@ -35,11 +35,15 @@ The spec asks for one, so editors can complete and check `.bpmnfmt.yaml`. With a
 
 *Revisit when the file has more settings, or with the VS Code extension in Iteration 13. Raised 13 December 2026.*
 
-### Getting the bpmnfmt step into Spotless itself
+### Bringing BPMN into `spotless:apply` for Maven
 
-Gradle runs bpmnfmt inside the build through our own Spotless step ([ADR 0002](decisions/0002-spotless-step.md)). Maven can't load steps from outside Spotless, so it still runs the command-line tool once per file, with the problems listed under "Integrations" below. Offering the step to Spotless as a built-in (like its ktlint or palantir steps) would fix them for Maven too.
+Gradle formats BPMN inside Spotless ([ADR 0002](decisions/0002-spotless-step.md)). Maven can't load outside Spotless steps, so for now it runs bpmnfmt as its own goal next to Spotless ([ADR 0003](decisions/0003-maven-runs-bpmnfmt-next-to-spotless.md)). It's fast and complete, but it's one more command. The ways forward, each needing the one before:
 
-*Revisit once bpmnfmt is published to Maven Central, which Spotless would download it from. Raised 13 December 2026.*
+1. Publish bpmnfmt to Maven Central.
+2. Our own `bpmnfmt-maven-plugin`, if the exec-maven-plugin setup feels clumsy.
+3. A bpmnfmt step built into Spotless, so that `mvn spotless:apply` covers BPMN too. Needs the Spotless maintainers' agreement.
+
+*Revisit once bpmnfmt is published. Raised 13 December 2026.*
 
 ## Limitations
 
@@ -73,12 +77,10 @@ Gradle runs bpmnfmt inside the build through our own Spotless step ([ADR 0002](d
 
 - **Camunda Modeler changes files when it saves them:** it removes comments inside processes and rewrites some special characters. Our order survives. Out of our hands.
 - **A Modeler plugin can reach bpmnfmt only in an unofficial way.** *To be tried first in Iteration 15.*
-- **Through Spotless, one configuration file applies to the whole build**, named in the build file. The command line finds the nearest one per BPMN file instead. No fix planned: Spotless decides what's an input for the whole format, not per file.
-- **With Maven, Spotless doesn't notice changes to `.bpmnfmt.yaml`.** It remembers which files passed and only checks changed files again; after changing the configuration, run `mvn clean` once. Gradle is not affected. See "Getting the bpmnfmt step into Spotless itself" above.
-- **With Maven, Spotless shows only the first line of an error**, so bpmnfmt's reason for refusing a file is cut off. Run `bpmnfmt check <file>` to see it. Gradle shows the reason and line. See "Getting the bpmnfmt step into Spotless itself" above.
-- **With Maven, every file starts its own Java process** (about half a second each, twice for a changed file): 31 files take 30 seconds, against under 2 with Gradle. Repeat runs are fast thanks to Spotless's memory of passed files. See "Getting the bpmnfmt step into Spotless itself" above.
-- **With Maven, `spotless:apply` on its own needs bpmnfmt unpacked first** (`mvn initialize spotless:apply`), because a single plugin goal doesn't run the lifecycle. Goes away with "Getting the bpmnfmt step into Spotless itself" above.
-- **The Spotless step doesn't pass on bpmnfmt's warnings**, such as a scope left unsorted; Spotless has no place for them. Run `bpmnfmt check` to see them.
+- **With Maven, BPMN files aren't part of `spotless:apply`.** They're checked in `mvn verify` and formatted with `mvn exec:java@bpmnfmt-format`. See "Bringing BPMN into `spotless:apply` for Maven" above.
+- **With Maven, a failed check ends with a stack trace** from exec-maven-plugin ("System::exit was called with return code N"). bpmnfmt's own messages are just above it. Goes away with our own Maven plugin.
+- **With Gradle, one configuration file applies to the whole build**, named in the build file. The command line, and the Maven setup, find the nearest one per BPMN file instead. No fix planned: Spotless decides what's an input for the whole format, not per file.
+- **With Gradle, the Spotless step doesn't pass on bpmnfmt's warnings**, such as a scope left unsorted; Spotless has no place for them. Run `bpmnfmt check` to see them.
 - **bpmnfmt isn't published yet**, so both examples need `./mvnw install` of bpmnfmt first. *Planned for release in Iteration 17.*
 
 ### Not checked yet

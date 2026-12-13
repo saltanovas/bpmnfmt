@@ -1,6 +1,6 @@
 # ADR 0002: A Spotless step of our own, for Gradle now and for Spotless itself later
 
-Status: accepted, 13 December 2026.
+Status: accepted, 13 December 2026. Its Maven half is replaced by [ADR 0003](0003-maven-runs-bpmnfmt-next-to-spotless.md): Maven now runs bpmnfmt as its own goal next to Spotless.
 
 ## The problem
 

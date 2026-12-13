@@ -11,7 +11,7 @@
 - `src/core/`: building blocks the features share (`bpmn-model`, `bpmn-graph`).
 - `src/features/`: what users run or depend on (`bpmn-format`, `bpmn-config`, `bpmn-cli`, later layout and lint).
 - `src/integrations/`: editor and build-tool integrations (`bpmn-spotless`, later VS Code and Camunda Modeler).
-- `examples/`: standalone projects that use bpmnfmt the way users would (`examples/spotless`). They are not part of the main build; CI runs them.
+- `examples/`: standalone projects that use bpmnfmt the way users would (`examples/spotless`, for Maven and Gradle). They are not part of the main build; CI runs them.
 - At the root: the build (`pom.xml`, `mvnw`), docs, shared tool configuration in `config/`, and example BPMN files for tests in `fixtures/`.
 
 ## Everyday commands
