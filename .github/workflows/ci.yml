@@ -62,6 +62,8 @@ jobs:
           ../../mvnw -B -ntp verify
           if ($LASTEXITCODE -eq 0) { throw "verify accepted a file bpmnfmt refuses" }
           Remove-Item "$processes/broken.bpmn"
+          # The last Maven run failed on purpose; don't let its exit code fail this step.
+          exit 0
       - name: Format through Spotless in another project (Gradle)
         shell: pwsh
         working-directory: examples/spotless
