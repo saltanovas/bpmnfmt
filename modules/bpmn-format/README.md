@@ -1,6 +1,6 @@
 # bpmn-format
 
-Formats the XML of a BPMN file so it reads in the same order as the process. It changes the order of declarations and the indentation, and nothing else.
+Formats the XML of a BPMN file so it reads in the same order as the process. It changes two things: the order of declarations, and the whitespace between elements (indentation and blank lines). Everything else, including the text inside elements, stays as it was.
 
 Builds on `bpmn-model` (reading the file) and `bpmn-graph` (working out the order).
 
