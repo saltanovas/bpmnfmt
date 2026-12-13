@@ -1,8 +1,8 @@
 # bpmn-cli
 
-The `bpmnfmt` command. It formats BPMN files in place, checks whether they are formatted, and works with standard input and output for tools like Spotless. It is the only part of bpmnfmt that reads or writes files.
+The `bpmnfmt` command. It formats BPMN files in place, checks whether they are formatted, lays out their diagrams, and works with standard input and output for tools like Spotless. It is the only part of bpmnfmt that reads or writes files.
 
-Builds on `bpmn-format` (formatting) and `bpmn-config` (the configuration file).
+Builds on `bpmn-format` (formatting), `bpmn-layout` (diagram layout) and `bpmn-config` (the configuration file).
 
 ## Installing
 
@@ -15,6 +15,7 @@ bpmnfmt format order.bpmn            # format one file in place
 bpmnfmt format .                     # every .bpmn file in this folder and below
 bpmnfmt check .                      # report unformatted files, change nothing
 bpmnfmt explain order.bpmn           # show the order formatting gives, change nothing
+bpmnfmt layout order.bpmn            # lay out the diagram in place
 bpmnfmt format --stdin < in.bpmn > out.bpmn
 ```
 
@@ -38,12 +39,14 @@ Subprocess "Ship" (Sub), in Process_Order
    3  -     end event    Sub_End
 ```
 
+`layout` lays out the diagram: shapes left to right in the order the process runs, arrows as Camunda Modeler draws them. It changes only coordinates, never the process, and is independent of `format`: run both to get both. Files it can't lay out yet, such as ones with pools or subprocesses, are refused with an error and left as they were; see [bpmn-layout](../bpmn-layout/README.md). There is no check mode for layout yet.
+
 `-` means the element has no name. The tables come from the formatted result itself, not from a separate calculation, so they show exactly what `format` writes. Sequence flows are not listed: they always keep their original order. The options below work with `explain` too.
 
 | Option | Meaning |
 |---|---|
 | `--config FILE` | Use this configuration file instead of looking for `.bpmnfmt.yaml`. |
-| `--stdin` | Read one document from standard input. `format` writes the result to standard output. |
+| `--stdin` | Read one document from standard input. `format` and `layout` write the result to standard output. |
 | `--stdin-filepath PATH` | Where the document on standard input lives. Used to find its configuration file and to name it in messages; the file doesn't have to exist. Without it, the search starts in the current folder. |
 | `--include GLOB` | In folders, take only files that match. Repeatable. Default: every `.bpmn` file. |
 | `--exclude GLOB` | In folders, skip files that match. Repeatable. |
@@ -53,19 +56,19 @@ Patterns are matched against the path relative to the folder given on the comman
 
 ## Output and exit codes
 
-Standard output carries only the formatted BPMN with `format --stdin`, or the tables from `explain`. Everything else goes to standard error: `Formatted <file>`, `Not formatted: <file>`, warnings and errors. With `--json`, each message is one line like:
+Standard output carries only the BPMN with `format --stdin` and `layout --stdin`, or the tables from `explain`. Everything else goes to standard error: `Formatted <file>`, `Laid out <file>`, `Not formatted: <file>`, warnings and errors. With `--json`, each message is one line like:
 
 ```json
 {"kind":"error","file":"order.bpmn","line":12,"column":5,"message":"The document is not well-formed XML: ..."}
 ```
 
-`kind` is `formatted`, `unformatted`, `warning` or `error`. `file`, `line`, `column` and `message` appear when they apply.
+`kind` is `formatted`, `laidOut`, `unformatted`, `warning` or `error`. `file`, `line`, `column` and `message` appear when they apply.
 
 | Code | Meaning |
 |---|---|
 | 0 | Done. With `check`: every file is formatted. |
 | 1 | `check` found files that aren't formatted. |
-| 2 | Something went wrong: a file that can't be read or formatted, a broken configuration file, or a wrong command line. |
+| 2 | Something went wrong: a file that can't be read, formatted or laid out, a broken configuration file, or a wrong command line. |
 
 ## Safety
 

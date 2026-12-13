@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.github.saltanovas.bpmnfmt.format.FormatOptions;
+import io.github.saltanovas.bpmnfmt.layout.LayoutOptions;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -21,6 +22,7 @@ class ConfigurationFileTest {
         Path file = write(root, "version: 1\nformat:\n  indentation: 4\n");
 
         assertThat(ConfigurationFile.read(file).format()).isEqualTo(new FormatOptions(4));
+        assertThat(ConfigurationFile.read(file).layout()).isEqualTo(LayoutOptions.defaults());
     }
 
     @Test
@@ -30,6 +32,32 @@ class ConfigurationFileTest {
         assertThat(ConfigurationFile.read(file)).isEqualTo(Configuration.defaults());
     }
 
+    @Test
+    void readsTheLayoutSettingsAndKeepsTheDefaultsForTheRest() throws IOException {
+        Path file = write(root, """
+            version: 1
+            layout:
+              spacing:
+                horizontal: 70
+              activity:
+                width: 120
+              event:
+                size: 30
+            """);
+
+        LayoutOptions defaults = LayoutOptions.defaults();
+        assertThat(ConfigurationFile.read(file).layout()).isEqualTo(
+            new LayoutOptions(
+                70,
+                defaults.verticalSpacing(),
+                120,
+                defaults.activityHeight(),
+                defaults.gatewaySize(),
+                30
+            )
+        );
+    }
+
     @ParameterizedTest(name = "{0}")
     @CsvSource(
         delimiter = '|',
@@ -37,7 +65,11 @@ class ConfigurationFileTest {
             "no version | 'format:\n  indentation: 4\n' | \"version: 1\" is missing",
             "newer version | 'version: 2\n' | version 2 is not supported",
             "unknown key | 'version: 1\nformat:\n  indent: 4\n' | unknown key \"format.indent\"; known keys here: indentation",
-            "unknown section | 'version: 1\nlayout: {}\n' | unknown key \"layout\"",
+            "unknown section | 'version: 1\nlint: {}\n' | unknown key \"lint\"",
+            "unknown layout key | 'version: 1\nlayout:\n  grid: 10\n' | unknown key \"layout.grid\"; known keys here: activity, event, gateway, spacing",
+            "layout size out of range | 'version: 1\nlayout:\n  gateway:\n    size: 0\n' | layout.gateway.size must be between 1 and 1000, was 0",
+            "layout spacing out of range | 'version: 1\nlayout:\n  spacing:\n    vertical: -1\n' | layout.spacing.vertical must be between 0 and 1000, was -1",
+            "number for a section | 'version: 1\nlayout:\n  spacing: 5\n' | \"layout.spacing\" must be a section of keys",
             "text for a number | 'version: 1\nformat:\n  indentation: \"4\"\n' | \"format.indentation\" must be a whole number",
             "out of range | 'version: 1\nformat:\n  indentation: 9\n' | between 0 and 8, was 9",
             "duplicate key | 'version: 1\nversion: 1\n' | Duplicate",

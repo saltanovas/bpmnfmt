@@ -10,9 +10,9 @@ import tools.jackson.databind.json.JsonMapper;
  * Writes what happened to standard error, as text or as one JSON object per line.
  *
  * <p>
- * A JSON message has a {@code kind} ({@code formatted}, {@code unformatted}, {@code warning} or
- * {@code error}), the {@code file} it is about if any, a {@code line} and {@code column} where
- * known, and a {@code message} for warnings and errors.
+ * A JSON message has a {@code kind} ({@code formatted}, {@code laidOut}, {@code unformatted},
+ * {@code warning} or {@code error}), the {@code file} it is about if any, a {@code line} and
+ * {@code column} where known, and a {@code message} for warnings and errors.
  *
  * <p>
  * Files are given as names to show, because standard input has no path ({@code <stdin>} is not a
@@ -34,6 +34,14 @@ final class Reporter {
             write(Map.of("kind", "formatted", "file", file));
         } else {
             err.println("Formatted " + file);
+        }
+    }
+
+    void laidOut(String file) {
+        if (json) {
+            write(Map.of("kind", "laidOut", "file", file));
+        } else {
+            err.println("Laid out " + file);
         }
     }
 

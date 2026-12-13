@@ -1,0 +1,212 @@
+package io.github.saltanovas.bpmnfmt.layout;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import io.github.saltanovas.bpmnfmt.graph.ControlFlowEdge;
+import io.github.saltanovas.bpmnfmt.graph.ControlFlowGraph;
+import io.github.saltanovas.bpmnfmt.graph.DeferredJoinTraversal;
+import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
+import io.github.saltanovas.bpmnfmt.model.DiagramGeometry;
+import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Box;
+import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Point;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+
+/** Lays out every valid fixture and checks what must hold for all of them. */
+class FixtureLayoutTest {
+    /** Fixtures layout refuses for now, with what the refusal must say. */
+    private static final Map<String, String> REFUSED = Map.ofEntries(
+        Map.entry("collaborations/lanes", "pools and lanes"),
+        Map.entry("collaborations/multiple-pools", "pools and lanes"),
+        Map.entry("cyclic/boundary-retry-loop", "boundary events"),
+        Map.entry("events/boundary-events", "boundary events"),
+        Map.entry("subprocesses/embedded-subprocesses", "event subprocesses"),
+        Map.entry("subprocesses/loops-boundary-event-subprocess", "subprocesses"),
+        Map.entry("diagram-interchange/missing-coordinates", "isn't drawn in the diagram"),
+        Map.entry("diagram-interchange/multiple-diagrams", "more than one diagram"),
+        Map.entry("linear/disconnected-nodes", "isn't drawn in the diagram")
+    );
+
+    private static final Pattern DIAGRAM = Pattern
+        .compile("<bpmndi:BPMNDiagram\\b.*?</bpmndi:BPMNDiagram>", Pattern.DOTALL);
+
+    private static final LayoutOptions OPTIONS = LayoutOptions.defaults();
+
+    static Stream<String> supported() throws IOException {
+        return Fixtures.valid().filter(fixture -> !REFUSED.containsKey(fixture));
+    }
+
+    static Stream<String> refused() {
+        return REFUSED.keySet().stream().sorted();
+    }
+
+    @Test
+    void everyRefusedFixtureExists() throws IOException {
+        assertThat(Fixtures.valid().collect(Collectors.toSet())).containsAll(REFUSED.keySet());
+    }
+
+    @ParameterizedTest
+    @MethodSource("refused")
+    void refusesWhatIsNotSupportedYet(String fixture) {
+        BpmnDocument input = Fixtures.read(fixture);
+
+        assertThatThrownBy(() -> layout(input))
+            .isInstanceOfSatisfying(
+                BpmnLayoutException.class,
+                e -> assertThat(e.isUnsupported()).isTrue()
+            )
+            .hasMessageContaining(REFUSED.get(fixture));
+    }
+
+    @ParameterizedTest
+    @MethodSource("supported")
+    void layingOutTwiceChangesNothingMore(String fixture) {
+        LayoutResult once = layout(Fixtures.read(fixture));
+        LayoutResult twice = layout(once.document());
+
+        assertThat(twice.changed()).isFalse();
+        assertThat(twice.document().toBytes()).isEqualTo(once.document().toBytes());
+    }
+
+    @ParameterizedTest
+    @MethodSource("supported")
+    void changesNothingOutsideTheDiagram(String fixture) {
+        BpmnDocument input = Fixtures.read(fixture);
+        BpmnDocument output = layout(input).document();
+
+        assertThat(DIAGRAM.matcher(output.text()).replaceAll(""))
+            .isEqualTo(DIAGRAM.matcher(input.text()).replaceAll(""));
+    }
+
+    @ParameterizedTest
+    @MethodSource("supported")
+    void givesShapesTheirSizesWithoutOverlaps(String fixture) {
+        BpmnDocument output = layout(Fixtures.read(fixture)).document();
+        DiagramGeometry geometry = output.geometry();
+        List<String> nodes = graph(output).nodes();
+
+        for (String id : nodes) {
+            Box box = geometry.box(id).orElseThrow();
+            String type = output.summary(id).type();
+            int width = type.endsWith("Gateway")
+                ? OPTIONS.gatewaySize()
+                : type.endsWith("Event") ? OPTIONS.eventSize() : OPTIONS.activityWidth();
+            assertThat(box.width()).as(id).isEqualTo(width);
+            for (String other : nodes) {
+                if (!other.equals(id)) {
+                    assertThat(overlap(box, geometry.box(other).orElseThrow()))
+                        .as(id + " and " + other)
+                        .isFalse();
+                }
+            }
+        }
+    }
+
+    @ParameterizedTest
+    @MethodSource("supported")
+    void drawsConnectionsAtRightAnglesFromShapeToShape(String fixture) {
+        BpmnDocument output = layout(Fixtures.read(fixture)).document();
+        DiagramGeometry geometry = output.geometry();
+
+        for (ControlFlowEdge flow : graph(output).edges()) {
+            List<Point> points = geometry.waypoints(flow.id());
+            for (int i = 1; i < points.size(); i++) {
+                Point from = points.get(i - 1);
+                Point to = points.get(i);
+                assertThat(from.x() == to.x() || from.y() == to.y()).as(flow.id()).isTrue();
+            }
+            assertThat(onBorder(points.get(0), geometry.box(flow.source()).orElseThrow()))
+                .as(flow.id() + " starts on " + flow.source())
+                .isTrue();
+            assertThat(
+                onBorder(points.get(points.size() - 1), geometry.box(flow.target()).orElseThrow())
+            ).as(flow.id() + " ends on " + flow.target()).isTrue();
+        }
+    }
+
+    @ParameterizedTest
+    @MethodSource("supported")
+    void runsLeftToRightExceptForLoops(String fixture) {
+        BpmnDocument output = layout(Fixtures.read(fixture)).document();
+        ControlFlowGraph graph = graph(output);
+        Set<ControlFlowEdge> loops = Set.copyOf(DeferredJoinTraversal.traverse(graph).backEdges());
+
+        for (ControlFlowEdge flow : graph.edges()) {
+            if (!loops.contains(flow)) {
+                Box source = output.geometry().box(flow.source()).orElseThrow();
+                Box target = output.geometry().box(flow.target()).orElseThrow();
+                assertThat(target.x()).as(flow.id()).isGreaterThan(source.x() + source.width());
+            }
+        }
+    }
+
+    @ParameterizedTest
+    @MethodSource("supported")
+    void keepsTheTopLeftCornerOfTheDiagram(String fixture) {
+        BpmnDocument input = Fixtures.read(fixture);
+        BpmnDocument output = layout(input).document();
+        List<String> nodes = graph(input).nodes();
+
+        assertThat(corner(output, nodes)).isEqualTo(corner(input, nodes));
+    }
+
+    @ParameterizedTest
+    @MethodSource("supported")
+    void matchesTheExpectedLayout(String fixture) {
+        if (Files.exists(Fixtures.ROOT.resolve(fixture).resolve("expected-layout.bpmn"))) {
+            assertThat(layout(Fixtures.read(fixture)).document().text())
+                .isEqualTo(Fixtures.read(fixture, "expected-layout.bpmn").text());
+        }
+    }
+
+    private static LayoutResult layout(BpmnDocument document) {
+        return new BpmnLayout(OPTIONS).layout(document);
+    }
+
+    private static ControlFlowGraph graph(BpmnDocument document) {
+        return ControlFlowGraph.of(document.scopes().get(0));
+    }
+
+    private static boolean overlap(Box a, Box b) {
+        return a.x() < b.x() + b.width()
+               && b.x() < a.x() + a.width()
+               && a.y() < b.y() + b.height()
+               && b.y() < a.y() + a.height();
+    }
+
+    private static boolean onBorder(Point point, Box box) {
+        boolean insideX = point.x() >= box.x() && point.x() <= box.x() + box.width();
+        boolean insideY = point.y() >= box.y() && point.y() <= box.y() + box.height();
+        boolean onVertical = point.x() == box.x() || point.x() == box.x() + box.width();
+        boolean onHorizontal = point.y() == box.y() || point.y() == box.y() + box.height();
+        return insideX && insideY && (onVertical || onHorizontal);
+    }
+
+    private static Point corner(BpmnDocument document, List<String> nodes) {
+        DiagramGeometry geometry = document.geometry();
+        return new Point(
+            Math.round(
+                nodes.stream()
+                    .mapToDouble(id -> geometry.box(id).orElseThrow().x())
+                    .min()
+                    .orElseThrow()
+            ),
+            Math.round(
+                nodes.stream()
+                    .mapToDouble(id -> geometry.box(id).orElseThrow().y())
+                    .min()
+                    .orElseThrow()
+            )
+        );
+    }
+}

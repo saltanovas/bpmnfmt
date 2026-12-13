@@ -43,6 +43,7 @@ class FixtureCatalogTest {
     private static final String INPUT = "input.bpmn";
     private static final String EXPECTED_ORDER = "expected-order.json";
     private static final String EXPECTED_FORMAT = "expected-format.bpmn";
+    private static final String EXPECTED_LAYOUT = "expected-layout.bpmn";
 
     static Stream<Path> validFixtures() throws IOException {
         return fixtures().filter(dir -> !dir.startsWith(ROOT.resolve("invalid")));
@@ -58,6 +59,10 @@ class FixtureCatalogTest {
 
     static Stream<Path> fixturesWithExpectedFormat() throws IOException {
         return validFixtures().filter(dir -> Files.exists(dir.resolve(EXPECTED_FORMAT)));
+    }
+
+    static Stream<Path> fixturesWithExpectedLayout() throws IOException {
+        return validFixtures().filter(dir -> Files.exists(dir.resolve(EXPECTED_LAYOUT)));
     }
 
     @Test
@@ -86,6 +91,12 @@ class FixtureCatalogTest {
     @MethodSource("fixturesWithExpectedFormat")
     void expectedFormatIsSchemaValidBpmn(Path dir) {
         assertThat(read(dir, EXPECTED_FORMAT)).isNotNull();
+    }
+
+    @ParameterizedTest
+    @MethodSource("fixturesWithExpectedLayout")
+    void expectedLayoutIsSchemaValidBpmn(Path dir) {
+        assertThat(read(dir, EXPECTED_LAYOUT)).isNotNull();
     }
 
     @ParameterizedTest

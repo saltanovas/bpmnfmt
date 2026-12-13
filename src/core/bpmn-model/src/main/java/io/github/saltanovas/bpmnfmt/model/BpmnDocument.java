@@ -59,6 +59,17 @@ public final class BpmnDocument {
         return new BpmnDocument(source, index, parseModel(bytes));
     }
 
+    /**
+     * Reads a changed version of this document: the given text, encoded like this document (UTF-8,
+     * with a byte order mark if this one had one).
+     *
+     * @throws BpmnDocumentException
+     *             if the text cannot be processed safely
+     */
+    public BpmnDocument withText(String text) {
+        return read(new SourceText(text, source.byteOrderMark()).encode());
+    }
+
     /** The decoded text, without a byte order mark. */
     public String text() {
         return source.text();

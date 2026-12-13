@@ -2,7 +2,7 @@
 
 Status: done, 10 December 2026.
 
-Before writing real code, we tried out the parts of the plan most likely to fail, with small throwaway experiments. They live in `experiments/iteration-0` and can be re-run with `mvn -B clean test` on Java 17. We tested on a Mac, using a few hand-made BPMN files and generated ones with up to 8,000 elements.
+Before writing real code, we tried out the parts of the plan most likely to fail, with small throwaway experiments. They lived in `experiments/iteration-0` and were deleted once the formatter and the layout were built (Iteration 8); Git history still has them. We tested on a Mac, using a few hand-made BPMN files and generated ones with up to 8,000 elements.
 
 This page explains what we found and what we decided because of it.
 

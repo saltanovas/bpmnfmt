@@ -19,7 +19,8 @@ import picocli.CommandLine.Command;
     description = "Tidies up BPMN files.",
     mixinStandardHelpOptions = true,
     versionProvider = Main.Version.class,
-    subcommands = {FormatCommand.class, CheckCommand.class, ExplainCommand.class}
+    subcommands = {FormatCommand.class, CheckCommand.class, ExplainCommand.class,
+        LayoutCommand.class}
 )
 public final class Main {
     /** Every file was processed, and in {@code check}, every file was formatted. */
@@ -58,6 +59,9 @@ public final class Main {
             }
             if (type == ExplainCommand.class) {
                 return type.cast(new ExplainCommand(streams));
+            }
+            if (type == LayoutCommand.class) {
+                return type.cast(new LayoutCommand(streams));
             }
             return CommandLine.defaultFactory().create(type);
         }

@@ -6,6 +6,9 @@ import io.github.saltanovas.bpmnfmt.config.ConfigurationFile;
 import io.github.saltanovas.bpmnfmt.format.BpmnFormatException;
 import io.github.saltanovas.bpmnfmt.format.BpmnFormatter;
 import io.github.saltanovas.bpmnfmt.format.FormatResult;
+import io.github.saltanovas.bpmnfmt.layout.BpmnLayout;
+import io.github.saltanovas.bpmnfmt.layout.BpmnLayoutException;
+import io.github.saltanovas.bpmnfmt.layout.LayoutResult;
 import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
 import io.github.saltanovas.bpmnfmt.model.BpmnDocumentException;
 import java.io.IOException;
@@ -21,7 +24,7 @@ import java.util.OptionalInt;
 import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
-/** One {@code format} or {@code check} run over files or standard input. */
+/** One run of a command over files or standard input. */
 final class Run {
     enum Mode {
         /** Write the formatted result. */
@@ -29,8 +32,13 @@ final class Run {
         /** Only report what would change. */
         CHECK,
         /** Print the resulting order of flow nodes per scope; change nothing. */
-        EXPLAIN
+        EXPLAIN,
+        /** Write the laid-out diagram. */
+        LAYOUT
     }
+
+    /** What the command made of a document. */
+    private record Outcome(BpmnDocument document, boolean changed) {}
 
     private final Mode mode;
     private final Inputs inputs;
@@ -103,13 +111,13 @@ final class Run {
         }
         try {
             byte[] bytes = streams.in().readAllBytes();
-            FormatResult result = format(shown, bytes, configuration);
+            Outcome result = process(shown, bytes, configuration);
             if (result == null) {
                 return;
             }
             if (mode == Mode.EXPLAIN) {
                 explain(shown, result);
-            } else if (mode == Mode.FORMAT) {
+            } else if (mode == Mode.FORMAT || mode == Mode.LAYOUT) {
                 streams.out().write(result.document().toBytes());
                 streams.out().flush();
             } else if (result.changed()) {
@@ -127,16 +135,20 @@ final class Run {
             return;
         }
         try {
-            FormatResult result = format(file.toString(), Files.readAllBytes(file), configuration);
+            Outcome result = process(file.toString(), Files.readAllBytes(file), configuration);
             if (result != null && mode == Mode.EXPLAIN) {
                 explain(file.toString(), result);
             }
             if (result == null || !result.changed() || mode == Mode.EXPLAIN) {
                 return;
             }
-            if (mode == Mode.FORMAT) {
+            if (mode == Mode.FORMAT || mode == Mode.LAYOUT) {
                 SafeFiles.replace(file, result.document().toBytes());
-                reporter.formatted(file.toString());
+                if (mode == Mode.FORMAT) {
+                    reporter.formatted(file.toString());
+                } else {
+                    reporter.laidOut(file.toString());
+                }
             } else {
                 reporter.unformatted(file.toString());
                 notFormatted = true;
@@ -149,7 +161,7 @@ final class Run {
     /**
      * Prints the explanation of the formatted document, a blank line after the previous file's.
      */
-    private void explain(String shown, FormatResult result) {
+    private void explain(String shown, Outcome result) {
         if (explained > 0) {
             streams.out().println();
         }
@@ -158,13 +170,19 @@ final class Run {
         explained++;
     }
 
-    /** The formatted document, or {@code null} after reporting why there is none. */
-    private @Nullable FormatResult format(String file, byte[] bytes, Configuration configuration) {
+    /**
+     * The formatted or laid-out document, or {@code null} after reporting why there is none.
+     */
+    private @Nullable Outcome process(String file, byte[] bytes, Configuration configuration) {
         try {
-            FormatResult result = new BpmnFormatter(configuration.format())
-                .format(BpmnDocument.read(bytes));
+            BpmnDocument document = BpmnDocument.read(bytes);
+            if (mode == Mode.LAYOUT) {
+                LayoutResult result = new BpmnLayout(configuration.layout()).layout(document);
+                return new Outcome(result.document(), result.changed());
+            }
+            FormatResult result = new BpmnFormatter(configuration.format()).format(document);
             result.warnings().forEach(warning -> reporter.warning(file, warning));
-            return result;
+            return new Outcome(result.document(), result.changed());
         } catch (BpmnDocumentException e) {
             failed = true;
             reporter.error(file, e.line(), e.column(), e.reason());
@@ -175,6 +193,17 @@ final class Run {
                 OptionalInt.empty(),
                 OptionalInt.empty(),
                 e.getMessage() + ". The file was left unchanged; please report this."
+            );
+        } catch (BpmnLayoutException e) {
+            failed = true;
+            String message = Objects.requireNonNull(e.getMessage());
+            reporter.error(
+                file,
+                OptionalInt.empty(),
+                OptionalInt.empty(),
+                e.isUnsupported()
+                    ? message
+                    : message + ". The file was left unchanged; please report this."
             );
         }
         return null;

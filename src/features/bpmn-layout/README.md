@@ -1,0 +1,51 @@
+# bpmn-layout
+
+Lays out the diagram of a BPMN file: shapes left to right in the order the process runs, branches above and below each other, arrows drawn the way Camunda Modeler draws them. Only coordinates change; the process itself stays byte for byte as it was.
+
+Builds on `bpmn-model` (reading the file) and `bpmn-graph` (the order of the process). The [Eclipse Layout Kernel](https://eclipse.dev/elk/) (ELK) does the placing.
+
+## What it does
+
+- **Places shapes with ELK's layered layout**, left to right. The main path runs straight along the top; other branches go below it, in the top-to-bottom order they were drawn in. Loops run back underneath.
+- **Gives every shape its standard size**: 100 × 80 for tasks and other activities, 50 × 50 for gateways, 36 × 36 for events, with 50 between shapes left to right and 40 above each other. All of these are settings.
+- **Draws arrows like Camunda Modeler.** Shapes in one row get a straight line. An arrow from a gateway to a shape above or below leaves through the gateway's top or bottom corner. An arrow to a shape above or below enters it from the bottom or top. Where such an arrow would cross another shape, and for arrows that go back, ELK's route is used.
+- **Keeps the diagram where it was**: the top-left corner stays in place, so the diagram doesn't jump around in the editor.
+- **Moves labels with their element**, keeping their distance to it. It doesn't place them anew yet.
+- **Changes only values.** It replaces the numbers in `dc:Bounds` and `di:waypoint`; quotes, attribute order, indentation, line endings and the byte order mark stay. An arrow's waypoints are written in the style of its first one.
+- **Checks every result** before returning it: the result is read back, everything outside the diagram must be unchanged, and the diagram must say exactly what was calculated.
+
+Laying out a laid-out diagram changes nothing.
+
+## What it refuses, for now
+
+Layout refuses a file it can't handle yet, with a message that says why, and the file stays as it was:
+
+- pools and lanes;
+- subprocesses, event subprocesses and transactions;
+- boundary events;
+- text annotations, data objects and other artifacts;
+- a document with more than one process or more than one diagram;
+- an element that isn't drawn, or a diagram without the elements.
+
+Most of these come in Iteration 9. See [open questions and limitations](../../../docs/open-questions-and-limitations.md).
+
+## Main types
+
+| Type | Purpose |
+|---|---|
+| `BpmnLayout` | Entry point. Create one with its options, then call `layout(document)` for each file. |
+| `LayoutOptions` | Spacing and shape sizes, with `defaults()`. |
+| `LayoutResult` | The laid-out document and whether anything changed. |
+| `BpmnLayoutException` | The file uses something layout doesn't support yet (`isUnsupported()`), or the result failed the safety check (a bug in bpmnfmt). The input is unaffected either way. |
+
+```java
+BpmnDocument document = BpmnDocument.read(Files.readAllBytes(path));
+LayoutResult result = new BpmnLayout(LayoutOptions.defaults()).layout(document);
+if (result.changed()) {
+    Files.write(path, result.document().toBytes());
+}
+```
+
+## Dependencies
+
+ELK 0.12.2 and its helper library `xbase.lib`, pinned to 2.42.0 because newer versions need Java 21. ELK brings Guava and EMF, which make the command-line zip about 10 MB bigger.

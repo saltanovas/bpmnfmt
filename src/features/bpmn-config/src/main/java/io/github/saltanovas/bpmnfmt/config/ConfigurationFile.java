@@ -2,6 +2,7 @@ package io.github.saltanovas.bpmnfmt.config;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.github.saltanovas.bpmnfmt.format.FormatOptions;
+import io.github.saltanovas.bpmnfmt.layout.LayoutOptions;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -109,7 +110,7 @@ public final class ConfigurationFile {
                 null
             );
         }
-        return new Configuration(format(file, content.format));
+        return new Configuration(format(file, content.format), layout(file, content.layout));
     }
 
     private static FormatOptions format(Path file, @Nullable FormatSection section) {
@@ -128,6 +129,62 @@ public final class ConfigurationFile {
             );
         }
         return new FormatOptions(indentation);
+    }
+
+    private static LayoutOptions layout(Path file, @Nullable LayoutSection section) {
+        LayoutOptions defaults = LayoutOptions.defaults();
+        if (section == null) {
+            return defaults;
+        }
+        SpacingSection spacing = section.spacing == null ? new SpacingSection() : section.spacing;
+        ActivitySection activity = section.activity == null
+            ? new ActivitySection()
+            : section.activity;
+        SizeSection gateway = section.gateway == null ? new SizeSection() : section.gateway;
+        SizeSection event = section.event == null ? new SizeSection() : section.event;
+        return new LayoutOptions(
+            spacing(
+                file,
+                "layout.spacing.horizontal",
+                spacing.horizontal,
+                defaults.horizontalSpacing()
+            ),
+            spacing(file, "layout.spacing.vertical", spacing.vertical, defaults.verticalSpacing()),
+            size(file, "layout.activity.width", activity.width, defaults.activityWidth()),
+            size(file, "layout.activity.height", activity.height, defaults.activityHeight()),
+            size(file, "layout.gateway.size", gateway.size, defaults.gatewaySize()),
+            size(file, "layout.event.size", event.size, defaults.eventSize())
+        );
+    }
+
+    private static int spacing(Path file, String key, @Nullable Integer value, int otherwise) {
+        return inRange(file, key, value, otherwise, 0, LayoutOptions.MAX_SPACING);
+    }
+
+    private static int size(Path file, String key, @Nullable Integer value, int otherwise) {
+        return inRange(file, key, value, otherwise, 1, LayoutOptions.MAX_SIZE);
+    }
+
+    private static int inRange(
+        Path file,
+        String key,
+        @Nullable Integer value,
+        int otherwise,
+        int min,
+        int max
+    ) {
+        if (value == null) {
+            return otherwise;
+        }
+        if (value < min || value > max) {
+            throw new ConfigurationException(
+                file,
+                -1,
+                key + " must be between " + min + " and " + max + ", was " + value,
+                null
+            );
+        }
+        return value;
     }
 
     /** Jackson's messages name Java types; these name the keys as the user wrote them. */
@@ -162,10 +219,42 @@ public final class ConfigurationFile {
         private @Nullable Integer version;
         @JsonProperty
         private @Nullable FormatSection format;
+        @JsonProperty
+        private @Nullable LayoutSection layout;
     }
 
     private static final class FormatSection {
         @JsonProperty
         private @Nullable Integer indentation;
+    }
+
+    private static final class LayoutSection {
+        @JsonProperty
+        private @Nullable SpacingSection spacing;
+        @JsonProperty
+        private @Nullable ActivitySection activity;
+        @JsonProperty
+        private @Nullable SizeSection gateway;
+        @JsonProperty
+        private @Nullable SizeSection event;
+    }
+
+    private static final class SpacingSection {
+        @JsonProperty
+        private @Nullable Integer horizontal;
+        @JsonProperty
+        private @Nullable Integer vertical;
+    }
+
+    private static final class ActivitySection {
+        @JsonProperty
+        private @Nullable Integer width;
+        @JsonProperty
+        private @Nullable Integer height;
+    }
+
+    private static final class SizeSection {
+        @JsonProperty
+        private @Nullable Integer size;
     }
 }

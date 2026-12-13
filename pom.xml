@@ -17,6 +17,7 @@
     <module>src/core/bpmn-model</module>
     <module>src/core/bpmn-graph</module>
     <module>src/features/bpmn-format</module>
+    <module>src/features/bpmn-layout</module>
     <module>src/features/bpmn-config</module>
     <module>src/features/bpmn-cli</module>
     <module>src/integrations/bpmn-spotless</module>
@@ -35,6 +36,10 @@
     <operaton.version>2.2.2</operaton.version>
     <woodstox.version>7.3.0</woodstox.version>
     <jgrapht.version>1.5.3</jgrapht.version>
+    <elk.version>0.12.2</elk.version>
+    <!-- elk.alg.layered needs it at run time but doesn't declare it. 2.42.0 is the newest
+         release built for Java 17; 2.43.0 and later need Java 21. -->
+    <xbase-lib.version>2.42.0</xbase-lib.version>
     <jackson.version>3.3.0</jackson.version>
     <picocli.version>4.7.7</picocli.version>
     <spotless-lib.version>4.12.0</spotless-lib.version>
@@ -84,6 +89,21 @@
         <groupId>io.github.saltanovas.bpmnfmt</groupId>
         <artifactId>bpmn-format</artifactId>
         <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.github.saltanovas.bpmnfmt</groupId>
+        <artifactId>bpmn-layout</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.elk</groupId>
+        <artifactId>org.eclipse.elk.alg.layered</artifactId>
+        <version>${elk.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.xtext</groupId>
+        <artifactId>org.eclipse.xtext.xbase.lib</artifactId>
+        <version>${xbase-lib.version}</version>
       </dependency>
       <dependency>
         <groupId>io.github.saltanovas.bpmnfmt</groupId>

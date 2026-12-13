@@ -6,7 +6,7 @@ Tools that tidy up BPMN files for Camunda 7 and Operaton. The goal: when you ope
 
 ## Status
 
-Early development. The XML formatter works from Java and from the command line ([bpmn-cli](src/features/bpmn-cli/README.md)), reads its settings from `.bpmnfmt.yaml` ([bpmn-config](src/features/bpmn-config/README.md)), and works in other projects' builds: Gradle through Spotless, Maven as its own goal for now ([example](examples/build-tools/README.md)). Nothing is published yet: build it yourself.
+Early development. The XML formatter and a first diagram layout ([bpmn-layout](src/features/bpmn-layout/README.md)) work from Java and from the command line ([bpmn-cli](src/features/bpmn-cli/README.md)), reads its settings from `.bpmnfmt.yaml` ([bpmn-config](src/features/bpmn-config/README.md)), and works in other projects' builds: Gradle through Spotless, Maven as its own goal for now ([example](examples/build-tools/README.md)). Nothing is published yet: build it yourself.
 
 | Step | State |
 |---|---|
@@ -17,7 +17,8 @@ Early development. The XML formatter works from Java and from the command line (
 | 5. XML formatter for branching processes | Done |
 | 6. Configuration and command-line tool ([bpmn-config](src/features/bpmn-config/README.md), [bpmn-cli](src/features/bpmn-cli/README.md)) | Done |
 | 7. Using bpmnfmt from Spotless and CI ([example](examples/build-tools/README.md)) | Done |
-| 8. Basic visual formatting | Next |
+| 8. Basic visual formatting ([bpmn-layout](src/features/bpmn-layout/README.md)): one process with tasks, events and gateways | Done |
+| 9. Advanced visual formatting: pools, lanes, subprocesses, boundary events, labels | Next |
 
 ## Building
 

@@ -163,7 +163,8 @@ class MainTest {
 
         assertThat(result.code()).isEqualTo(Main.ERROR);
         assertThat(result.err()).isEqualTo(
-            "Error: " + config + ":2: unknown key \"indent\"; known keys here: format," + " version"
+            "Error: " + config
+                + ":2: unknown key \"indent\"; known keys here: format, layout, version"
                 + System.lineSeparator()
         );
         assertThat(first).hasBinaryContent(before);
@@ -372,6 +373,61 @@ class MainTest {
                 run()
             )
             .forEach(result -> assertThat(result.code()).isEqualTo(Main.ERROR));
+    }
+
+    @Test
+    void laysOutFilesInPlace() throws IOException {
+        Path file = copy(LINEAR, "process.bpmn");
+
+        Result result = run("layout", file.toString());
+
+        assertThat(result.code()).isEqualTo(Main.OK);
+        assertThat(file).hasSameBinaryContentAs(LINEAR.resolve("expected-layout.bpmn"));
+        assertThat(result.err()).isEqualTo("Laid out " + file + System.lineSeparator());
+        assertThat(leftovers()).isEmpty();
+    }
+
+    @Test
+    void laysOutStandardInputToStandardOutput() throws IOException {
+        Result result = run(Files.readAllBytes(LINEAR.resolve("input.bpmn")), "layout", "--stdin");
+
+        assertThat(result.code()).isEqualTo(Main.OK);
+        assertThat(result.outBytes())
+            .isEqualTo(Files.readAllBytes(LINEAR.resolve("expected-layout.bpmn")));
+    }
+
+    @Test
+    void laysOutWithTheSettingsOfTheConfigurationFile() throws IOException {
+        Path file = copy(LINEAR, "process.bpmn");
+        Files.writeString(root.resolve(".bpmnfmt.yaml"), """
+            version: 1
+            layout:
+              activity:
+                width: 140
+            """);
+
+        assertThat(run("layout", file.toString()).code()).isEqualTo(Main.OK);
+
+        assertThat(Files.readString(file)).contains("width=\"140\" height=\"80\"")
+            .doesNotContain("width=\"100\" height=\"80\"");
+    }
+
+    @Test
+    void refusesToLayOutWhatIsNotSupportedAndCarriesOn() throws IOException {
+        Path refused = copy(FIXTURES.resolve("events/boundary-events"), "a.bpmn");
+        Path laidOut = copy(LINEAR, "b.bpmn");
+        byte[] before = Files.readAllBytes(refused);
+
+        Result result = run("layout", refused.toString(), laidOut.toString());
+
+        assertThat(result.code()).isEqualTo(Main.ERROR);
+        assertThat(result.err())
+            .contains(
+                "Error: " + refused
+                    + ": Laying out boundary events isn't supported yet: boundary event"
+            )
+            .contains("Laid out " + laidOut);
+        assertThat(Files.readAllBytes(refused)).isEqualTo(before);
     }
 
     @Test

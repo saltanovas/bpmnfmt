@@ -21,6 +21,10 @@
       <artifactId>bpmn-format</artifactId>
     </dependency>
     <dependency>
+      <groupId>io.github.saltanovas.bpmnfmt</groupId>
+      <artifactId>bpmn-layout</artifactId>
+    </dependency>
+    <dependency>
       <groupId>tools.jackson.dataformat</groupId>
       <artifactId>jackson-dataformat-yaml</artifactId>
     </dependency>

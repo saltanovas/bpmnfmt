@@ -17,7 +17,7 @@ Every other module starts here. It is the only place, together with `bpmn-graph`
 
 | Type | Purpose |
 |---|---|
-| `BpmnDocument` | Entry point. `BpmnDocument.read(bytes)` checks and loads a file. |
+| `BpmnDocument` | Entry point. `BpmnDocument.read(bytes)` checks and loads a file; `withText(text)` reads a changed version of it, encoded the same way. |
 | `Scope` | One process or subprocess and its contents. |
 | `SourceSpan` | Start and end of an element in the text. |
 | `DiagramGeometry` | Where each element is drawn: shape boxes and arrow points. |

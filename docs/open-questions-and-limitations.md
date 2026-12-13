@@ -45,6 +45,18 @@ Gradle formats BPMN inside Spotless ([ADR 0002](decisions/0002-spotless-step.md)
 
 *Revisit once bpmnfmt is published. Raised 13 December 2026.*
 
+### The main path along the top
+
+Layout keeps the main path straight along the top and puts other branches below it, which is ELK's default way of placing shapes. The other way, centring a gateway between its branches, gave zig-zags where branches of different lengths join (tried 13 December 2026 on the example files). Some teams draw the main path in the middle instead.
+
+*Revisit if someone asks for centred branches; it would be one more layout setting. Raised 13 December 2026.*
+
+### Checking the layout in CI
+
+`check` tells whether `format` would change a file; layout has no such mode yet. It could be `bpmnfmt layout --check`, or `check` could cover both once the complete formatting pipeline exists.
+
+*Revisit with the complete formatting pipeline in Iteration 11. Raised 13 December 2026.*
+
 ## Limitations
 
 ### Configuration and command line
@@ -69,9 +81,16 @@ Gradle formats BPMN inside Spotless ([ADR 0002](decisions/0002-spotless-step.md)
 
 ### Diagram layout
 
-- **ELK, the layout library, has no pools or lanes.** We need our own code for them; this is the biggest risk for layout. *Planned for Iteration 9.*
-- **ELK needs BPMN-specific fixes** for event subprocesses, gateway arrows and labels. *Planned for Iteration 9.*
+- **Layout refuses pools and lanes, subprocesses, event subprocesses and boundary events.** ELK has no pools or lanes, so they need our own code; this is the biggest risk for layout. *Planned for Iteration 9.*
+- **Layout refuses text annotations, data objects, groups and other artifacts**, and the lines connecting them. Iteration 9 doesn't list them. No fix planned yet.
+- **Layout refuses a document with more than one process or more than one diagram.** No fix planned yet.
+- **Layout doesn't add missing shapes or arrows.** An element that isn't drawn makes it refuse the file. No fix planned yet.
+- **Labels move with their element but aren't placed anew.** A gateway's label can end up on an arrow that leaves through the gateway's bottom corner. *Planned for Iteration 9 (label positioning).*
+- **Loops run tightly underneath the shapes**, close enough to touch labels below them. *Planned for Iteration 9 (loop routing).*
+- **Coordinates aren't snapped to a grid.** *Planned for Iteration 9.*
+- **There is no check mode for layout**, like `check` is for `format`, so CI can't yet fail on a diagram that isn't laid out. See "Checking the layout in CI" above.
 - **ELK's helper library `xbase.lib` is pinned to 2.42.0**, because newer versions need Java 21.
+- **ELK makes the command-line zip about 10 MB bigger** (15 MB in all), mostly Guava and EMF, which ELK needs. No fix planned.
 
 ### Integrations
 

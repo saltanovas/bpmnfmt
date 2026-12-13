@@ -26,6 +26,10 @@
     </dependency>
     <dependency>
       <groupId>io.github.saltanovas.bpmnfmt</groupId>
+      <artifactId>bpmn-layout</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.github.saltanovas.bpmnfmt</groupId>
       <artifactId>bpmn-model</artifactId>
     </dependency>
     <dependency>

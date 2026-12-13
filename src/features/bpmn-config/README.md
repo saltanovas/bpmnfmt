@@ -2,7 +2,7 @@
 
 Finds, reads and checks `.bpmnfmt.yaml`, the configuration file for a repository or project.
 
-Builds on `bpmn-format` (its options are what the file sets).
+Builds on `bpmn-format` and `bpmn-layout` (their options are what the file sets).
 
 ## The file
 
@@ -10,12 +10,30 @@ Builds on `bpmn-format` (its options are what the file sets).
 version: 1
 format:
   indentation: 4
+layout:
+  spacing:
+    horizontal: 60
+    vertical: 40
+  activity:
+    width: 120
+    height: 80
+  gateway:
+    size: 50
+  event:
+    size: 36
 ```
+
+Every key except `version` is optional.
 
 | Key | Meaning | Default |
 |---|---|---|
 | `version` | Format version of this file. Required; this release reads only `1`. | none |
 | `format.indentation` | Spaces per nesting level in the XML, 0 to 8. | 2, as Camunda Modeler writes |
+| `layout.spacing.horizontal` | Gap between shapes that follow each other, left to right, 0 to 1000. | 50 |
+| `layout.spacing.vertical` | Gap between shapes above each other, such as branches, 0 to 1000. | 40 |
+| `layout.activity.width`, `.height` | Size of tasks and other activities, 1 to 1000. | 100 × 80, as Camunda Modeler draws them |
+| `layout.gateway.size` | Width and height of gateways, 1 to 1000. | 50 |
+| `layout.event.size` | Width and height of events, 1 to 1000. | 36 |
 
 Only settings for features that exist are accepted. New keys come with the features they control.
 
@@ -34,5 +52,5 @@ Anything bpmnfmt doesn't understand is an error, never ignored: an unknown key, 
 | Type | Purpose |
 |---|---|
 | `ConfigurationFile` | `forDocument(path)`, `find(path)` and `read(file)`. |
-| `Configuration` | The settings, with `defaults()`. For now only the formatter's options. |
+| `Configuration` | The settings, with `defaults()`: the formatter's and the layout's options. |
 | `ConfigurationException` | A file that can't be used: the file, the line if known, and the reason. |
