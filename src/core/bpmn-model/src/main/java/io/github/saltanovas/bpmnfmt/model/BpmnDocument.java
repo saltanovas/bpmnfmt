@@ -7,6 +7,7 @@ import java.util.Deque;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -106,7 +107,7 @@ public final class BpmnDocument {
             return Bpmn.readModelFromStream(new ByteArrayInputStream(bytes));
         } catch (ModelParseException e) {
             Throwable cause = e.getCause() == null ? e : e.getCause();
-            String message = cause.getMessage() == null ? "" : cause.getMessage();
+            String message = Objects.requireNonNullElse(cause.getMessage(), "");
             Matcher matcher = SCHEMA_ERROR.matcher(message);
             if (matcher.find()) {
                 throw new BpmnDocumentException(

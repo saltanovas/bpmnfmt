@@ -43,42 +43,41 @@ final class TextChunks {
 
     /** Skips back over whitespace and comments, then takes the first line break. */
     private static int leadingBoundary(String text, int elementStart) {
-        int position = elementStart;
-        while (true) {
-            int beforeSpace = position;
-            while (beforeSpace > 0 && Character.isWhitespace(text.charAt(beforeSpace - 1))) {
-                beforeSpace--;
-            }
-            if (beforeSpace >= 3 && text.startsWith("-->", beforeSpace - 3)) {
-                position = text.lastIndexOf("<!--", beforeSpace - 3);
-            } else {
-                return lineBreakOr(text, beforeSpace, elementStart);
-            }
-        }
+        int before = skipWhitespaceAndCommentsBackwards(text, elementStart);
+        return lineBreakOr(text, before, elementStart);
     }
 
     /** The first line break in the range, or {@code from} if there is none. */
     private static int lineBreakOr(String text, int from, int to) {
-        for (int i = from; i < to; i++) {
-            char c = text.charAt(i);
-            if (c == '\n' || c == '\r') {
-                return i;
-            }
-        }
-        return from;
+        int at = XmlText.lineBreakAt(text, from, to);
+        return at < 0 ? from : at;
     }
 
+    /** The position after any whitespace and comments starting at {@code from}. */
     private static int skipWhitespaceAndComments(String text, int from) {
         int position = from;
         while (true) {
-            while (position < text.length() && Character.isWhitespace(text.charAt(position))) {
+            while (position < text.length() && XmlText.isWhitespace(text.charAt(position))) {
                 position++;
             }
-            if (text.startsWith("<!--", position)) {
-                position = text.indexOf("-->", position) + 3;
-            } else {
+            if (!text.startsWith("<!--", position)) {
                 return position;
             }
+            position = text.indexOf("-->", position) + 3;
+        }
+    }
+
+    /** The position before any whitespace and comments that end at {@code to}. */
+    private static int skipWhitespaceAndCommentsBackwards(String text, int to) {
+        int position = to;
+        while (true) {
+            while (position > 0 && XmlText.isWhitespace(text.charAt(position - 1))) {
+                position--;
+            }
+            if (!text.startsWith("-->", position - 3)) {
+                return position;
+            }
+            position = text.lastIndexOf("<!--", position - 3);
         }
     }
 }

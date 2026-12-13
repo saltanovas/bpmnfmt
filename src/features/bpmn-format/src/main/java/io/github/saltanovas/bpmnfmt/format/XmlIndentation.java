@@ -81,7 +81,7 @@ final class XmlIndentation {
                     case XMLStreamConstants.CHARACTERS, XMLStreamConstants.SPACE -> {
                         if (frame != null) {
                             LocationInfo location = reader.getLocationInfo();
-                            if (isWhitespace(reader.getText())) {
+                            if (XmlText.isWhitespace(reader.getText())) {
                                 frame.whitespace(
                                     (int) location.getStartingCharOffset(),
                                     (int) location.getEndingCharOffset()
@@ -114,38 +114,15 @@ final class XmlIndentation {
         StringBuilder result = new StringBuilder(text.length());
         int position = 0;
         for (Run run : runs) {
-            String lineBreak = firstLineBreak(run.start, run.end);
-            if (lineBreak != null) {
+            int lineBreak = XmlText.lineBreakAt(text, run.start, run.end);
+            if (lineBreak >= 0) {
                 result.append(text, position, run.start)
-                    .append(lineBreak)
+                    .append(XmlText.lineBreak(text, lineBreak))
                     .append(indentUnit.repeat(run.depth));
                 position = run.end;
             }
         }
         return result.append(text, position, text.length()).toString();
-    }
-
-    private @Nullable String firstLineBreak(int start, int end) {
-        for (int i = start; i < end; i++) {
-            char c = text.charAt(i);
-            if (c == '\n') {
-                return "\n";
-            }
-            if (c == '\r') {
-                return i + 1 < end && text.charAt(i + 1) == '\n' ? "\r\n" : "\r";
-            }
-        }
-        return null;
-    }
-
-    private static boolean isWhitespace(String value) {
-        for (int i = 0; i < value.length(); i++) {
-            char c = value.charAt(i);
-            if (c != ' ' && c != '\t' && c != '\n' && c != '\r') {
-                return false;
-            }
-        }
-        return true;
     }
 
     private static XMLInputFactory factory() {

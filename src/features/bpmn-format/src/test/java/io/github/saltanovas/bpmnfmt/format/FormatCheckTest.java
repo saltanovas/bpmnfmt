@@ -111,4 +111,15 @@ class FormatCheckTest {
                 .verify(plane, swapped.replace("bpmnElement=\"A\"", "bpmnElement=\"C\""))
         ).isInstanceOf(BpmnFormatException.class);
     }
+
+    @Test
+    void treatsOnlyXmlWhitespaceAsWhitespace() {
+        // U+3000 is a space in Chinese and Japanese text, not XML whitespace: removing it is a
+        // change.
+        String original = "<a>\n  <b/>\u3000\n</a>";
+        String result = "<a>\n  <b/>\n</a>";
+
+        assertThatThrownBy(() -> FormatCheck.verify(original, result))
+            .isInstanceOf(BpmnFormatException.class);
+    }
 }

@@ -273,7 +273,7 @@ final class FormatCheck {
     }
 
     private static String orEmpty(@Nullable String value) {
-        return value == null ? "" : value;
+        return Objects.requireNonNullElse(value, "");
     }
 
     private static XMLInputFactory factory() {
@@ -289,7 +289,7 @@ final class FormatCheck {
 
     private record Text(String text, boolean cdata) implements Node {
         boolean isWhitespace() {
-            return !cdata && text.isBlank();
+            return !cdata && XmlText.isWhitespace(text);
         }
     }
 
