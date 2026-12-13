@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-class OrderListingTest {
+class ExplanationTest {
     @ParameterizedTest
     @CsvSource(
         {"task, Task", "userTask, User task", "intermediateCatchEvent, Intermediate catch event",
@@ -13,6 +13,6 @@ class OrderListingTest {
             "adHocSubProcess, Ad hoc subprocess"}
     )
     void writesTypesAsWords(String type, String words) {
-        assertThat(OrderListing.words(type)).isEqualTo(words);
+        assertThat(Explanation.words(type)).isEqualTo(words);
     }
 }

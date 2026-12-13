@@ -14,26 +14,31 @@ Builds on `bpmn-format` (formatting) and `bpmn-config` (the configuration file).
 bpmnfmt format order.bpmn            # format one file in place
 bpmnfmt format .                     # every .bpmn file in this folder and below
 bpmnfmt check .                      # report unformatted files, change nothing
-bpmnfmt order order.bpmn             # list the order formatting gives, change nothing
+bpmnfmt explain order.bpmn           # show the order formatting gives, change nothing
 bpmnfmt format --stdin < in.bpmn > out.bpmn
 ```
 
 `check` is also the dry run: it says which files `format` would change.
 
-`order` shows the order `format` would give the flow nodes, so you can compare it with the diagram. Each process is listed, and each subprocess (including event subprocesses and transactions) is listed with its own contents indented under it, the same way they are nested in the XML. It prints to standard output and never changes a file:
+`explain` shows the order `format` gives the flow nodes, so you can compare it with the diagram. It prints one table per scope: each process, then each subprocess (event subprocesses and transactions included) right after the table it appears in. It prints to standard output and never changes a file:
 
 ```text
 order.bpmn
 Process "Order handling" (Process_Order)
-  1. Start event "Order received" (Start)
-  2. Subprocess "Ship" (Sub)
-     1. Start event (Sub_Start)
-     2. Task "Pack" (Sub_A)
-     3. End event (Sub_End)
-  3. End event "Done" (End)
+   #  Name            Type              Id
+   1  Order received  start event       Start
+   2  Ship            subprocess        Sub
+   3  Done            end event         End
+   4  On error        event subprocess  Event_Sub
+
+Subprocess "Ship" (Sub), in Process_Order
+   #  Name  Type         Id
+   1  -     start event  Sub_Start
+   2  Pack  task         Sub_A
+   3  -     end event    Sub_End
 ```
 
-The list comes from the formatted result itself, not from a separate calculation, so it is exactly what `format` writes. Sequence flows are not listed: they always keep their original order. The options below work with `order` too.
+`-` means the element has no name. The tables come from the formatted result itself, not from a separate calculation, so they show exactly what `format` writes. Sequence flows are not listed: they always keep their original order. The options below work with `explain` too.
 
 | Option | Meaning |
 |---|---|
@@ -48,7 +53,7 @@ Patterns are matched against the path relative to the folder given on the comman
 
 ## Output and exit codes
 
-Standard output carries only the formatted BPMN with `format --stdin`, or the list from `order`. Everything else goes to standard error: `Formatted <file>`, `Not formatted: <file>`, warnings and errors. With `--json`, each message is one line like:
+Standard output carries only the formatted BPMN with `format --stdin`, or the tables from `explain`. Everything else goes to standard error: `Formatted <file>`, `Not formatted: <file>`, warnings and errors. With `--json`, each message is one line like:
 
 ```json
 {"kind":"error","file":"order.bpmn","line":12,"column":5,"message":"The document is not well-formed XML: ..."}

@@ -5,23 +5,23 @@ import picocli.CommandLine.Command;
 import picocli.CommandLine.Mixin;
 
 @Command(
-    name = "order",
-    description = "List the flow nodes of BPMN files in the order formatting puts them, per process"
-        + " and subprocess, without changing anything.",
+    name = "explain",
+    description = "Show, per process and subprocess, the order formatting gives the flow nodes,"
+        + " without changing anything.",
     mixinStandardHelpOptions = true
 )
-final class OrderCommand implements Callable<Integer> {
+final class ExplainCommand implements Callable<Integer> {
     private final Main.Streams streams;
 
     @Mixin
     Inputs inputs = new Inputs();
 
-    OrderCommand(Main.Streams streams) {
+    ExplainCommand(Main.Streams streams) {
         this.streams = streams;
     }
 
     @Override
     public Integer call() {
-        return new Run(Run.Mode.ORDER, inputs, streams).execute();
+        return new Run(Run.Mode.EXPLAIN, inputs, streams).execute();
     }
 }

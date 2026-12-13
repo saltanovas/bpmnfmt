@@ -280,11 +280,11 @@ class MainTest {
     }
 
     @Test
-    void listsTheOrderPerProcessAndSubprocessWithoutChangingTheFile() throws IOException {
+    void explainsTheOrderAsOneTablePerScopeWithoutChangingTheFile() throws IOException {
         Path file = copy(FIXTURES.resolve("subprocesses/embedded-subprocesses"), "process.bpmn");
         byte[] before = Files.readAllBytes(file);
 
-        Result result = run("order", file.toString());
+        Result result = run("explain", file.toString());
 
         assertThat(result.code()).isEqualTo(Main.OK);
         assertThat(result.out()).isEqualTo(
@@ -292,18 +292,25 @@ class MainTest {
                 System.lineSeparator(),
                 file.toString(),
                 "Process (Process_Sub)",
-                "  1. Start event (Start)",
-                "  2. Subprocess \"Sub process\" (Sub)",
-                "     1. Start event (Sub_Start)",
-                "     2. Task (Sub_A)",
-                "     3. Task (Sub_B)",
-                "     4. End event (Sub_End)",
-                "  3. Task (Task_After)",
-                "  4. Event subprocess \"On error\" (Event_Sub)",
-                "     1. Start event (ESub_Start)",
-                "     2. User task (ESub_Handle)",
-                "     3. End event (ESub_End)",
-                "  5. End event (End)",
+                "   #  Name         Type              Id",
+                "   1  -            start event       Start",
+                "   2  Sub process  subprocess        Sub",
+                "   3  -            task              Task_After",
+                "   4  -            end event         End",
+                "   5  On error     event subprocess  Event_Sub",
+                "",
+                "Subprocess \"Sub process\" (Sub), in Process_Sub",
+                "   #  Name  Type         Id",
+                "   1  -     start event  Sub_Start",
+                "   2  -     task         Sub_A",
+                "   3  -     task         Sub_B",
+                "   4  -     end event    Sub_End",
+                "",
+                "Event subprocess \"On error\" (Event_Sub), in Process_Sub",
+                "   #  Name  Type         Id",
+                "   1  -     start event  ESub_Start",
+                "   2  -     user task    ESub_Handle",
+                "   3  -     end event    ESub_End",
                 ""
             )
         );
@@ -312,19 +319,20 @@ class MainTest {
     }
 
     @Test
-    void listsSeveralFilesAndStandardInput() throws IOException {
+    void explainsSeveralFilesAndStandardInput() throws IOException {
         Path first = copy(LINEAR, "a.bpmn");
         Path second = copy(LINEAR, "b.bpmn");
 
-        Result files = run("order", root.toString());
-        Result stdin = run(Files.readAllBytes(LINEAR.resolve("input.bpmn")), "order", "--stdin");
+        Result files = run("explain", root.toString());
+        Result stdin = run(Files.readAllBytes(LINEAR.resolve("input.bpmn")), "explain", "--stdin");
 
         String linear = String.join(
             System.lineSeparator(),
             "Process (Process_Linear)",
-            "  1. Start event \"Order received\" (Start)",
-            "  2. User task \"Check order\" (Task_A)",
-            "  3. Service task \"Reserve stock\" (Task_B)"
+            "   #  Name            Type          Id",
+            "   1  Order received  start event   Start",
+            "   2  Check order     user task     Task_A",
+            "   3  Reserve stock   service task  Task_B"
         );
         assertThat(files.out()).startsWith(first + System.lineSeparator() + linear)
             .contains(
@@ -335,10 +343,10 @@ class MainTest {
     }
 
     @Test
-    void listsNothingForAFileThatCannotBeFormatted() throws IOException {
+    void explainsNothingForAFileThatCannotBeFormatted() throws IOException {
         Path broken = Files.writeString(root.resolve("broken.bpmn"), "<x");
 
-        Result result = run("order", broken.toString());
+        Result result = run("explain", broken.toString());
 
         assertThat(result.code()).isEqualTo(Main.ERROR);
         assertThat(result.out()).isEmpty();

@@ -28,8 +28,8 @@ final class Run {
         FORMAT,
         /** Only report what would change. */
         CHECK,
-        /** Print the resulting order of flow nodes; change nothing. */
-        ORDER
+        /** Print the resulting order of flow nodes per scope; change nothing. */
+        EXPLAIN
     }
 
     private final Mode mode;
@@ -40,7 +40,7 @@ final class Run {
     private final Set<Path> brokenConfigurations = new HashSet<>();
     private boolean failed;
     private boolean notFormatted;
-    private int printedOrders;
+    private int explained;
 
     Run(Mode mode, Inputs inputs, Main.Streams streams) {
         this.mode = mode;
@@ -107,8 +107,8 @@ final class Run {
             if (result == null) {
                 return;
             }
-            if (mode == Mode.ORDER) {
-                printOrder(shown, result);
+            if (mode == Mode.EXPLAIN) {
+                explain(shown, result);
             } else if (mode == Mode.FORMAT) {
                 streams.out().write(result.document().toBytes());
                 streams.out().flush();
@@ -128,10 +128,10 @@ final class Run {
         }
         try {
             FormatResult result = format(file.toString(), Files.readAllBytes(file), configuration);
-            if (result != null && mode == Mode.ORDER) {
-                printOrder(file.toString(), result);
+            if (result != null && mode == Mode.EXPLAIN) {
+                explain(file.toString(), result);
             }
-            if (result == null || !result.changed() || mode == Mode.ORDER) {
+            if (result == null || !result.changed() || mode == Mode.EXPLAIN) {
                 return;
             }
             if (mode == Mode.FORMAT) {
@@ -147,15 +147,15 @@ final class Run {
     }
 
     /**
-     * Prints the order of the formatted document, separated from the previous file by a blank line.
+     * Prints the explanation of the formatted document, a blank line after the previous file's.
      */
-    private void printOrder(String shown, FormatResult result) {
-        if (printedOrders > 0) {
+    private void explain(String shown, FormatResult result) {
+        if (explained > 0) {
             streams.out().println();
         }
-        streams.out().print(shown + System.lineSeparator() + OrderListing.of(result.document()));
+        streams.out().print(shown + System.lineSeparator() + Explanation.of(result.document()));
         streams.out().flush();
-        printedOrders++;
+        explained++;
     }
 
     /** The formatted document, or {@code null} after reporting why there is none. */
