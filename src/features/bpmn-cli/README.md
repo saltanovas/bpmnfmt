@@ -39,7 +39,7 @@ Subprocess "Ship" (Sub), in Process_Order
    3  -     end event    Sub_End
 ```
 
-`layout` lays out the diagram: shapes left to right in the order the process runs, arrows as Camunda Modeler draws them. It changes only coordinates, never the process, and is independent of `format`: run both to get both. Files it can't lay out yet, such as ones with pools or subprocesses, are refused with an error and left as they were; see [bpmn-layout](../bpmn-layout/README.md). There is no check mode for layout yet.
+`layout` lays out the diagram: shapes left to right in the order the process runs, arrows as Camunda Modeler draws them. It changes only coordinates, never the process, and is independent of `format`: run both to get both. Files it can't lay out yet, such as ones with collapsed subprocesses or lanes inside lanes, are refused with an error and left as they were; see [bpmn-layout](../bpmn-layout/README.md). There is no check mode for layout yet.
 
 `-` means the element has no name. The tables come from the formatted result itself, not from a separate calculation, so they show exactly what `format` writes. Sequence flows are not listed: they always keep their original order. The options below work with `explain` too.
 
