@@ -19,6 +19,7 @@ These rules apply to every change made by an AI agent. [ARCHITECTURE.md](ARCHITE
 - **Fail fast and loudly.** If something can't happen, is very rare, or isn't worth handling, don't add a default value, a fallback or a silent skip. Throw an exception that says what's wrong. Simple code matters more than graceful handling of cases that shouldn't occur. A user's BPMN file is different: problems in it are expected, so refuse the file or warn with a clear message.
 - **Few dependencies.** Prefer well-known libraries. No frameworks such as Spring.
 - **BPMN files are untrusted.** Never run scripts from them, and never send their content to outside services.
+- **Name booleans as questions.** Every boolean variable, parameter, field and record component starts with `is`, `has`, `can`, `should` or `must`. Checkstyle enforces it.
 - **Cross-platform.** Use `Path` and `Files`, pass program arguments as a list, and handle Windows line endings, byte order marks and non-English text.
 
 ## Before you finish

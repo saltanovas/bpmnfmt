@@ -41,7 +41,7 @@ Most of these come in Iteration 9. See [open questions and limitations](../../..
 ```java
 BpmnDocument document = BpmnDocument.read(Files.readAllBytes(path));
 LayoutResult result = new BpmnLayout(LayoutOptions.defaults()).layout(document);
-if (result.changed()) {
+if (result.isChanged()) {
     Files.write(path, result.document().toBytes());
 }
 ```

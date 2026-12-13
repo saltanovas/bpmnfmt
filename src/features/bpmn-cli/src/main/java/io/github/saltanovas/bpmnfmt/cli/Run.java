@@ -38,7 +38,7 @@ final class Run {
     }
 
     /** What the command made of a document. */
-    private record Outcome(BpmnDocument document, boolean changed) {}
+    private record Outcome(BpmnDocument document, boolean isChanged) {}
 
     private final Mode mode;
     private final Inputs inputs;
@@ -46,15 +46,15 @@ final class Run {
     private final Reporter reporter;
     private final Map<Path, Configuration> configurations = new HashMap<>();
     private final Set<Path> brokenConfigurations = new HashSet<>();
-    private boolean failed;
-    private boolean notFormatted;
+    private boolean hasFailed;
+    private boolean hasUnformatted;
     private int explained;
 
     Run(Mode mode, Inputs inputs, Main.Streams streams) {
         this.mode = mode;
         this.inputs = inputs;
         this.streams = streams;
-        this.reporter = new Reporter(streams.err(), inputs.json);
+        this.reporter = new Reporter(streams.err(), inputs.isJson);
     }
 
     int execute() {
@@ -70,27 +70,27 @@ final class Run {
                 return Main.ERROR;
             }
         }
-        if (inputs.stdin) {
+        if (inputs.isStdin) {
             standardInput(explicit);
         } else {
             for (Path file : FileFinder.find(inputs.paths, inputs.include, inputs.exclude)) {
                 file(file, explicit);
             }
         }
-        if (failed) {
+        if (hasFailed) {
             return Main.ERROR;
         }
-        return notFormatted ? Main.NOT_FORMATTED : Main.OK;
+        return hasUnformatted ? Main.NOT_FORMATTED : Main.OK;
     }
 
     private @Nullable String usageError() {
-        if (inputs.stdin && !inputs.paths.isEmpty()) {
+        if (inputs.isStdin && !inputs.paths.isEmpty()) {
             return "Pass either --stdin or paths, not both";
         }
-        if (!inputs.stdin && inputs.paths.isEmpty()) {
+        if (!inputs.isStdin && inputs.paths.isEmpty()) {
             return "Nothing to do: pass BPMN files or folders, or --stdin";
         }
-        if (!inputs.stdin && inputs.stdinFilepath != null) {
+        if (!inputs.isStdin && inputs.stdinFilepath != null) {
             return "--stdin-filepath only applies together with --stdin";
         }
         for (Path path : inputs.paths) {
@@ -120,9 +120,9 @@ final class Run {
             } else if (mode == Mode.FORMAT || mode == Mode.LAYOUT) {
                 streams.out().write(result.document().toBytes());
                 streams.out().flush();
-            } else if (result.changed()) {
+            } else if (result.isChanged()) {
                 reporter.unformatted(shown);
-                notFormatted = true;
+                hasUnformatted = true;
             }
         } catch (IOException e) {
             fail(shown, e);
@@ -139,7 +139,7 @@ final class Run {
             if (result != null && mode == Mode.EXPLAIN) {
                 explain(file.toString(), result);
             }
-            if (result == null || !result.changed() || mode == Mode.EXPLAIN) {
+            if (result == null || !result.isChanged() || mode == Mode.EXPLAIN) {
                 return;
             }
             if (mode == Mode.FORMAT || mode == Mode.LAYOUT) {
@@ -151,7 +151,7 @@ final class Run {
                 }
             } else {
                 reporter.unformatted(file.toString());
-                notFormatted = true;
+                hasUnformatted = true;
             }
         } catch (IOException | UncheckedIOException e) {
             fail(file.toString(), e);
@@ -178,16 +178,16 @@ final class Run {
             BpmnDocument document = BpmnDocument.read(bytes);
             if (mode == Mode.LAYOUT) {
                 LayoutResult result = new BpmnLayout(configuration.layout()).layout(document);
-                return new Outcome(result.document(), result.changed());
+                return new Outcome(result.document(), result.isChanged());
             }
             FormatResult result = new BpmnFormatter(configuration.format()).format(document);
             result.warnings().forEach(warning -> reporter.warning(file, warning));
-            return new Outcome(result.document(), result.changed());
+            return new Outcome(result.document(), result.isChanged());
         } catch (BpmnDocumentException e) {
-            failed = true;
+            hasFailed = true;
             reporter.error(file, e.line(), e.column(), e.reason());
         } catch (BpmnFormatException e) {
-            failed = true;
+            hasFailed = true;
             reporter.error(
                 file,
                 OptionalInt.empty(),
@@ -195,7 +195,7 @@ final class Run {
                 e.getMessage() + ". The file was left unchanged; please report this."
             );
         } catch (BpmnLayoutException e) {
-            failed = true;
+            hasFailed = true;
             String message = Objects.requireNonNull(e.getMessage());
             reporter.error(
                 file,
@@ -219,7 +219,7 @@ final class Run {
     private @Nullable Configuration configuration(Path file) {
         Path key = file.toAbsolutePath().normalize();
         if (brokenConfigurations.contains(key)) {
-            failed = true;
+            hasFailed = true;
             return null;
         }
         Configuration known = configurations.get(key);
@@ -232,7 +232,7 @@ final class Run {
             return read;
         } catch (ConfigurationException e) {
             brokenConfigurations.add(key);
-            failed = true;
+            hasFailed = true;
             reporter.error(e.file().toString(), e.line(), OptionalInt.empty(), e.reason());
             return null;
         } catch (UncheckedIOException e) {
@@ -244,7 +244,7 @@ final class Run {
 
     /** Reports a file that could not be read or written. */
     private void fail(String file, Exception e) {
-        failed = true;
+        hasFailed = true;
         Throwable cause = e instanceof UncheckedIOException unchecked
             ? Objects.requireNonNull(unchecked.getCause())
             : e;

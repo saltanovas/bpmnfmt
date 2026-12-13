@@ -164,8 +164,8 @@ class BpmnFormatterTest {
         );
         FormatResult second = DEFAULT.format(first.document());
 
-        assertThat(first.changed()).isTrue();
-        assertThat(second.changed()).isFalse();
+        assertThat(first.isChanged()).isTrue();
+        assertThat(second.isChanged()).isFalse();
         assertThat(first.warnings()).isEmpty();
     }
 
@@ -182,7 +182,7 @@ class BpmnFormatterTest {
 
         FormatResult result = DEFAULT.format(BpmnDocument.read(bytes(input)));
 
-        assertThat(result.changed()).isFalse();
+        assertThat(result.isChanged()).isFalse();
         assertThat(result.warnings()).singleElement().asString().contains("Process", "ad-hoc");
     }
 

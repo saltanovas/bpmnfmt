@@ -28,7 +28,7 @@ Everything else stays byte for byte as it was: attribute order, quoting, escapin
 BpmnDocument document = BpmnDocument.read(Files.readAllBytes(path));
 BpmnFormatter formatter = new BpmnFormatter(FormatOptions.defaults());
 FormatResult result = formatter.format(document);
-if (result.changed()) {
+if (result.isChanged()) {
     Files.write(path, result.document().toBytes());
 }
 ```

@@ -53,23 +53,23 @@ final class XmlIndentation {
                 Frame frame = open.peek();
                 switch (event) {
                     case XMLStreamConstants.START_ELEMENT -> {
-                        boolean inherited = frame != null && frame.preserve;
-                        boolean preserve = inherited
-                                           || "preserve".equals(
-                                               reader.getAttributeValue(
-                                                   XMLConstants.XML_NS_URI,
-                                                   "space"
-                                               )
-                                           );
+                        boolean isInherited = frame != null && frame.shouldPreserve;
+                        boolean shouldPreserve = isInherited
+                                                 || "preserve".equals(
+                                                     reader.getAttributeValue(
+                                                         XMLConstants.XML_NS_URI,
+                                                         "space"
+                                                     )
+                                                 );
                         if (frame != null) {
                             frame.markup(open.size());
                         }
-                        open.push(new Frame(preserve));
+                        open.push(new Frame(shouldPreserve));
                     }
                     case XMLStreamConstants.END_ELEMENT -> {
                         Frame closed = open.pop();
                         closed.close(open.size());
-                        if (closed.hasMarkup && !closed.hasText && !closed.preserve) {
+                        if (closed.hasMarkup && !closed.hasText && !closed.shouldPreserve) {
                             runs.addAll(closed.runs);
                         }
                     }
@@ -149,15 +149,15 @@ final class XmlIndentation {
 
     /** An open element and the whitespace found among its children so far. */
     private static final class Frame {
-        final boolean preserve;
+        final boolean shouldPreserve;
         final List<Run> runs = new ArrayList<>();
         boolean hasMarkup;
         boolean hasText;
         int pendingStart = -1;
         int pendingEnd = -1;
 
-        Frame(boolean preserve) {
-            this.preserve = preserve;
+        Frame(boolean shouldPreserve) {
+            this.shouldPreserve = shouldPreserve;
         }
 
         /** Whitespace, possibly reported in several pieces. */

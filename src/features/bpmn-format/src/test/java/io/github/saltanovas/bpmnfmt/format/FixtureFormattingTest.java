@@ -46,7 +46,7 @@ class FixtureFormattingTest {
         FormatResult once = format(Fixtures.read(fixture));
         FormatResult twice = format(once.document());
 
-        assertThat(twice.changed()).isFalse();
+        assertThat(twice.isChanged()).isFalse();
         assertThat(twice.document().toBytes()).isEqualTo(once.document().toBytes());
     }
 

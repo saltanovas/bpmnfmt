@@ -74,7 +74,7 @@ final class FlowElementReordering {
     }
 
     private String render(Region region) {
-        List<Chunk> ordered = region.safe() ? reorder(region) : region.chunks();
+        List<Chunk> ordered = region.isSafe() ? reorder(region) : region.chunks();
         StringBuilder result = new StringBuilder(region.end() - region.start());
         for (Chunk chunk : ordered) {
             result.append(
@@ -116,8 +116,8 @@ final class FlowElementReordering {
             return Optional.empty();
         }
         List<SourceSpan> spans = ids.stream().map(this::span).toList();
-        boolean safe = TextChunks.separatedOnlyByWhitespaceAndComments(text, spans);
-        if (!safe) {
+        boolean isSafe = TextChunks.separatedOnlyByWhitespaceAndComments(text, spans);
+        if (!isSafe) {
             warnings.add(
                 "Scope " + scope.id() + " was not reordered: it contains flow elements that"
                     + " cannot be ordered, such as an ad-hoc subprocess"
@@ -129,7 +129,7 @@ final class FlowElementReordering {
             chunks.add(new Chunk(ids.get(i), boundaries.get(i), boundaries.get(i + 1)));
         }
         return Optional
-            .of(new Region(scope, boundaries.get(0), boundaries.get(spans.size()), chunks, safe));
+            .of(new Region(scope, boundaries.get(0), boundaries.get(spans.size()), chunks, isSafe));
     }
 
     private SourceSpan span(String id) {
@@ -139,5 +139,5 @@ final class FlowElementReordering {
 
     private record Chunk(String id, int start, int end) {}
 
-    private record Region(Scope scope, int start, int end, List<Chunk> chunks, boolean safe) {}
+    private record Region(Scope scope, int start, int end, List<Chunk> chunks, boolean isSafe) {}
 }

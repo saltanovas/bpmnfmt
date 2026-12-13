@@ -32,14 +32,14 @@ final class Routes {
      */
     static Optional<List<Point>> modelerStyle(
         Box source,
-        boolean sourceIsGateway,
+        boolean isSourceGateway,
         Box target,
         Collection<Box> others
     ) {
         if (target.x() < source.x() + source.width()) {
             return Optional.empty();
         }
-        List<Point> route = route(source, sourceIsGateway, target);
+        List<Point> route = route(source, isSourceGateway, target);
         for (int i = 1; i < route.size(); i++) {
             for (Box other : others) {
                 if (crosses(route.get(i - 1), route.get(i), other)) {
@@ -50,7 +50,7 @@ final class Routes {
         return Optional.of(route);
     }
 
-    private static List<Point> route(Box source, boolean sourceIsGateway, Box target) {
+    private static List<Point> route(Box source, boolean isSourceGateway, Box target) {
         double sourceRight = source.x() + source.width();
         double rise = target.centerY() - source.centerY();
         if (rise == 0) {
@@ -59,7 +59,7 @@ final class Routes {
                 new Point(target.x(), target.centerY())
             );
         }
-        if (sourceIsGateway) {
+        if (isSourceGateway) {
             double corner = rise < 0 ? source.y() : source.y() + source.height();
             return List.of(
                 new Point(source.centerX(), corner),

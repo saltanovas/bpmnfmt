@@ -7,7 +7,7 @@ import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
  *
  * @param document
  *            the laid-out document, already read back and checked
- * @param changed
+ * @param isChanged
  *            whether its bytes differ from the input's
  */
-public record LayoutResult(BpmnDocument document, boolean changed) {}
+public record LayoutResult(BpmnDocument document, boolean isChanged) {}

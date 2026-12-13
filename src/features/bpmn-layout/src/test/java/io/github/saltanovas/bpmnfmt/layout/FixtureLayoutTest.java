@@ -74,7 +74,7 @@ class FixtureLayoutTest {
         LayoutResult once = layout(Fixtures.read(fixture));
         LayoutResult twice = layout(once.document());
 
-        assertThat(twice.changed()).isFalse();
+        assertThat(twice.isChanged()).isFalse();
         assertThat(twice.document().toBytes()).isEqualTo(once.document().toBytes());
     }
 
@@ -185,11 +185,11 @@ class FixtureLayoutTest {
     }
 
     private static boolean onBorder(Point point, Box box) {
-        boolean insideX = point.x() >= box.x() && point.x() <= box.x() + box.width();
-        boolean insideY = point.y() >= box.y() && point.y() <= box.y() + box.height();
-        boolean onVertical = point.x() == box.x() || point.x() == box.x() + box.width();
-        boolean onHorizontal = point.y() == box.y() || point.y() == box.y() + box.height();
-        return insideX && insideY && (onVertical || onHorizontal);
+        boolean isInsideX = point.x() >= box.x() && point.x() <= box.x() + box.width();
+        boolean isInsideY = point.y() >= box.y() && point.y() <= box.y() + box.height();
+        boolean isOnVertical = point.x() == box.x() || point.x() == box.x() + box.width();
+        boolean isOnHorizontal = point.y() == box.y() || point.y() == box.y() + box.height();
+        return isInsideX && isInsideY && (isOnVertical || isOnHorizontal);
     }
 
     private static Point corner(BpmnDocument document, List<String> nodes) {

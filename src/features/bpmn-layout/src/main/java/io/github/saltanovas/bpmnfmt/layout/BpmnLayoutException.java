@@ -13,11 +13,11 @@ import org.jspecify.annotations.Nullable;
 public final class BpmnLayoutException extends RuntimeException {
     private static final long serialVersionUID = 1L;
 
-    private final boolean unsupported;
+    private final boolean isUnsupported;
 
-    private BpmnLayoutException(String message, boolean unsupported, @Nullable Throwable cause) {
+    private BpmnLayoutException(String message, boolean isUnsupported, @Nullable Throwable cause) {
         super(message, cause);
-        this.unsupported = unsupported;
+        this.isUnsupported = isUnsupported;
     }
 
     static BpmnLayoutException unsupported(String reason) {
@@ -30,6 +30,6 @@ public final class BpmnLayoutException extends RuntimeException {
 
     /** Whether the document uses something layout doesn't support yet. */
     public boolean isUnsupported() {
-        return unsupported;
+        return isUnsupported;
     }
 }

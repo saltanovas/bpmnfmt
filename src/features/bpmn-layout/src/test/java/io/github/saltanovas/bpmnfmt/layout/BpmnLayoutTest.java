@@ -131,7 +131,7 @@ class BpmnLayoutTest {
     void reportsAnUnchangedDocumentAsUnchanged() {
         BpmnDocument once = layout(LINEAR, LayoutOptions.defaults());
 
-        assertThat(new BpmnLayout(LayoutOptions.defaults()).layout(once).changed()).isFalse();
+        assertThat(new BpmnLayout(LayoutOptions.defaults()).layout(once).isChanged()).isFalse();
     }
 
     @Test

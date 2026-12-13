@@ -40,5 +40,17 @@
     <module name="RecordComponentName"/>
     <module name="ClassTypeParameterName"/>
     <module name="MethodTypeParameterName"/>
+
+    <!-- A boolean's name says what it asks: isChanged, hasLabel, canWrite. Constants are exempt. -->
+    <module name="MatchXpath">
+      <property name="id" value="BooleanNamePrefix"/>
+      <property name="query"
+          value="//*[self::VARIABLE_DEF or self::PARAMETER_DEF or self::RECORD_COMPONENT_DEF]
+              [TYPE/LITERAL_BOOLEAN or TYPE/IDENT[@text='Boolean']]
+              [not(MODIFIERS[LITERAL_STATIC and FINAL])]
+              /IDENT[not(matches(@text, '^(is|has|can|should|must)[A-Z]'))]"/>
+      <message key="matchxpath.match"
+          value="Boolean names must start with is, has, can, should or must."/>
+    </module>
   </module>
 </module>

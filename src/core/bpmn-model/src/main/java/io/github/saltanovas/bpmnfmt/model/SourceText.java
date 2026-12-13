@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
  * Only UTF-8 is supported, with or without a byte order mark. Camunda Modeler always writes UTF-8,
  * and supporting a single encoding keeps the byte-exact round trip simple to guarantee.
  */
-record SourceText(String text, boolean byteOrderMark) {
+record SourceText(String text, boolean hasByteOrderMark) {
     private static final byte[] UTF8_BOM = {(byte) 0xEF, (byte) 0xBB, (byte) 0xBF};
     private static final Pattern DECLARED_ENCODING = Pattern
         .compile("\\A<\\?xml[^>]*?\\sencoding\\s*=\\s*[\"']([^\"']+)[\"']");
@@ -29,8 +29,8 @@ record SourceText(String text, boolean byteOrderMark) {
                 "UTF-16 and UTF-32 documents are not supported; use UTF-8"
             );
         }
-        boolean bom = startsWithUtf8Bom(bytes);
-        int offset = bom ? UTF8_BOM.length : 0;
+        boolean hasBom = startsWithUtf8Bom(bytes);
+        int offset = hasBom ? UTF8_BOM.length : 0;
         String text;
         try {
             text = StandardCharsets.UTF_8.newDecoder()
@@ -48,12 +48,12 @@ record SourceText(String text, boolean byteOrderMark) {
                     + "\"; only UTF-8 is supported"
             );
         }
-        return new SourceText(text, bom);
+        return new SourceText(text, hasBom);
     }
 
     byte[] encode() {
         byte[] body = text.getBytes(StandardCharsets.UTF_8);
-        if (!byteOrderMark) {
+        if (!hasByteOrderMark) {
             return body;
         }
         byte[] result = new byte[UTF8_BOM.length + body.length];

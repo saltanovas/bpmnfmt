@@ -49,7 +49,7 @@ To get the same formatting while you type, import that file into Eclipse, or int
 
 **Other checks** run during the build, and any problem fails it:
 
-- **Checkstyle** ([`config/checkstyle.xml`](config/checkstyle.xml)) checks things a formatter can't fix, such as naming and `import x.*`.
+- **Checkstyle** ([`config/checkstyle.xml`](config/checkstyle.xml)) checks things a formatter can't fix, such as naming and `import x.*`. Boolean variables, parameters, fields and record components must start with `is`, `has`, `can`, `should` or `must`, as in `isChanged` or `hasByteOrderMark`. Constants are exempt.
 - **Error Prone** catches common Java bugs.
 - **NullAway** catches possible null pointer errors. Every package needs `@NullMarked` in its `package-info.java` for this to work.
 

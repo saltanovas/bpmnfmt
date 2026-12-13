@@ -22,15 +22,15 @@ final class Reporter {
     private static final JsonMapper JSON = JsonMapper.shared();
 
     private final PrintStream err;
-    private final boolean json;
+    private final boolean isJson;
 
-    Reporter(PrintStream err, boolean json) {
+    Reporter(PrintStream err, boolean isJson) {
         this.err = err;
-        this.json = json;
+        this.isJson = isJson;
     }
 
     void formatted(String file) {
-        if (json) {
+        if (isJson) {
             write(Map.of("kind", "formatted", "file", file));
         } else {
             err.println("Formatted " + file);
@@ -38,7 +38,7 @@ final class Reporter {
     }
 
     void laidOut(String file) {
-        if (json) {
+        if (isJson) {
             write(Map.of("kind", "laidOut", "file", file));
         } else {
             err.println("Laid out " + file);
@@ -46,7 +46,7 @@ final class Reporter {
     }
 
     void unformatted(String file) {
-        if (json) {
+        if (isJson) {
             write(Map.of("kind", "unformatted", "file", file));
         } else {
             err.println("Not formatted: " + file);
@@ -54,7 +54,7 @@ final class Reporter {
     }
 
     void warning(String file, String message) {
-        if (json) {
+        if (isJson) {
             write(Map.of("kind", "warning", "file", file, "message", message));
         } else {
             err.println("Warning: " + file + ": " + message);
@@ -63,7 +63,7 @@ final class Reporter {
 
     /** A problem with no particular file, such as a wrong command line. */
     void error(String message) {
-        if (json) {
+        if (isJson) {
             write(Map.of("kind", "error", "message", message));
         } else {
             err.println("Error: " + message);
@@ -72,7 +72,7 @@ final class Reporter {
 
     /** A problem in a file, at a position where known. */
     void error(String file, OptionalInt line, OptionalInt column, String reason) {
-        if (!json) {
+        if (!isJson) {
             String position = "";
             if (line.isPresent()) {
                 position = ":" + line.getAsInt();

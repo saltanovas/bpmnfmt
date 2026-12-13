@@ -20,7 +20,7 @@ final class Inputs {
         names = "--stdin",
         description = "Read one BPMN document from standard input instead of files."
     )
-    boolean stdin;
+    boolean isStdin;
 
     @Option(
         names = "--stdin-filepath",
@@ -59,5 +59,5 @@ final class Inputs {
         names = "--json",
         description = "Write messages to standard error as JSON, one object per line."
     )
-    boolean json;
+    boolean isJson;
 }

@@ -67,7 +67,7 @@ public final class BpmnDocument {
      *             if the text cannot be processed safely
      */
     public BpmnDocument withText(String text) {
-        return read(new SourceText(text, source.byteOrderMark()).encode());
+        return read(new SourceText(text, source.hasByteOrderMark()).encode());
     }
 
     /** The decoded text, without a byte order mark. */

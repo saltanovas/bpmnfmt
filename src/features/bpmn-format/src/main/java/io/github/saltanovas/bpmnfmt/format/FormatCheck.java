@@ -82,9 +82,13 @@ final class FormatCheck {
         ) {
             throw mismatch(here, "element name, namespaces or attributes changed");
         }
-        boolean ignoreWhitespace = before.isElementOnly();
-        List<Node> left = ignoreWhitespace ? withoutWhitespace(before.children) : before.children;
-        List<Node> right = ignoreWhitespace ? withoutWhitespace(after.children) : after.children;
+        boolean shouldIgnoreWhitespace = before.isElementOnly();
+        List<Node> left = shouldIgnoreWhitespace
+            ? withoutWhitespace(before.children)
+            : before.children;
+        List<Node> right = shouldIgnoreWhitespace
+            ? withoutWhitespace(after.children)
+            : after.children;
         if (before.isScope()) {
             compareScope(left, right, here);
         } else if (before.isPlane()) {
@@ -287,9 +291,9 @@ final class FormatCheck {
 
     private interface Node {}
 
-    private record Text(String text, boolean cdata) implements Node {
+    private record Text(String text, boolean isCdata) implements Node {
         boolean isWhitespace() {
-            return !cdata && XmlText.isWhitespace(text);
+            return !isCdata && XmlText.isWhitespace(text);
         }
     }
 
@@ -300,7 +304,7 @@ final class FormatCheck {
     private record Declaration(
         @Nullable String version,
         @Nullable String encoding,
-        @Nullable Boolean standalone
+        @Nullable Boolean isStandalone
     ) implements Node {}
 
     private static final class Element implements Node {
@@ -316,16 +320,16 @@ final class FormatCheck {
         }
 
         /** Appends text, merging it with directly preceding text of the same kind. */
-        void text(String value, boolean cdata) {
+        void text(String value, boolean isCdata) {
             int last = children.size() - 1;
             if (
                 last >= 0
                 && children.get(last) instanceof Text previous
-                && previous.cdata() == cdata
+                && previous.isCdata() == isCdata
             ) {
-                children.set(last, new Text(previous.text() + value, cdata));
+                children.set(last, new Text(previous.text() + value, isCdata));
             } else {
-                children.add(new Text(value, cdata));
+                children.add(new Text(value, isCdata));
             }
         }
 
@@ -341,14 +345,14 @@ final class FormatCheck {
         }
 
         boolean isElementOnly() {
-            boolean markup = false;
+            boolean isMarkup = false;
             for (Node child : children) {
                 if (child instanceof Text text && !text.isWhitespace()) {
                     return false;
                 }
-                markup |= !(child instanceof Text);
+                isMarkup |= !(child instanceof Text);
             }
-            return markup;
+            return isMarkup;
         }
 
         boolean isScope() {
