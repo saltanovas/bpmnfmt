@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 
 /** Diagram shapes and edges follow the order of the elements they draw. */
 class DiagramOrderingTest {
+    private static final BpmnFormatter FORMATTER = new BpmnFormatter(FormatOptions.defaults());
     private static final String HEADER = """
         <?xml version="1.0" encoding="UTF-8"?>
         <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" \
@@ -70,7 +71,7 @@ class DiagramOrderingTest {
             """;
         String input = HEADER + END + loose + START + A + F1 + F2 + FOOTER;
 
-        FormatResult result = BpmnFormatter.format(read(input), FormatOptions.defaults());
+        FormatResult result = FORMATTER.format(read(input));
 
         assertThat(text(result)).isEqualTo(input);
         assertThat(result.warnings()).singleElement().asString().contains("Diagram Process");
@@ -92,7 +93,7 @@ class DiagramOrderingTest {
     }
 
     private static String format(String input) {
-        return text(BpmnFormatter.format(read(input), FormatOptions.defaults()));
+        return text(FORMATTER.format(read(input)));
     }
 
     private static BpmnDocument read(String input) {

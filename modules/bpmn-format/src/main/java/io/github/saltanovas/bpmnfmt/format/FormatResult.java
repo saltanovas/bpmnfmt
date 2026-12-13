@@ -4,7 +4,7 @@ import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
 import java.util.List;
 
 /**
- * The outcome of {@link BpmnFormatter#format}.
+ * The outcome of {@link BpmnFormatter#format(io.github.saltanovas.bpmnfmt.model.BpmnDocument)}.
  *
  * @param document
  *            the formatted document, already read back and checked

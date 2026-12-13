@@ -4,6 +4,7 @@ import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
 import io.github.saltanovas.bpmnfmt.model.BpmnDocumentException;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 /**
@@ -23,7 +24,12 @@ import java.util.stream.Stream;
  * {@link BpmnDocument} before it is returned. Formatting a formatted document changes nothing.
  */
 public final class BpmnFormatter {
-    private BpmnFormatter() {}
+    private final FormatOptions options;
+
+    /** A formatter that formats every document with the same options. */
+    public BpmnFormatter(FormatOptions options) {
+        this.options = Objects.requireNonNull(options, "options");
+    }
 
     /**
      * Formats a document. Nothing is written anywhere; the caller decides what to do with the
@@ -32,7 +38,7 @@ public final class BpmnFormatter {
      * @throws BpmnFormatException
      *             if the result fails the safety check; the input is unaffected
      */
-    public static FormatResult format(BpmnDocument document, FormatOptions options) {
+    public FormatResult format(BpmnDocument document) {
         FlowElementReordering.Result reordered = FlowElementReordering.apply(document);
         DiagramOrdering.Result diagrams = DiagramOrdering.apply(reordered.text());
         String text = XmlIndentation.apply(diagrams.text(), options);

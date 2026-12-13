@@ -12,6 +12,8 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
 class BpmnFormatterTest {
+    private static final BpmnFormatter DEFAULT = new BpmnFormatter(FormatOptions.defaults());
+
     private static final Pattern ID = Pattern.compile("<bpmn:(?!sequenceFlow)\\w+ id=\"([^\"]+)\"");
 
     @Test
@@ -146,9 +148,7 @@ class BpmnFormatterTest {
         input[2] = (byte) 0xBF;
         System.arraycopy(body, 0, input, 3, body.length);
 
-        byte[] output = BpmnFormatter.format(BpmnDocument.read(input), FormatOptions.defaults())
-            .document()
-            .toBytes();
+        byte[] output = DEFAULT.format(BpmnDocument.read(input)).document().toBytes();
 
         assertThat(output).startsWith((byte) 0xEF, (byte) 0xBB, (byte) 0xBF);
         String text = new String(output, 3, output.length - 3, StandardCharsets.UTF_8);
@@ -158,12 +158,11 @@ class BpmnFormatterTest {
 
     @Test
     void reportsWhetherAnythingChanged() {
-        FormatResult first = BpmnFormatter.format(
+        FormatResult first = DEFAULT.format(
             BpmnDocument
-                .read(bytes(process("<bpmn:task id=\"A\" />\n<bpmn:startEvent id=\"Start\" />\n"))),
-            FormatOptions.defaults()
+                .read(bytes(process("<bpmn:task id=\"A\" />\n<bpmn:startEvent id=\"Start\" />\n")))
         );
-        FormatResult second = BpmnFormatter.format(first.document(), FormatOptions.defaults());
+        FormatResult second = DEFAULT.format(first.document());
 
         assertThat(first.changed()).isTrue();
         assertThat(second.changed()).isFalse();
@@ -181,8 +180,7 @@ class BpmnFormatterTest {
                 <bpmn:sequenceFlow id="F1" sourceRef="Start" targetRef="B" />
             """);
 
-        FormatResult result = BpmnFormatter
-            .format(BpmnDocument.read(bytes(input)), FormatOptions.defaults());
+        FormatResult result = DEFAULT.format(BpmnDocument.read(bytes(input)));
 
         assertThat(result.changed()).isFalse();
         assertThat(result.warnings()).singleElement().asString().contains("Process", "ad-hoc");
@@ -209,7 +207,7 @@ class BpmnFormatterTest {
     }
 
     private static String format(String xml, FormatOptions options) {
-        return BpmnFormatter.format(BpmnDocument.read(bytes(xml)), options).document().text();
+        return new BpmnFormatter(options).format(BpmnDocument.read(bytes(xml))).document().text();
     }
 
     private static byte[] bytes(String xml) {

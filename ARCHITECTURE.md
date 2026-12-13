@@ -188,6 +188,11 @@ Unlike XML formatting, this operation intentionally modifies BPMN Diagram Interc
 - Label positioning.
 - Subprocess and swimlane resizing.
 - Appropriate handling of loops and backward connections.
+- Connections attach where Camunda Modeler would draw them (decided 13 December 2026):
+  - a gateway's branches to targets above or below it leave from the gateway's top or bottom corner, then turn towards the target;
+  - a connection from a source below (or above) its target enters the target from the bottom (or top), not from the left.
+
+  ELK places the shapes; these attachment rules are applied on top of its routing.
 
 ### Configuration
 

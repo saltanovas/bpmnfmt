@@ -19,14 +19,15 @@ Everything else stays byte for byte as it was: attribute order, quoting, escapin
 
 | Type | Purpose |
 |---|---|
-| `BpmnFormatter` | Entry point. `BpmnFormatter.format(document, options)` returns the result. |
+| `BpmnFormatter` | Entry point. Create one with its options, then call `format(document)` for each file. |
 | `FormatOptions` | Settings. For now only the indentation size (default 2, as Camunda Modeler writes). |
 | `FormatResult` | The formatted document, whether anything changed, and warnings about parts left as they were. |
 | `BpmnFormatException` | The result failed the safety check. This means a bug in bpmnfmt; the input is unaffected. |
 
 ```java
 BpmnDocument document = BpmnDocument.read(Files.readAllBytes(path));
-FormatResult result = BpmnFormatter.format(document, FormatOptions.defaults());
+BpmnFormatter formatter = new BpmnFormatter(FormatOptions.defaults());
+FormatResult result = formatter.format(document);
 if (result.changed()) {
     Files.write(path, result.document().toBytes());
 }
