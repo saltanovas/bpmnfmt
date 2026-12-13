@@ -93,7 +93,7 @@ final class Run {
     private void standardInput(@Nullable Configuration explicit) {
         // Without a location, the document is treated as if it were in the working directory.
         Path location = inputs.stdinFilepath == null ? Path.of("stdin.bpmn") : inputs.stdinFilepath;
-        Path shown = inputs.stdinFilepath == null ? Path.of("<stdin>") : inputs.stdinFilepath;
+        String shown = inputs.stdinFilepath == null ? "<stdin>" : inputs.stdinFilepath.toString();
         Configuration configuration = explicit == null ? discovered(location) : explicit;
         if (configuration == null) {
             return;
@@ -122,24 +122,24 @@ final class Run {
             return;
         }
         try {
-            FormatResult result = format(file, Files.readAllBytes(file), configuration);
+            FormatResult result = format(file.toString(), Files.readAllBytes(file), configuration);
             if (result == null || !result.changed()) {
                 return;
             }
             if (mode == Mode.FORMAT) {
                 SafeFiles.replace(file, result.document().toBytes());
-                reporter.formatted(file);
+                reporter.formatted(file.toString());
             } else {
-                reporter.unformatted(file);
+                reporter.unformatted(file.toString());
                 notFormatted = true;
             }
         } catch (IOException | UncheckedIOException e) {
-            fail(file, e);
+            fail(file.toString(), e);
         }
     }
 
     /** The formatted document, or {@code null} after reporting why there is none. */
-    private @Nullable FormatResult format(Path file, byte[] bytes, Configuration configuration) {
+    private @Nullable FormatResult format(String file, byte[] bytes, Configuration configuration) {
         try {
             FormatResult result = new BpmnFormatter(configuration.format())
                 .format(BpmnDocument.read(bytes));
@@ -184,17 +184,17 @@ final class Run {
         } catch (ConfigurationException e) {
             brokenConfigurations.add(key);
             failed = true;
-            reporter.error(e.file(), e.line(), OptionalInt.empty(), e.reason());
+            reporter.error(e.file().toString(), e.line(), OptionalInt.empty(), e.reason());
             return null;
         } catch (UncheckedIOException e) {
             brokenConfigurations.add(key);
-            fail(file, e);
+            fail(file.toString(), e);
             return null;
         }
     }
 
     /** Reports a file that could not be read or written. */
-    private void fail(Path file, Exception e) {
+    private void fail(String file, Exception e) {
         failed = true;
         Throwable cause = e instanceof UncheckedIOException unchecked
             ? Objects.requireNonNull(unchecked.getCause())

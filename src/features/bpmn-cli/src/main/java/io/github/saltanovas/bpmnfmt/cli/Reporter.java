@@ -1,7 +1,6 @@
 package io.github.saltanovas.bpmnfmt.cli;
 
 import java.io.PrintStream;
-import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.OptionalInt;
@@ -14,6 +13,10 @@ import tools.jackson.databind.json.JsonMapper;
  * A JSON message has a {@code kind} ({@code formatted}, {@code unformatted}, {@code warning} or
  * {@code error}), the {@code file} it is about if any, a {@code line} and {@code column} where
  * known, and a {@code message} for warnings and errors.
+ *
+ * <p>
+ * Files are given as names to show, because standard input has no path ({@code <stdin>} is not a
+ * valid path on Windows).
  */
 final class Reporter {
     private static final JsonMapper JSON = JsonMapper.shared();
@@ -26,25 +29,25 @@ final class Reporter {
         this.json = json;
     }
 
-    void formatted(Path file) {
+    void formatted(String file) {
         if (json) {
-            write(Map.of("kind", "formatted", "file", file.toString()));
+            write(Map.of("kind", "formatted", "file", file));
         } else {
             err.println("Formatted " + file);
         }
     }
 
-    void unformatted(Path file) {
+    void unformatted(String file) {
         if (json) {
-            write(Map.of("kind", "unformatted", "file", file.toString()));
+            write(Map.of("kind", "unformatted", "file", file));
         } else {
             err.println("Not formatted: " + file);
         }
     }
 
-    void warning(Path file, String message) {
+    void warning(String file, String message) {
         if (json) {
-            write(Map.of("kind", "warning", "file", file.toString(), "message", message));
+            write(Map.of("kind", "warning", "file", file, "message", message));
         } else {
             err.println("Warning: " + file + ": " + message);
         }
@@ -60,7 +63,7 @@ final class Reporter {
     }
 
     /** A problem in a file, at a position where known. */
-    void error(Path file, OptionalInt line, OptionalInt column, String reason) {
+    void error(String file, OptionalInt line, OptionalInt column, String reason) {
         if (!json) {
             String position = "";
             if (line.isPresent()) {
@@ -74,7 +77,7 @@ final class Reporter {
         }
         Map<String, Object> object = new LinkedHashMap<>();
         object.put("kind", "error");
-        object.put("file", file.toString());
+        object.put("file", file);
         line.ifPresent(value -> object.put("line", value));
         column.ifPresent(value -> object.put("column", value));
         object.put("message", reason);

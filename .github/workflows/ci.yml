@@ -30,7 +30,8 @@ jobs:
       - name: Find Java 17
         shell: bash
         run: |
-          java17="${JAVA_HOME_17_X64:-$JAVA_HOME_17_ARM64}/bin/java"
+          # The variable is named after the processor: X64 on Linux and Windows, AARCH64 on macOS.
+          java17="${JAVA_HOME_17_X64:-${JAVA_HOME_17_AARCH64:?Java 17 was not installed}}/bin/java"
           if [ "$RUNNER_OS" = Windows ]; then java17="$java17.exe"; fi
           echo "JAVA_17=$java17" >> "$GITHUB_ENV"
       - name: Build on JDK 25, test on Java 17
