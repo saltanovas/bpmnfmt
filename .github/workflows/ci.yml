@@ -17,7 +17,10 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '17'
+          # The last one listed becomes JAVA_HOME and runs the build. The tests run on 17.
+          java-version: |
+            17
+            25
           cache: maven
-      - name: Build and test
-        run: ./mvnw -B -ntp verify
+      - name: Build on JDK 25, test on Java 17
+        run: ./mvnw -B -ntp verify -Djvm="$JAVA_HOME_17_X64/bin/java"

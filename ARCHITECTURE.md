@@ -903,7 +903,7 @@ No custom Spotless adapter should be introduced unless a concrete limitation of 
 
 Use dependency versions compatible with Java 17.
 
-Java 17 is a fixed architectural requirement.
+Java 17 is a fixed architectural requirement for users of bpmnfmt. The build itself uses JDK 25 (decided 13 December 2026), compiles for Java 17 and runs the tests on Java 17 in CI, so the build tools can stay current.
 
 Modern Java language features should be used where they improve clarity, including records, switch expressions and supported pattern matching.
 

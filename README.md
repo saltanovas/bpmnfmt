@@ -18,7 +18,7 @@ Early development. The first part of the XML formatter works, but only from Java
 
 ## Building
 
-You need JDK 17. Maven is downloaded automatically.
+You need JDK 25 to build. bpmnfmt itself runs on Java 17 or newer. Maven is downloaded automatically.
 
 ```bash
 ./mvnw verify

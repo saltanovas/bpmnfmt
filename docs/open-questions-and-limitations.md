@@ -45,12 +45,6 @@ Decided for now (10 December 2026): such files are refused. The engine rejects t
 
 *Revisit with the linter in Iteration 12.*
 
-### Building with a newer JDK
-
-The build needs exactly JDK 17, because the newest versions of Error Prone and Checkstyle need Java 21. Building with JDK 21 would let us upgrade them and use NullAway's stricter mode (which needs JDK 22). bpmnfmt itself would still run on Java 17.
-
-*Revisit when the pinned tools become a problem, or before release in Iteration 17.*
-
 ### Testing on macOS and Windows in CI
 
 CI runs on Linux only, to keep it fast (decided 10 December 2026). Iterations 1 to 3 also passed on macOS and Windows; since then we rely on writing cross-platform code.

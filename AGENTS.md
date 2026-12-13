@@ -12,7 +12,7 @@ These rules apply to every change made by an AI agent. [ARCHITECTURE.md](ARCHITE
 
 ## Hard rules
 
-- **Java 17.** Don't use anything that needs a newer Java version.
+- **Java 17 for users.** The build runs on JDK 25, but the code is compiled for Java 17. Don't use anything that needs a newer Java version, in our code or in a dependency.
 - **Operaton only reads.** Use Operaton to read and understand BPMN files, and keep its classes inside the model and graph modules. Never let it write a file. To change a file, cut and paste pieces of the original text, then check the result ([ADR 0001](docs/decisions/0001-source-preserving-xml-rewriting.md) explains why).
 - **Refuse unsafe files** (files that break BPMN rules, contain a `DOCTYPE`, or aren't UTF-8) with a clear error, and leave them unchanged.
 - **Never change the order of sequence flows** within a process or subprocess. The engine checks gateway conditions in that order, so changing it changes what the process does.

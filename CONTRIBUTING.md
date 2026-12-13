@@ -2,7 +2,8 @@
 
 ## What you need
 
-- **JDK 17, exactly.** The build stops with an error on any other version. That's because some of our checking tools only work on 17, and we want everyone's build to behave the same. (bpmnfmt itself runs on Java 17 or newer.)
+- **JDK 25, exactly.** The build stops with an error on any other version, so everyone's checks behave the same. The code is still compiled for Java 17, and users only need Java 17. The build also fails if a dependency needs a newer Java than 17.
+- **To run the tests on Java 17 as well** (CI always does), point Maven at a Java 17 installation: `./mvnw verify -Djvm=/path/to/jdk-17/bin/java`.
 - **Maven** is downloaded automatically by the wrapper. Use `./mvnw`, or `mvnw.cmd` on Windows.
 
 ## Everyday commands
