@@ -1,11 +1,37 @@
 # Open questions and limitations
 
-Two lists:
+Three lists:
 
+- **To do:** features we agreed to build that aren't in the roadmap yet.
 - **Open questions:** things we chose not to decide yet, or decided for now but want to look at again. Each says when to come back to it.
 - **Limitations:** things bpmnfmt can't do. Each says whether a fix is planned.
 
 Decisions that are settled live elsewhere: in [ARCHITECTURE.md](../ARCHITECTURE.md), the [decision records](decisions/) and the [Iteration 0 report](iteration-0-technical-validation.md). When an open question is settled, move the outcome there and delete it here. When a limitation is fixed, delete it and mention it in the commit.
+
+## To do
+
+Both change the process file itself, not only how it looks. So far bpmnfmt only moves things, so each needs a decision record before it is built. Neither has an iteration yet. The complete formatting pipeline in Iteration 11 is a natural place, because both have to run before layout and XML formatting.
+
+### Add a closing gateway where branches meet
+
+When two or more arrows go into one task or event, put an exclusive gateway in front of it: the arrows go into the gateway, and one new arrow goes on to the target. Diagrams then all join branches the same way, and an end event keeps its label below it.
+
+- **It is a setting, off by default**, such as `layout.add-merge-gateways: true`.
+- An exclusive gateway lets every arriving token through, as the target does today, so the process should do the same thing. The engine's history does get an extra step.
+- The gateway and its arrow need ids that are the same on every run. See the next item.
+- To decide: whether an arrow that loops back to a task counts as a branch.
+
+*Agreed 18 December 2026.*
+
+### Predictable ids
+
+Give elements ids made from their type and name, such as `UserTask_CheckOrder` instead of `Activity_0x3k9fz`, so the same element always gets the same id.
+
+- Every reference has to change with the id: arrows, lanes, default flows, boundary events, message flows and the diagram.
+- **Ids are also used outside the file**: in code, tests, listeners, reports and the migration of running process instances. bpmnfmt can't see those, so renaming can break them.
+- To decide: whether it is a setting that is off by default, as that risk suggests; what to do with elements without a name, with two elements of the same type and name, and with names that have characters an id can't have; and whether process ids, which start processes, are left alone.
+
+*Agreed 18 December 2026.*
 
 ## Open questions
 
