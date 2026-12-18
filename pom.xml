@@ -69,9 +69,9 @@
     <!-- NullAway checks only @NullMarked code, with full JSpecify rules (generics, arrays), which
          need JDK 22+ to compile. RequireExplicitNullMarking makes sure no package is forgotten. -->
     <errorprone.nullness>-Xep:NullAway:ERROR -XepOpt:NullAway:OnlyNullMarked=true -XepOpt:NullAway:JSpecifyMode=true -XepOpt:NullAway:CheckOptionalEmptiness=true -Xep:RequireExplicitNullMarking:ERROR -Xep:RedundantNullCheck:ERROR</errorprone.nullness>
-    <!-- Fail loudly: specific exceptions that keep their cause. A switch over an enum lists every
-         constant, so that a new one doesn't compile until it is handled; any other switch needs a
-         default. -->
+    <!-- Fail loudly: specific exceptions that keep their cause. A switch statement needs
+         a default, or every constant of its enum; one that lists them all has no default, so that a
+         new constant doesn't compile until it is handled. -->
     <errorprone.failures>-Xep:ThrowSpecificExceptions:ERROR -Xep:UnusedException:ERROR -Xep:CheckedExceptionNotThrown:ERROR -Xep:MissingDefault:ERROR -Xep:UnnecessaryDefaultInEnumSwitch:ERROR</errorprone.failures>
     <!-- The same result on every computer, and nothing loaded from untrusted input. -->
     <errorprone.portability>-Xep:DefaultLocale:ERROR -Xep:IterablePathParameter:ERROR -Xep:BanSerializableRead:ERROR -Xep:BanClassLoader:ERROR</errorprone.portability>
