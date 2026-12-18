@@ -13,22 +13,20 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * Draws connections that can't go straight to the right, the way people draw them in Camunda
- * Modeler: loops that go back, and connections that would cross a shape on the way. Such a
- * connection leaves the bottom of the source, runs below the shapes it passes and enters the bottom
- * of the target.
+ * Draws connections that can't go straight to the right, the way people draw them in Camunda Modeler: loops that go
+ * back, and connections that would cross a shape on the way. Such a connection leaves the bottom of the source, runs
+ * below the shapes it passes and enters the bottom of the target.
  *
  * <p>
- * The line runs one vertical spacing below the lowest shape it passes. Connections that go forward
- * are drawn before loops, so they get the bottom first: going over the top would put a branch above
- * its siblings and change the order of branches the next layout starts from. Then shorter detours
- * are drawn first, so a detour around another runs below it, half a vertical spacing further down.
- * Where the bottom of the source or the target is already taken by another connection, or the way
- * down would cross a shape, the detour goes over the top instead. Where the middle of the target's
- * bottom or top is in the way, such as by a boundary event sitting there, the detour enters a
- * quarter of the way along instead. A connection from a shape to itself leaves three quarters along
- * its bottom and comes back a quarter along, half a vertical spacing below it. Where all that
- * fails, a connection is left out and keeps ELK's route.
+ * The line runs one vertical spacing below the lowest shape it passes. Connections that go forward are drawn before
+ * loops, so they get the bottom first: going over the top would put a branch above its siblings and change the order of
+ * branches the next layout starts from. Then shorter detours are drawn first, so a detour around another runs below it,
+ * half a vertical spacing further down. Where the bottom of the source or the target is already taken by another
+ * connection, or the way down would cross a shape, the detour goes over the top instead. Where the middle of the
+ * target's bottom or top is in the way, such as by a boundary event sitting there, the detour enters a quarter of the
+ * way along instead. A connection from a shape to itself leaves three quarters along its bottom and comes back a
+ * quarter along, half a vertical spacing below it. Where all that fails, a connection is left out and keeps ELK's
+ * route.
  */
 final class Detours {
     /** A connection from source to target that can't go straight to the right. */
@@ -78,17 +76,7 @@ final class Detours {
             int clearance = isSelfLoop ? spacing / 2 : spacing;
             search : for (boolean isBelow : List.of(true, false)) {
                 for (double entry : entries) {
-                    List<Point> route = route(
-                        source,
-                        exit,
-                        target,
-                        entry,
-                        isBelow,
-                        boxes,
-                        placed,
-                        clearance,
-                        grid
-                    );
+                    List<Point> route = route(source, exit, target, entry, isBelow, boxes, placed, clearance, grid);
                     if (!isFree(route, ends, boxes, source, target)) {
                         continue;
                     }
@@ -172,13 +160,7 @@ final class Detours {
     }
 
     /** Whether the route starts and ends where no other connection does and crosses no shape. */
-    private static boolean isFree(
-        List<Point> route,
-        Set<Point> ends,
-        Map<String, Box> boxes,
-        Box source,
-        Box target
-    ) {
+    private static boolean isFree(List<Point> route, Set<Point> ends, Map<String, Box> boxes, Box source, Box target) {
         if (ends.contains(route.get(0)) || ends.contains(route.get(route.size() - 1))) {
             return false;
         }

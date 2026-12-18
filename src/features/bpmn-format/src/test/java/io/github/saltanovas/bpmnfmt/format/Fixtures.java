@@ -51,10 +51,7 @@ final class Fixtures {
 
     static Map<String, List<String>> expectedOrder(String fixture) {
         return JsonMapper.shared()
-            .readValue(
-                ROOT.resolve(fixture).resolve("expected-order.json").toFile(),
-                new TypeReference<>() {
-                }
-            );
+            .readValue(ROOT.resolve(fixture).resolve("expected-order.json").toFile(), new TypeReference<>() {
+            });
     }
 }

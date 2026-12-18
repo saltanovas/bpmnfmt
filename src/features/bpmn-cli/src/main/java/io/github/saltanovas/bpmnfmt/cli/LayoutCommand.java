@@ -6,8 +6,7 @@ import picocli.CommandLine.Mixin;
 
 @Command(
     name = "layout",
-    description = {
-        "Lay out the diagrams of BPMN files in place, or of standard input to standard output.",
+    description = {"Lay out the diagrams of BPMN files in place, or of standard input to standard output.",
         "Only coordinates change; the process stays exactly as it was."},
     mixinStandardHelpOptions = true
 )

@@ -36,8 +36,7 @@ class VisualOrderTest {
 
     @Test
     void takesUndrawnBranchesLastInDeclarationOrder() {
-        TestProcess process = new TestProcess().flows("Start->G", "G->Hidden", "G->Drawn")
-            .at("Drawn", 300, 900);
+        TestProcess process = new TestProcess().flows("Start->G", "G->Hidden", "G->Drawn").at("Drawn", 300, 900);
 
         assertThat(order(process)).containsExactly("Start", "G", "Drawn", "Hidden");
     }

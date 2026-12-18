@@ -10,8 +10,8 @@ import org.operaton.bpm.model.bpmn.instance.Participant;
 import org.operaton.bpm.model.bpmn.instance.Process;
 
 /**
- * The pools of a document and the messages between them, from all its collaborations, in
- * declaration order. A document without a collaboration has none.
+ * The pools of a document and the messages between them, from all its collaborations, in declaration order. A document
+ * without a collaboration has none.
  *
  * @param pools
  *            the participants
@@ -68,8 +68,7 @@ public record Collaboration(List<Pool> pools, List<MessageFlow> messageFlows) {
     static Collaboration of(BpmnModelInstance model) {
         List<Pool> pools = new ArrayList<>();
         List<MessageFlow> messageFlows = new ArrayList<>();
-        for (org.operaton.bpm.model.bpmn.instance.Collaboration collaboration : model
-            .getDefinitions()
+        for (org.operaton.bpm.model.bpmn.instance.Collaboration collaboration : model.getDefinitions()
             .getChildElementsByType(org.operaton.bpm.model.bpmn.instance.Collaboration.class)) {
             for (Participant participant : collaboration.getParticipants()) {
                 Process process = participant.getProcess();
@@ -77,13 +76,8 @@ public record Collaboration(List<Pool> pools, List<MessageFlow> messageFlows) {
             }
             collaboration.getMessageFlows()
                 .forEach(
-                    flow -> messageFlows.add(
-                        new MessageFlow(
-                            flow.getId(),
-                            flow.getSource().getId(),
-                            flow.getTarget().getId()
-                        )
-                    )
+                    flow -> messageFlows
+                        .add(new MessageFlow(flow.getId(), flow.getSource().getId(), flow.getTarget().getId()))
                 );
         }
         return new Collaboration(pools, messageFlows);

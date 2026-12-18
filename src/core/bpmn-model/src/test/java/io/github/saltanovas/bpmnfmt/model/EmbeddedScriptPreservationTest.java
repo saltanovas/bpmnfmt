@@ -6,8 +6,8 @@ import org.junit.jupiter.api.Test;
 import org.operaton.bpm.model.bpmn.instance.ScriptTask;
 
 /**
- * Reading never alters embedded scripts: not their whitespace, escaping, CDATA sections or invalid
- * syntax. Scripts are never executed or parsed as code.
+ * Reading never alters embedded scripts: not their whitespace, escaping, CDATA sections or invalid syntax. Scripts are
+ * never executed or parsed as code.
  */
 class EmbeddedScriptPreservationTest {
     private static final String FIXTURE = "embedded-groovy/listeners-and-script-tasks";
@@ -37,8 +37,7 @@ class EmbeddedScriptPreservationTest {
 
         assertThat(listeners)
             .contains(
-                "<![CDATA[if (task.priority > 50 && task.assignee == null) "
-                    + "{ task.setAssignee(\"lead\") }]]>"
+                "<![CDATA[if (task.priority > 50 && task.assignee == null) " + "{ task.setAssignee(\"lead\") }]]>"
             )
             .contains("if(\"Activate\".equals(execution.getVariable(\"itemAction\"))){");
         assertThat(invalid).contains("<bpmn:script>if (x { println \"unbalanced\"</bpmn:script>");

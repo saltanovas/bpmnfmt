@@ -4,8 +4,8 @@ package io.github.saltanovas.bpmnfmt.format;
  * Facts about the text between XML tags: what counts as whitespace, and line breaks.
  *
  * <p>
- * Whitespace means exactly what XML means by it: space, tab, carriage return and line feed. Other
- * Unicode spaces, such as the ideographic space U+3000, are text and must never be changed.
+ * Whitespace means exactly what XML means by it: space, tab, carriage return and line feed. Other Unicode spaces, such
+ * as the ideographic space U+3000, are text and must never be changed.
  */
 final class XmlText {
     private XmlText() {}
@@ -35,8 +35,7 @@ final class XmlText {
     }
 
     /**
-     * The line break starting at {@code at}, as written: {@code "\r\n"}, {@code "\r"} or
-     * {@code "\n"}.
+     * The line break starting at {@code at}, as written: {@code "\r\n"}, {@code "\r"} or {@code "\n"}.
      */
     static String lineBreak(String text, int at) {
         if (text.charAt(at) == '\n') {

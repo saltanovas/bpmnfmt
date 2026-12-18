@@ -17,10 +17,10 @@ import java.util.Set;
  * The files a command line names: files as given, and the matching files in folders.
  *
  * <p>
- * Folders are searched recursively, in a stable order. Hidden folders (whose name starts with a
- * dot, such as {@code .git}) are skipped. Patterns are globs matched against the path relative to
- * the folder that was given, with {@code /} between folders on every system; {@code **} crosses
- * folders. A file named directly on the command line is always processed.
+ * Folders are searched recursively, in a stable order. Hidden folders (whose name starts with a dot, such as
+ * {@code .git}) are skipped. Patterns are globs matched against the path relative to the folder that was given, with
+ * {@code /} between folders on every system; {@code **} crosses folders. A file named directly on the command line is
+ * always processed.
  */
 final class FileFinder {
     private static final List<String> DEFAULT_INCLUDE = List.of("{*.bpmn,**/*.bpmn}");
@@ -47,8 +47,7 @@ final class FileFinder {
             Files.walkFileTree(folder, new SimpleFileVisitor<>() {
                 @Override
                 public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attributes) {
-                    boolean isHidden = !dir.equals(folder)
-                                       && dir.getFileName().toString().startsWith(".");
+                    boolean isHidden = !dir.equals(folder) && dir.getFileName().toString().startsWith(".");
                     return isHidden ? FileVisitResult.SKIP_SUBTREE : FileVisitResult.CONTINUE;
                 }
 
@@ -73,8 +72,6 @@ final class FileFinder {
     }
 
     private static List<PathMatcher> matchers(Path folder, List<String> globs) {
-        return globs.stream()
-            .map(glob -> folder.getFileSystem().getPathMatcher("glob:" + glob))
-            .toList();
+        return globs.stream().map(glob -> folder.getFileSystem().getPathMatcher("glob:" + glob)).toList();
     }
 }

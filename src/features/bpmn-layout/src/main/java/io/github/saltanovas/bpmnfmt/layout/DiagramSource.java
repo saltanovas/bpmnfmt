@@ -16,12 +16,12 @@ import org.codehaus.stax2.XMLStreamReader2;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Where the diagrams of a document are written in its text: each diagram, and for each shape and
- * edge the tags that hold its coordinates.
+ * Where the diagrams of a document are written in its text: each diagram, and for each shape and edge the tags that
+ * hold its coordinates.
  *
  * <p>
- * The document was already read safely as a {@code BpmnDocument}, so it is well-formed and has no
- * document type declaration.
+ * The document was already read safely as a {@code BpmnDocument}, so it is well-formed and has no document type
+ * declaration.
  */
 final class DiagramSource {
     private static final String BPMNDI = "http://www.omg.org/spec/BPMN/20100524/DI";
@@ -60,11 +60,7 @@ final class DiagramSource {
      * @param labelBounds
      *            the start tag of its label's {@code dc:Bounds}, if it has a label with bounds
      */
-    record Edge(
-        @Nullable String element,
-        List<SourceSpan> waypoints,
-        @Nullable SourceSpan labelBounds
-    ) {}
+    record Edge(@Nullable String element, List<SourceSpan> waypoints, @Nullable SourceSpan labelBounds) {}
 
     private final List<SourceSpan> diagrams = new ArrayList<>();
     private final List<Shape> shapes = new ArrayList<>();
@@ -95,10 +91,7 @@ final class DiagramSource {
             reader = (XMLStreamReader2) factory.createXMLStreamReader(new StringReader(text));
             source.collect(reader);
         } catch (XMLStreamException e) {
-            throw new IllegalStateException(
-                "A document that was read safely is not well-formed",
-                e
-            );
+            throw new IllegalStateException("A document that was read safely is not well-formed", e);
         } finally {
             close(reader);
         }
@@ -185,9 +178,7 @@ final class DiagramSource {
                 )
             );
         } else if (element.isElement(BPMNDI, "BPMNEdge")) {
-            edges.add(
-                new Edge(element.bpmnElement, List.copyOf(element.waypoints), element.labelBounds)
-            );
+            edges.add(new Edge(element.bpmnElement, List.copyOf(element.waypoints), element.labelBounds));
         } else if (parent == null) {
             return;
         } else if (element.isElement(DC, "Bounds")) {

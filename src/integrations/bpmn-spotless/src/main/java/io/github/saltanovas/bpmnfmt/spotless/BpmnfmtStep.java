@@ -23,9 +23,9 @@ import java.util.Properties;
  * A Spotless step that formats BPMN files with bpmnfmt, inside the build.
  *
  * <p>
- * Unlike running the command-line tool through Spotless's {@code nativeCmd}, no process is started
- * per file, Spotless knows the configuration file (a changed {@code .bpmnfmt.yaml} makes it check
- * every file again), and a refused file is reported with bpmnfmt's reason and line.
+ * Unlike running the command-line tool through Spotless's {@code nativeCmd}, no process is started per file, Spotless
+ * knows the configuration file (a changed {@code .bpmnfmt.yaml} makes it check every file again), and a refused file is
+ * reported with bpmnfmt's reason and line.
  *
  * <pre>
  * spotless {
@@ -49,8 +49,8 @@ public final class BpmnfmtStep {
     }
 
     /**
-     * Everything that decides the result: the bpmnfmt version and the configuration file. Spotless
-     * compares states to decide whether files it checked before must be checked again.
+     * Everything that decides the result: the bpmnfmt version and the configuration file. Spotless compares states to
+     * decide whether files it checked before must be checked again.
      */
     private record State(String version, FileSignature configuration) implements Serializable {
         private static final long serialVersionUID = 1L;
@@ -76,8 +76,7 @@ public final class BpmnfmtStep {
 
         private static String format(BpmnFormatter formatter, String input) {
             try {
-                byte[] bytes = formatter
-                    .format(BpmnDocument.read(input.getBytes(StandardCharsets.UTF_8)))
+                byte[] bytes = formatter.format(BpmnDocument.read(input.getBytes(StandardCharsets.UTF_8)))
                     .document()
                     .toBytes();
                 return new String(bytes, StandardCharsets.UTF_8);
@@ -98,10 +97,7 @@ public final class BpmnfmtStep {
             try (InputStream in = BpmnfmtStep.class.getResourceAsStream("version.properties")) {
                 Properties properties = new Properties();
                 properties.load(Objects.requireNonNull(in, "version.properties is missing"));
-                return Objects.requireNonNull(
-                    properties.getProperty("version"),
-                    "version.properties has no version"
-                );
+                return Objects.requireNonNull(properties.getProperty("version"), "version.properties has no version");
             }
         }
     }

@@ -12,16 +12,10 @@ package io.github.saltanovas.bpmnfmt.graph;
  * @param kind
  *            what the edge represents
  * @param declarationIndex
- *            position of the sequence flow among the scope's sequence flows, or of the boundary
- *            event among the scope's flow nodes for an attachment
+ *            position of the sequence flow among the scope's sequence flows, or of the boundary event among the scope's
+ *            flow nodes for an attachment
  */
-public record ControlFlowEdge(
-    String id,
-    String source,
-    String target,
-    Kind kind,
-    int declarationIndex
-) {
+public record ControlFlowEdge(String id, String source, String target, Kind kind, int declarationIndex) {
     /** What an edge represents. */
     public enum Kind {
         /** A {@code sequenceFlow}. */

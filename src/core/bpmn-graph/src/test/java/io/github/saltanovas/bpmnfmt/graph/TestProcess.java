@@ -12,10 +12,9 @@ import java.util.Map;
  * Builds small, schema-valid BPMN processes for graph tests.
  *
  * <p>
- * The element type follows the id: {@code Start*} start event, {@code End*} end event, {@code G*}
- * exclusive gateway, {@code Boundary*} boundary event (attached with {@link #boundary}),
- * {@code Esub*} event subprocess, anything else a task. Nodes and flows are declared in the order
- * they are added.
+ * The element type follows the id: {@code Start*} start event, {@code End*} end event, {@code G*} exclusive gateway,
+ * {@code Boundary*} boundary event (attached with {@link #boundary}), {@code Esub*} event subprocess, anything else a
+ * task. Nodes and flows are declared in the order they are added.
  */
 final class TestProcess {
     private final Map<String, String> nodes = new LinkedHashMap<>();
@@ -103,9 +102,7 @@ final class TestProcess {
             .append(" id=\"Definitions\" targetNamespace=\"http://bpmn.io/schema/bpmn\">\n")
             .append("  <bpmn:process id=\"Process\" isExecutable=\"true\">\n");
         nodes.forEach((id, element) -> {
-            String attached = attachedTo.containsKey(id)
-                ? " attachedToRef=\"" + attachedTo.get(id) + "\""
-                : "";
+            String attached = attachedTo.containsKey(id) ? " attachedToRef=\"" + attachedTo.get(id) + "\"" : "";
             String trigger = id.startsWith("Esub") ? " triggeredByEvent=\"true\"" : "";
             xml.append("    <bpmn:")
                 .append(element)

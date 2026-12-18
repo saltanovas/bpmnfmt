@@ -6,9 +6,8 @@ import org.jspecify.annotations.Nullable;
  * A document could not be laid out, so no result is returned and the input is unaffected.
  *
  * <p>
- * {@link #isUnsupported()} tells the two causes apart: the document uses something layout can't
- * handle yet (a limitation, explained in the message), or the result failed the safety check (a bug
- * in bpmnfmt).
+ * {@link #isUnsupported()} tells the two causes apart: the document uses something layout can't handle yet (a
+ * limitation, explained in the message), or the result failed the safety check (a bug in bpmnfmt).
  */
 public final class BpmnLayoutException extends RuntimeException {
     private static final long serialVersionUID = 1L;

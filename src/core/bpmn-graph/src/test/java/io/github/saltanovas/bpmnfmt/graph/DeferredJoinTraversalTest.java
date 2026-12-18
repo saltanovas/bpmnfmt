@@ -43,8 +43,7 @@ class DeferredJoinTraversalTest {
 
     @Test
     void classifiesLoopBackEdgesByTopologyNotDirection() {
-        ControlFlowGraph graph = new TestProcess()
-            .flows("Start->Merge", "Merge->Work", "Work->G", "G->End", "G->Merge")
+        ControlFlowGraph graph = new TestProcess().flows("Start->Merge", "Merge->Work", "Work->G", "G->End", "G->Merge")
             .graph();
 
         DeferredJoinTraversal.Result result = DeferredJoinTraversal.traverse(graph);
@@ -55,19 +54,15 @@ class DeferredJoinTraversalTest {
 
     @Test
     void findsBothBackEdgesOfNestedLoops() {
-        ControlFlowGraph graph = ControlFlowGraph
-            .of(Fixtures.read("cyclic/nested-loops").scopes().get(0));
+        ControlFlowGraph graph = ControlFlowGraph.of(Fixtures.read("cyclic/nested-loops").scopes().get(0));
 
-        assertThat(DeferredJoinTraversal.traverse(graph).backEdges())
-            .extracting(ControlFlowEdge::id)
+        assertThat(DeferredJoinTraversal.traverse(graph).backEdges()).extracting(ControlFlowEdge::id)
             .containsExactlyInAnyOrder("F_G2_M2", "F_G1_M1");
     }
 
     @Test
     void visitsAllStartEventsFirst() {
-        ControlFlowGraph graph = new TestProcess()
-            .flows("Start1->A", "Start2->B", "A->J", "B->J", "J->End")
-            .graph();
+        ControlFlowGraph graph = new TestProcess().flows("Start1->A", "Start2->B", "A->J", "B->J", "J->End").graph();
 
         assertThat(order(graph)).containsExactly("Start1", "Start2", "A", "B", "J", "End");
     }
@@ -79,9 +74,8 @@ class DeferredJoinTraversalTest {
             .flows("BoundaryTimeout->Escalate", "Escalate->EndLate")
             .graph();
 
-        assertThat(
-            order(graph)
-        ).containsExactly("Start", "Work", "BoundaryTimeout", "Next", "End", "Escalate", "EndLate");
+        assertThat(order(graph))
+            .containsExactly("Start", "Work", "BoundaryTimeout", "Next", "End", "Escalate", "EndLate");
     }
 
     @Test
@@ -98,15 +92,12 @@ class DeferredJoinTraversalTest {
 
     @Test
     void usesTheGivenBranchOrder() {
-        ControlFlowGraph graph = new TestProcess()
-            .flows("Start->G", "G->Low", "G->High", "Low->J", "High->J")
-            .graph();
+        ControlFlowGraph graph = new TestProcess().flows("Start->G", "G->Low", "G->High", "Low->J", "High->J").graph();
         Comparator<ControlFlowEdge> highFirst = Comparator
             .comparing((ControlFlowEdge edge) -> !edge.target().equals("High"));
 
-        assertThat(
-            DeferredJoinTraversal.traverse(graph, graph.declarationOrder(), highFirst).order()
-        ).containsExactly("Start", "G", "High", "Low", "J");
+        assertThat(DeferredJoinTraversal.traverse(graph, graph.declarationOrder(), highFirst).order())
+            .containsExactly("Start", "G", "High", "Low", "J");
     }
 
     static List<String> validFixtures() throws Exception {
@@ -129,9 +120,9 @@ class DeferredJoinTraversalTest {
     }
 
     /**
-     * Arbitrary, also unstructured, graphs with cross and back edges, self-loops, parallel flows
-     * and boundary events: the traversal is total, places every forward flow's source before its
-     * target, and does not depend on declaration order.
+     * Arbitrary, also unstructured, graphs with cross and back edges, self-loops, parallel flows and boundary events:
+     * the traversal is total, places every forward flow's source before its target, and does not depend on declaration
+     * order.
      */
     @ParameterizedTest
     @MethodSource("seeds")
@@ -146,17 +137,14 @@ class DeferredJoinTraversalTest {
         shuffled.declare(nodes).declareFlows(flows);
 
         DeferredJoinTraversal.Result result = byId(process.graph());
-        assertThat(result.order()).doesNotHaveDuplicates()
-            .containsExactlyInAnyOrderElementsOf(process.graph().nodes());
+        assertThat(result.order()).doesNotHaveDuplicates().containsExactlyInAnyOrderElementsOf(process.graph().nodes());
         assertThat(result.order().get(0)).isEqualTo("Start");
         assertForwardEdgesPointForward(process.graph(), result);
 
         DeferredJoinTraversal.Result again = byId(shuffled.graph());
         assertThat(again.order()).isEqualTo(result.order());
         assertThat(again.backEdges()).extracting(ControlFlowEdge::id)
-            .containsExactlyInAnyOrderElementsOf(
-                result.backEdges().stream().map(ControlFlowEdge::id).toList()
-            );
+            .containsExactlyInAnyOrderElementsOf(result.backEdges().stream().map(ControlFlowEdge::id).toList());
     }
 
     private static TestProcess randomProcess(Random random) {
@@ -178,8 +166,7 @@ class DeferredJoinTraversalTest {
         }
         List<String> tasks = ids.stream().filter(id -> id.startsWith("N")).toList();
         for (int i = 0; i < Math.min(2, tasks.size()); i++) {
-            process.boundary("Boundary" + i, tasks.get(i))
-                .flows("Boundary" + i + "->" + ids.get(1 + i));
+            process.boundary("Boundary" + i, tasks.get(i)).flows("Boundary" + i + "->" + ids.get(1 + i));
         }
         process.flows(ids.get(random.nextInt(size)) + "->End");
         return process;
@@ -194,10 +181,7 @@ class DeferredJoinTraversalTest {
         return DeferredJoinTraversal.traverse(graph).order();
     }
 
-    private static void assertForwardEdgesPointForward(
-        ControlFlowGraph graph,
-        DeferredJoinTraversal.Result result
-    ) {
+    private static void assertForwardEdgesPointForward(ControlFlowGraph graph, DeferredJoinTraversal.Result result) {
         for (ControlFlowEdge edge : graph.edges()) {
             if (!result.backEdges().contains(edge) && !edge.isSelfLoop()) {
                 assertThat(result.order().indexOf(edge.source())).as(edge.id())

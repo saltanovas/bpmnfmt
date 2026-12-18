@@ -8,16 +8,15 @@ import java.util.List;
  * Cuts a run of sibling elements into chunks that can be moved around without changing a character.
  *
  * <p>
- * A chunk starts at the first line break after the previous element, so it carries the element's
- * indentation and any comment lines directly above it, and ends at the first line break after the
- * element, so a comment on the element's own line stays with it.
+ * A chunk starts at the first line break after the previous element, so it carries the element's indentation and any
+ * comment lines directly above it, and ends at the first line break after the element, so a comment on the element's
+ * own line stays with it.
  */
 final class TextChunks {
     private TextChunks() {}
 
     /**
-     * The {@code n + 1} boundaries of the chunks around {@code n} sibling elements, given in
-     * document order.
+     * The {@code n + 1} boundaries of the chunks around {@code n} sibling elements, given in document order.
      */
     static List<Integer> boundaries(String text, List<SourceSpan> elements) {
         List<Integer> boundaries = new ArrayList<>(elements.size() + 1);

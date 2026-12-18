@@ -11,21 +11,19 @@ import java.util.Optional;
  *
  * <ul>
  * <li>Shapes in the same row: a straight line between them.
- * <li>From a gateway or a boundary event to a shape above or below it: out of its top or bottom,
- * then across to the target.
- * <li>Otherwise, to a shape above or below: across from the source, then into the target's bottom
- * or top.
+ * <li>From a gateway or a boundary event to a shape above or below it: out of its top or bottom, then across to the
+ * target.
+ * <li>Otherwise, to a shape above or below: across from the source, then into the target's bottom or top.
  * </ul>
  *
- * Connections that go back, and connections whose drawing would cross another shape, keep ELK's
- * route instead.
+ * Connections that go back, and connections whose drawing would cross another shape, keep ELK's route instead.
  */
 final class Routes {
     private Routes() {}
 
     /**
-     * The route Camunda Modeler would draw, if the target is to the right of the source and the
-     * route crosses no other shape.
+     * The route Camunda Modeler would draw, if the target is to the right of the source and the route crosses no other
+     * shape.
      *
      * @param others
      *            every shape except the source and the target
@@ -54,10 +52,7 @@ final class Routes {
         double sourceRight = source.x() + source.width();
         double rise = target.centerY() - source.centerY();
         if (rise == 0) {
-            return List.of(
-                new Point(sourceRight, source.centerY()),
-                new Point(target.x(), target.centerY())
-            );
+            return List.of(new Point(sourceRight, source.centerY()), new Point(target.x(), target.centerY()));
         }
         if (shouldLeaveVertically) {
             double corner = rise < 0 ? source.y() : source.y() + source.height();
@@ -81,9 +76,6 @@ final class Routes {
         double right = Math.max(from.x(), to.x());
         double top = Math.min(from.y(), to.y());
         double bottom = Math.max(from.y(), to.y());
-        return left < box.x() + box.width()
-               && right > box.x()
-               && top < box.y() + box.height()
-               && bottom > box.y();
+        return left < box.x() + box.width() && right > box.x() && top < box.y() + box.height() && bottom > box.y();
     }
 }

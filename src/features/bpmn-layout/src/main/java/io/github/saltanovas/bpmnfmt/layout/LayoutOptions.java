@@ -40,8 +40,8 @@ public record LayoutOptions(
     public static final int MAX_GRID = 100;
 
     /**
-     * Rejects spacing and padding outside 0 to {@link #MAX_SPACING}, sizes outside 1 to
-     * {@link #MAX_SIZE} and a grid outside 1 to {@link #MAX_GRID}.
+     * Rejects spacing and padding outside 0 to {@link #MAX_SPACING}, sizes outside 1 to {@link #MAX_SIZE} and a grid
+     * outside 1 to {@link #MAX_GRID}.
      */
     public LayoutOptions {
         spacing("horizontalSpacing", horizontalSpacing);
@@ -52,9 +52,7 @@ public record LayoutOptions(
         size("eventSize", eventSize);
         spacing("subprocessPadding", subprocessPadding);
         if (gridSize < 1 || gridSize > MAX_GRID) {
-            throw new IllegalArgumentException(
-                "gridSize must be between 1 and " + MAX_GRID + ", was " + gridSize
-            );
+            throw new IllegalArgumentException("gridSize must be between 1 and " + MAX_GRID + ", was " + gridSize);
         }
     }
 
@@ -65,17 +63,13 @@ public record LayoutOptions(
 
     private static void spacing(String name, int value) {
         if (value < 0 || value > MAX_SPACING) {
-            throw new IllegalArgumentException(
-                name + " must be between 0 and " + MAX_SPACING + ", was " + value
-            );
+            throw new IllegalArgumentException(name + " must be between 0 and " + MAX_SPACING + ", was " + value);
         }
     }
 
     private static void size(String name, int value) {
         if (value < 1 || value > MAX_SIZE) {
-            throw new IllegalArgumentException(
-                name + " must be between 1 and " + MAX_SIZE + ", was " + value
-            );
+            throw new IllegalArgumentException(name + " must be between 1 and " + MAX_SIZE + ", was " + value);
         }
     }
 }

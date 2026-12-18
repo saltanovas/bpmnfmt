@@ -75,10 +75,8 @@ class BpmnLayoutTest {
         assertThat(result.geometry().box("Start")).hasValue(new Box(152, 112, 36, 36));
         assertThat(result.geometry().box("Task")).hasValue(new Box(240, 90, 100, 80));
         assertThat(result.geometry().box("End")).hasValue(new Box(392, 112, 36, 36));
-        assertThat(result.geometry().waypoints("Flow_1"))
-            .containsExactly(new Point(188, 130), new Point(240, 130));
-        assertThat(result.geometry().waypoints("Flow_2"))
-            .containsExactly(new Point(340, 130), new Point(392, 130));
+        assertThat(result.geometry().waypoints("Flow_1")).containsExactly(new Point(188, 130), new Point(240, 130));
+        assertThat(result.geometry().waypoints("Flow_2")).containsExactly(new Point(340, 130), new Point(392, 130));
     }
 
     @Test
@@ -95,9 +93,7 @@ class BpmnLayoutTest {
         String text = layout(LINEAR, LayoutOptions.defaults()).text();
 
         assertThat(text).contains("<dc:Bounds x='152' y='112' width='36' height='36'/>")
-            .contains(
-                "<di:waypoint x=\"340\" y=\"130\" />\n        <di:waypoint x=\"392\" y=\"130\" />"
-            );
+            .contains("<di:waypoint x=\"340\" y=\"130\" />\n        <di:waypoint x=\"392\" y=\"130\" />");
     }
 
     @Test
@@ -118,12 +114,9 @@ class BpmnLayoutTest {
         System.arraycopy(bom, 0, bytes, 0, bom.length);
         System.arraycopy(body, 0, bytes, bom.length, body.length);
 
-        byte[] result = new BpmnLayout(LayoutOptions.defaults()).layout(BpmnDocument.read(bytes))
-            .document()
-            .toBytes();
+        byte[] result = new BpmnLayout(LayoutOptions.defaults()).layout(BpmnDocument.read(bytes)).document().toBytes();
 
-        assertThat(List.of(result[0], result[1], result[2]))
-            .containsExactly(bom[0], bom[1], bom[2]);
+        assertThat(List.of(result[0], result[1], result[2])).containsExactly(bom[0], bom[1], bom[2]);
         String text = new String(result, StandardCharsets.UTF_8);
         assertThat(text.replace("\r\n", "")).doesNotContain("\n");
     }
@@ -137,8 +130,7 @@ class BpmnLayoutTest {
 
     @Test
     void refusesADocumentWithoutADiagram() {
-        String withoutDiagram = LINEAR
-            .replaceAll("(?s)<bpmndi:BPMNDiagram.*</bpmndi:BPMNDiagram>", "");
+        String withoutDiagram = LINEAR.replaceAll("(?s)<bpmndi:BPMNDiagram.*</bpmndi:BPMNDiagram>", "");
 
         assertThatThrownBy(() -> layout(withoutDiagram, LayoutOptions.defaults()))
             .isInstanceOf(BpmnLayoutException.class)
@@ -147,11 +139,12 @@ class BpmnLayoutTest {
 
     @Test
     void refusesATextAnnotation() {
-        String annotated = LINEAR.replace(
-            "  </bpmn:process>",
-            "  <bpmn:textAnnotation id=\"Note\"><bpmn:text>Hi</bpmn:text></bpmn:textAnnotation>\n"
-                + "  </bpmn:process>"
-        )
+        String annotated = LINEAR
+            .replace(
+                "  </bpmn:process>",
+                "  <bpmn:textAnnotation id=\"Note\"><bpmn:text>Hi</bpmn:text></bpmn:textAnnotation>\n"
+                    + "  </bpmn:process>"
+            )
             .replace(
                 "    </bpmndi:BPMNPlane>",
                 "  <bpmndi:BPMNShape id=\"Note_di\" bpmnElement=\"Note\">"
@@ -159,22 +152,17 @@ class BpmnLayoutTest {
                     + "    </bpmndi:BPMNPlane>"
             );
 
-        assertThatThrownBy(() -> layout(annotated, LayoutOptions.defaults()))
-            .isInstanceOf(BpmnLayoutException.class)
+        assertThatThrownBy(() -> layout(annotated, LayoutOptions.defaults())).isInstanceOf(BpmnLayoutException.class)
             .hasMessage("Laying out text annotations isn't supported yet: text annotation Note");
     }
 
     @Test
     void refusesACollapsedSubprocess() throws IOException {
         String collapsed = Files
-            .readString(
-                Fixtures.ROOT.resolve("subprocesses/embedded-subprocesses/input.bpmn"),
-                StandardCharsets.UTF_8
-            )
+            .readString(Fixtures.ROOT.resolve("subprocesses/embedded-subprocesses/input.bpmn"), StandardCharsets.UTF_8)
             .replace("bpmnElement=\"Sub\" isExpanded=\"true\"", "bpmnElement=\"Sub\"");
 
-        assertThatThrownBy(() -> layout(collapsed, LayoutOptions.defaults()))
-            .isInstanceOf(BpmnLayoutException.class)
+        assertThatThrownBy(() -> layout(collapsed, LayoutOptions.defaults())).isInstanceOf(BpmnLayoutException.class)
             .hasMessageStartingWith("Laying out collapsed subprocesses isn't supported yet: ");
     }
 
@@ -189,17 +177,12 @@ class BpmnLayoutTest {
             '<bpmn:participant id="Pool_Customer" name="Customer" processRef="Process_Customer" />' | '<bpmn:participant id="Pool_Customer" name="Customer" />' | Laying out a process outside the pools isn't supported yet: process Process_Customer
             """
     )
-    void refusesPoolsAndLanesItCannotLayOut(String from, String to, String message)
-        throws IOException {
+    void refusesPoolsAndLanesItCannotLayOut(String from, String to, String message) throws IOException {
         String changed = Files
-            .readString(
-                Fixtures.ROOT.resolve("collaborations/lanes/input.bpmn"),
-                StandardCharsets.UTF_8
-            )
+            .readString(Fixtures.ROOT.resolve("collaborations/lanes/input.bpmn"), StandardCharsets.UTF_8)
             .replace(from, to);
 
-        assertThatThrownBy(() -> layout(changed, LayoutOptions.defaults()))
-            .isInstanceOf(BpmnLayoutException.class)
+        assertThatThrownBy(() -> layout(changed, LayoutOptions.defaults())).isInstanceOf(BpmnLayoutException.class)
             .hasMessage(message);
     }
 
@@ -214,8 +197,6 @@ class BpmnLayoutTest {
     }
 
     private static BpmnDocument layout(String xml, LayoutOptions options) {
-        return new BpmnLayout(options)
-            .layout(BpmnDocument.read(xml.getBytes(StandardCharsets.UTF_8)))
-            .document();
+        return new BpmnLayout(options).layout(BpmnDocument.read(xml.getBytes(StandardCharsets.UTF_8))).document();
     }
 }

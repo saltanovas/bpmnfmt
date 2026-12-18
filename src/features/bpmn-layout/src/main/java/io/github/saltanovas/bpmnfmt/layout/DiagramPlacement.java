@@ -18,19 +18,18 @@ import java.util.function.ToDoubleFunction;
 import java.util.stream.DoubleStream;
 
 /**
- * Places a whole diagram: its one process, or the pools of its collaboration with their lanes and
- * the message flows between them.
+ * Places a whole diagram: its one process, or the pools of its collaboration with their lanes and the message flows
+ * between them.
  *
  * <p>
- * Pools are stacked top to bottom in the order they were drawn, a vertical spacing apart, and all
- * get the width of the widest. Each pool has a band on its left for its name, as Camunda Modeler
- * draws it; its lanes fill the rest. A pool drawn as a black box, without a process, keeps its
- * height. A message flow leaves the top or bottom of its source, towards the other pool, and steps
- * sideways in the gap below or above the source's pool.
+ * Pools are stacked top to bottom in the order they were drawn, a vertical spacing apart, and all get the width of the
+ * widest. Each pool has a band on its left for its name, as Camunda Modeler draws it; its lanes fill the rest. A pool
+ * drawn as a black box, without a process, keeps its height. A message flow leaves the top or bottom of its source,
+ * towards the other pool, and steps sideways in the gap below or above the source's pool.
  *
  * <p>
- * The diagram keeps its top-left corner where it was, moved right or down by less than the grid so
- * that shapes land on the grid.
+ * The diagram keeps its top-left corner where it was, moved right or down by less than the grid so that shapes land on
+ * the grid.
  */
 final class DiagramPlacement {
     /** Width of the band on the left of a pool that holds its name, as Camunda Modeler draws it. */
@@ -53,10 +52,7 @@ final class DiagramPlacement {
                 .orElseThrow();
             ScopePlacement.Laid laid = ScopePlacement.place(document, process, List.of(), options);
             ControlFlowGraph graph = ControlFlowGraph.of(process);
-            List<String> placed = graph.nodes()
-                .stream()
-                .filter(id -> !graph.isAttached(id))
-                .toList();
+            List<String> placed = graph.nodes().stream().filter(id -> !graph.isAttached(id)).toList();
             return kept(new Placement(laid.boxes(), laid.routes()), placed, before, options);
         }
 
@@ -71,12 +67,8 @@ final class DiagramPlacement {
         for (Pool pool : pools) {
             String processId = pool.processId();
             if (processId != null) {
-                ScopePlacement.Laid content = ScopePlacement.place(
-                    document,
-                    document.scope(processId).orElseThrow(),
-                    document.lanes(processId),
-                    options
-                );
+                ScopePlacement.Laid content = ScopePlacement
+                    .place(document, document.scope(processId).orElseThrow(), document.lanes(processId), options);
                 laid.put(pool.id(), content);
                 double contentWidth = content.boxes().isEmpty()
                     ? options.activityWidth()
@@ -95,36 +87,20 @@ final class DiagramPlacement {
             if (content == null) {
                 height = before.box(pool.id()).orElseThrow().height();
             } else if (!content.lanes().isEmpty()) {
-                height = content.lanes()
-                    .values()
-                    .stream()
-                    .mapToDouble(ScopePlacement.Band::height)
-                    .sum();
+                height = content.lanes().values().stream().mapToDouble(ScopePlacement.Band::height).sum();
                 for (Map.Entry<String, ScopePlacement.Band> lane : content.lanes().entrySet()) {
                     boxes.put(
                         lane.getKey(),
-                        new Box(
-                            LABEL_BAND,
-                            y + lane.getValue().top(),
-                            width - LABEL_BAND,
-                            lane.getValue().height()
-                        )
+                        new Box(LABEL_BAND, y + lane.getValue().top(), width - LABEL_BAND, lane.getValue().height())
                     );
                 }
                 move(content, xShift(content, padding, grid), y, boxes, routes);
             } else if (content.boxes().isEmpty()) {
                 height = GridSnap.ceil(2 * padding + options.activityHeight(), grid);
             } else {
-                double topPadding = padding
-                    + Math.floorMod(Math.round(top(content)) - padding, grid);
+                double topPadding = padding + Math.floorMod(Math.round(top(content)) - padding, grid);
                 height = GridSnap.ceil(topPadding + bottom(content) - top(content) + padding, grid);
-                move(
-                    content,
-                    xShift(content, padding, grid),
-                    y + topPadding - top(content),
-                    boxes,
-                    routes
-                );
+                move(content, xShift(content, padding, grid), y + topPadding - top(content), boxes, routes);
             }
             boxes.put(pool.id(), new Box(0, y, width, height));
             y = GridSnap.ceil(y + height + options.verticalSpacing(), grid);
@@ -134,17 +110,11 @@ final class DiagramPlacement {
         for (MessageFlow flow : collaboration.messageFlows()) {
             routes.put(flow.id(), messageRoute(flow, boxes, poolOf, options));
         }
-        return kept(
-            new Placement(boxes, routes),
-            pools.stream().map(Pool::id).toList(),
-            before,
-            options
-        );
+        return kept(new Placement(boxes, routes), pools.stream().map(Pool::id).toList(), before, options);
     }
 
     /**
-     * How far right a process moves so its content sits right of the name bands, on the grid, with
-     * padding.
+     * How far right a process moves so its content sits right of the name bands, on the grid, with padding.
      */
     private static double xShift(ScopePlacement.Laid content, int padding, int grid) {
         if (content.boxes().isEmpty()) {
@@ -162,8 +132,8 @@ final class DiagramPlacement {
     }
 
     /**
-     * The pool each shape is in, and each pool in itself: the pool of the process that holds it,
-     * however deep in subprocesses.
+     * The pool each shape is in, and each pool in itself: the pool of the process that holds it, however deep in
+     * subprocesses.
      */
     private static Map<String, String> poolOf(BpmnDocument document, List<Pool> pools) {
         Map<String, String> byProcess = new LinkedHashMap<>();
@@ -186,8 +156,8 @@ final class DiagramPlacement {
     }
 
     /**
-     * A message flow: from the side of its source that faces the target's pool, stepping sideways
-     * in the gap next to the source's pool, into the facing side of its target.
+     * A message flow: from the side of its source that faces the target's pool, stepping sideways in the gap next to
+     * the source's pool, into the facing side of its target.
      */
     private static List<Point> messageRoute(
         MessageFlow flow,
@@ -220,8 +190,8 @@ final class DiagramPlacement {
     }
 
     /**
-     * Where a message flow meets a shape: its middle, or for a pool, the point nearest the other
-     * end, right of the name band.
+     * Where a message flow meets a shape: its middle, or for a pool, the point nearest the other end, right of the name
+     * band.
      */
     private static double endX(Box box, boolean isPool, Box other) {
         if (!isPool) {
@@ -233,8 +203,7 @@ final class DiagramPlacement {
     }
 
     /**
-     * The placement moved so that the given shapes keep their top-left corner, give or take the
-     * grid.
+     * The placement moved so that the given shapes keep their top-left corner, give or take the grid.
      */
     private static Placement kept(
         Placement placement,
@@ -242,14 +211,8 @@ final class DiagramPlacement {
         DiagramGeometry before,
         LayoutOptions options
     ) {
-        double oldLeft = corner.stream()
-            .mapToDouble(id -> before.box(id).orElseThrow().x())
-            .min()
-            .orElseThrow();
-        double oldTop = corner.stream()
-            .mapToDouble(id -> before.box(id).orElseThrow().y())
-            .min()
-            .orElseThrow();
+        double oldLeft = corner.stream().mapToDouble(id -> before.box(id).orElseThrow().x()).min().orElseThrow();
+        double oldTop = corner.stream().mapToDouble(id -> before.box(id).orElseThrow().y()).min().orElseThrow();
         double newLeft = corner.stream()
             .mapToDouble(id -> Objects.requireNonNull(placement.boxes().get(id)).x())
             .min()
@@ -263,13 +226,7 @@ final class DiagramPlacement {
         double dy = GridSnap.ceil(oldTop - newTop, grid);
         Map<String, Box> boxes = new LinkedHashMap<>();
         Map<String, List<Point>> routes = new LinkedHashMap<>();
-        move(
-            new ScopePlacement.Laid(placement.boxes(), placement.routes(), Map.of()),
-            dx,
-            dy,
-            boxes,
-            routes
-        );
+        move(new ScopePlacement.Laid(placement.boxes(), placement.routes(), Map.of()), dx, dy, boxes, routes);
         return new Placement(boxes, routes);
     }
 
@@ -281,16 +238,11 @@ final class DiagramPlacement {
         Map<String, List<Point>> routes
     ) {
         laid.boxes()
-            .forEach(
-                (id, box) -> boxes
-                    .put(id, new Box(box.x() + dx, box.y() + dy, box.width(), box.height()))
-            );
+            .forEach((id, box) -> boxes.put(id, new Box(box.x() + dx, box.y() + dy, box.width(), box.height())));
         laid.routes()
             .forEach(
-                (id, route) -> routes.put(
-                    id,
-                    route.stream().map(point -> new Point(point.x() + dx, point.y() + dy)).toList()
-                )
+                (id, route) -> routes
+                    .put(id, route.stream().map(point -> new Point(point.x() + dx, point.y() + dy)).toList())
             );
     }
 

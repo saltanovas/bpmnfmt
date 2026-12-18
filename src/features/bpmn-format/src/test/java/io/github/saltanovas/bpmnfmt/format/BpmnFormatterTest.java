@@ -47,8 +47,7 @@ class BpmnFormatterTest {
                 <bpmn:sequenceFlow id="F5" sourceRef="B" targetRef="Late_End" />
             """));
 
-        assertThat(declared(result))
-            .containsExactly("Process", "Start", "Gateway", "A", "B", "Early_End", "Late_End");
+        assertThat(declared(result)).containsExactly("Process", "Start", "Gateway", "A", "B", "Early_End", "Late_End");
     }
 
     @Test
@@ -98,8 +97,7 @@ class BpmnFormatterTest {
                 <bpmn:sequenceFlow id="F2" sourceRef="Sub" targetRef="End" />
             """));
 
-        assertThat(declared(result))
-            .containsExactly("Process", "Start", "Sub", "Sub_Start", "Sub_End", "End");
+        assertThat(declared(result)).containsExactly("Process", "Start", "Sub", "Sub_Start", "Sub_End", "End");
     }
 
     @Test
@@ -158,10 +156,8 @@ class BpmnFormatterTest {
 
     @Test
     void reportsWhetherAnythingChanged() {
-        FormatResult first = DEFAULT.format(
-            BpmnDocument
-                .read(bytes(process("<bpmn:task id=\"A\" />\n<bpmn:startEvent id=\"Start\" />\n")))
-        );
+        FormatResult first = DEFAULT
+            .format(BpmnDocument.read(bytes(process("<bpmn:task id=\"A\" />\n<bpmn:startEvent id=\"Start\" />\n"))));
         FormatResult second = DEFAULT.format(first.document());
 
         assertThat(first.isChanged()).isTrue();
@@ -188,8 +184,7 @@ class BpmnFormatterTest {
 
     @Test
     void rejectsIndentationOutOfRange() {
-        assertThatThrownBy(() -> new FormatOptions(-1))
-            .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new FormatOptions(-1)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> new FormatOptions(9)).isInstanceOf(IllegalArgumentException.class);
     }
 
@@ -197,9 +192,8 @@ class BpmnFormatterTest {
     static String process(String body) {
         return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
             + "<bpmn:definitions xmlns:bpmn=\"http://www.omg.org/spec/BPMN/20100524/MODEL\""
-            + " id=\"D\" targetNamespace=\"http://example.org\">\n"
-            + "  <bpmn:process id=\"Process\">\n" + body + "  </bpmn:process>\n"
-            + "</bpmn:definitions>\n";
+            + " id=\"D\" targetNamespace=\"http://example.org\">\n" + "  <bpmn:process id=\"Process\">\n" + body
+            + "  </bpmn:process>\n" + "</bpmn:definitions>\n";
     }
 
     private static String format(String xml) {

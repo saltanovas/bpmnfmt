@@ -9,17 +9,10 @@ import picocli.CommandLine.Parameters;
 
 /** What to process, and how to report it; shared by {@code format} and {@code check}. */
 final class Inputs {
-    @Parameters(
-        paramLabel = "PATH",
-        arity = "0..*",
-        description = "BPMN files, or folders to search for them."
-    )
+    @Parameters(paramLabel = "PATH", arity = "0..*", description = "BPMN files, or folders to search for them.")
     List<Path> paths = new ArrayList<>();
 
-    @Option(
-        names = "--stdin",
-        description = "Read one BPMN document from standard input instead of files."
-    )
+    @Option(names = "--stdin", description = "Read one BPMN document from standard input instead of files.")
     boolean isStdin;
 
     @Option(
@@ -50,14 +43,10 @@ final class Inputs {
     @Option(
         names = "--exclude",
         paramLabel = "GLOB",
-        description = "In folders, skip files matching this pattern, relative to the folder."
-            + " Repeatable."
+        description = "In folders, skip files matching this pattern, relative to the folder." + " Repeatable."
     )
     List<String> exclude = new ArrayList<>();
 
-    @Option(
-        names = "--json",
-        description = "Write messages to standard error as JSON, one object per line."
-    )
+    @Option(names = "--json", description = "Write messages to standard error as JSON, one object per line.")
     boolean isJson;
 }

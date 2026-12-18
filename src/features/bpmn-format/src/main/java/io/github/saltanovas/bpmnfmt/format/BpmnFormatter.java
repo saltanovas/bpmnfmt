@@ -10,17 +10,17 @@ import java.util.stream.Stream;
  * Formats the XML of a BPMN document.
  *
  * <ul>
- * <li>In every process and subprocess, flow nodes are declared in reading order: start events
- * first, end events last, the rest following the control flow (see {@link DeclarationOrder}).
- * Sequence flows and other flow elements follow them, in their original relative order, because the
- * engine evaluates gateway conditions in sequence-flow declaration order.
+ * <li>In every process and subprocess, flow nodes are declared in reading order: start events first, end events last,
+ * the rest following the control flow (see {@link DeclarationOrder}). Sequence flows and other flow elements follow
+ * them, in their original relative order, because the engine evaluates gateway conditions in sequence-flow declaration
+ * order.
  * <li>The shapes and edges of every diagram follow the same order (see {@link DiagramOrdering}).
  * <li>Whitespace between elements is re-indented (see {@link XmlIndentation}).
  * </ul>
  *
- * The document is changed only by moving and replacing ranges of its original text; everything else
- * stays byte for byte as it was. Every result is checked by {@link FormatCheck} and read back as a
- * {@link BpmnDocument} before it is returned. Formatting a formatted document changes nothing.
+ * The document is changed only by moving and replacing ranges of its original text; everything else stays byte for byte
+ * as it was. Every result is checked by {@link FormatCheck} and read back as a {@link BpmnDocument} before it is
+ * returned. Formatting a formatted document changes nothing.
  */
 public final class BpmnFormatter {
     private final FormatOptions options;
@@ -31,8 +31,7 @@ public final class BpmnFormatter {
     }
 
     /**
-     * Formats a document. Nothing is written anywhere; the caller decides what to do with the
-     * result.
+     * Formats a document. Nothing is written anywhere; the caller decides what to do with the result.
      *
      * @throws BpmnFormatException
      *             if the result fails the safety check; the input is unaffected

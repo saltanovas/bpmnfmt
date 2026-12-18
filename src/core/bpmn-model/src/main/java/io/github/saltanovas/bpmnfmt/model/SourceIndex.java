@@ -19,9 +19,8 @@ import org.jspecify.annotations.Nullable;
  * Source spans of the BPMN elements of a document, keyed by id.
  *
  * <p>
- * Woodstox is used because it reports exact character offsets; the JDK's StAX implementation does
- * not. Reading also checks well-formedness and refuses document type declarations, so no entity is
- * ever expanded and nothing is fetched.
+ * Woodstox is used because it reports exact character offsets; the JDK's StAX implementation does not. Reading also
+ * checks well-formedness and refuses document type declarations, so no entity is ever expanded and nothing is fetched.
  */
 final class SourceIndex {
     static final String BPMN_NAMESPACE = "http://www.omg.org/spec/BPMN/20100524/MODEL";
@@ -41,16 +40,13 @@ final class SourceIndex {
         Deque<OpenElement> open = new ArrayDeque<>();
         XMLStreamReader2 reader = null;
         try {
-            reader = (XMLStreamReader2) secureFactory()
-                .createXMLStreamReader(new StringReader(text));
+            reader = (XMLStreamReader2) secureFactory().createXMLStreamReader(new StringReader(text));
             while (reader.hasNext()) {
                 int event = reader.next();
                 LocationInfo location = reader.getLocationInfo();
                 switch (event) {
-                    case XMLStreamConstants.DTD -> throw refusal(
-                        "DOCTYPE declarations are not supported",
-                        reader.getLocation()
-                    );
+                    case XMLStreamConstants.DTD ->
+                        throw refusal("DOCTYPE declarations are not supported", reader.getLocation());
                     case XMLStreamConstants.START_ELEMENT -> {
                         String id = BPMN_NAMESPACE.equals(reader.getNamespaceURI())
                             ? reader.getAttributeValue(null, "id")
@@ -67,15 +63,10 @@ final class SourceIndex {
                         OpenElement element = open.pop();
                         if (element.id != null) {
                             // An empty element (<a/>) reports its end at the start tag's offsets.
-                            int end = Math
-                                .max((int) location.getEndingCharOffset(), element.startTagEnd);
-                            SourceSpan previous = spans
-                                .put(element.id, new SourceSpan(element.start, end));
+                            int end = Math.max((int) location.getEndingCharOffset(), element.startTagEnd);
+                            SourceSpan previous = spans.put(element.id, new SourceSpan(element.start, end));
                             if (previous != null) {
-                                throw refusal(
-                                    "Duplicate BPMN id \"" + element.id + "\"",
-                                    reader.getLocation()
-                                );
+                                throw refusal("Duplicate BPMN id \"" + element.id + "\"", reader.getLocation());
                             }
                         }
                     }
@@ -107,12 +98,7 @@ final class SourceIndex {
     }
 
     private static BpmnDocumentException refusal(String reason, Location location) {
-        return new BpmnDocumentException(
-            reason,
-            location.getLineNumber(),
-            location.getColumnNumber(),
-            null
-        );
+        return new BpmnDocumentException(reason, location.getLineNumber(), location.getColumnNumber(), null);
     }
 
     /** Woodstox appends " at [row,col {unknown-source}]: [l,c]" to its messages. */
@@ -121,8 +107,7 @@ final class SourceIndex {
             return "unknown error";
         }
         String firstLine = message.lines().findFirst().orElse(message);
-        return firstLine.replaceFirst("^ParseError at \\[row,col\\]:\\[\\d+,\\d+\\]\\s*", "")
-            .trim();
+        return firstLine.replaceFirst("^ParseError at \\[row,col\\]:\\[\\d+,\\d+\\]\\s*", "").trim();
     }
 
     private static void close(@Nullable XMLStreamReader2 reader) {

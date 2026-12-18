@@ -24,14 +24,13 @@ import tools.jackson.dataformat.yaml.YAMLMapper;
  * Finds and reads {@code .bpmnfmt.yaml}.
  *
  * <p>
- * The file applies to the BPMN documents in its directory and below. The search for it starts in
- * the document's directory and goes up, but never beyond the Git repository the document is in (the
- * first directory with a {@code .git} entry), so a file elsewhere on the machine never applies by
- * accident.
+ * The file applies to the BPMN documents in its directory and below. The search for it starts in the document's
+ * directory and goes up, but never beyond the Git repository the document is in (the first directory with a
+ * {@code .git} entry), so a file elsewhere on the machine never applies by accident.
  *
  * <p>
- * Reading is strict: an unknown key, a wrong type, a missing or unsupported {@code version} or an
- * out-of-range value is an error that names the file and, where known, the line.
+ * Reading is strict: an unknown key, a wrong type, a missing or unsupported {@code version} or an out-of-range value is
+ * an error that names the file and, where known, the line.
  */
 public final class ConfigurationFile {
     /** The file name bpmnfmt looks for. */
@@ -86,27 +85,16 @@ public final class ConfigurationFile {
             content = MAPPER.readValue(yaml, Content.class);
         } catch (JacksonException e) {
             TokenStreamLocation location = e.getLocation();
-            throw new ConfigurationException(
-                file,
-                location == null ? -1 : location.getLineNr(),
-                reason(e),
-                e
-            );
+            throw new ConfigurationException(file, location == null ? -1 : location.getLineNr(), reason(e), e);
         }
         if (content.version == null) {
-            throw new ConfigurationException(
-                file,
-                -1,
-                "\"version: " + VERSION + "\" is missing",
-                null
-            );
+            throw new ConfigurationException(file, -1, "\"version: " + VERSION + "\" is missing", null);
         }
         if (content.version != VERSION) {
             throw new ConfigurationException(
                 file,
                 -1,
-                "version " + content.version + " is not supported; this bpmnfmt reads version "
-                    + VERSION,
+                "version " + content.version + " is not supported; this bpmnfmt reads version " + VERSION,
                 null
             );
         }
@@ -123,8 +111,7 @@ public final class ConfigurationFile {
             throw new ConfigurationException(
                 file,
                 -1,
-                "format.indentation must be between 0 and " + FormatOptions.MAX_INDENT_SIZE
-                    + ", was " + indentation,
+                "format.indentation must be between 0 and " + FormatOptions.MAX_INDENT_SIZE + ", was " + indentation,
                 null
             );
         }
@@ -137,41 +124,20 @@ public final class ConfigurationFile {
             return defaults;
         }
         SpacingSection spacing = section.spacing == null ? new SpacingSection() : section.spacing;
-        ActivitySection activity = section.activity == null
-            ? new ActivitySection()
-            : section.activity;
+        ActivitySection activity = section.activity == null ? new ActivitySection() : section.activity;
         SizeSection gateway = section.gateway == null ? new SizeSection() : section.gateway;
         SizeSection event = section.event == null ? new SizeSection() : section.event;
         SizeSection grid = section.grid == null ? new SizeSection() : section.grid;
-        PaddingSection subprocess = section.subprocess == null
-            ? new PaddingSection()
-            : section.subprocess;
+        PaddingSection subprocess = section.subprocess == null ? new PaddingSection() : section.subprocess;
         return new LayoutOptions(
-            spacing(
-                file,
-                "layout.spacing.horizontal",
-                spacing.horizontal,
-                defaults.horizontalSpacing()
-            ),
+            spacing(file, "layout.spacing.horizontal", spacing.horizontal, defaults.horizontalSpacing()),
             spacing(file, "layout.spacing.vertical", spacing.vertical, defaults.verticalSpacing()),
             size(file, "layout.activity.width", activity.width, defaults.activityWidth()),
             size(file, "layout.activity.height", activity.height, defaults.activityHeight()),
             size(file, "layout.gateway.size", gateway.size, defaults.gatewaySize()),
             size(file, "layout.event.size", event.size, defaults.eventSize()),
-            inRange(
-                file,
-                "layout.grid.size",
-                grid.size,
-                defaults.gridSize(),
-                1,
-                LayoutOptions.MAX_GRID
-            ),
-            spacing(
-                file,
-                "layout.subprocess.padding",
-                subprocess.padding,
-                defaults.subprocessPadding()
-            )
+            inRange(file, "layout.grid.size", grid.size, defaults.gridSize(), 1, LayoutOptions.MAX_GRID),
+            spacing(file, "layout.subprocess.padding", subprocess.padding, defaults.subprocessPadding())
         );
     }
 
@@ -183,14 +149,7 @@ public final class ConfigurationFile {
         return inRange(file, key, value, otherwise, 1, LayoutOptions.MAX_SIZE);
     }
 
-    private static int inRange(
-        Path file,
-        String key,
-        @Nullable Integer value,
-        int otherwise,
-        int min,
-        int max
-    ) {
+    private static int inRange(Path file, String key, @Nullable Integer value, int otherwise, int min, int max) {
         if (value == null) {
             return otherwise;
         }
@@ -222,15 +181,14 @@ public final class ConfigurationFile {
         }
         if (e instanceof MismatchedInputException mismatch && !key.isEmpty()) {
             Class<?> type = mismatch.getTargetType();
-            return "\"" + key + "\" must be "
-                + (Integer.class.equals(type) ? "a whole number" : "a section of keys");
+            return "\"" + key + "\" must be " + (Integer.class.equals(type) ? "a whole number" : "a section of keys");
         }
         return e.getOriginalMessage();
     }
 
     /**
-     * The file as written; every key is optional here and checked after reading. Plain fields
-     * rather than records, so that Jackson reports the line of an unknown key.
+     * The file as written; every key is optional here and checked after reading. Plain fields rather than records, so
+     * that Jackson reports the line of an unknown key.
      */
     private static final class Content {
         @JsonProperty

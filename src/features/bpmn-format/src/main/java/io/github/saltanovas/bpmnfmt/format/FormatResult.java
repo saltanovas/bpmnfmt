@@ -11,8 +11,8 @@ import java.util.List;
  * @param isChanged
  *            whether its bytes differ from the input's
  * @param warnings
- *            what could not be formatted and was left as it was, such as a scope whose flow
- *            elements are interleaved with other content
+ *            what could not be formatted and was left as it was, such as a scope whose flow elements are interleaved
+ *            with other content
  */
 public record FormatResult(BpmnDocument document, boolean isChanged, List<String> warnings) {
     /** Copies the warnings so the result stays immutable. */

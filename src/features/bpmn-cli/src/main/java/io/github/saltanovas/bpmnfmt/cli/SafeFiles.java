@@ -11,25 +11,19 @@ final class SafeFiles {
     private SafeFiles() {}
 
     /**
-     * Writes the bytes to a new file next to the target, then moves it over the target in one step.
-     * A link is followed, so the file it points to is replaced, not the link. The file keeps its
-     * permissions where the system has POSIX permissions.
+     * Writes the bytes to a new file next to the target, then moves it over the target in one step. A link is followed,
+     * so the file it points to is replaced, not the link. The file keeps its permissions where the system has POSIX
+     * permissions.
      */
     static void replace(Path file, byte[] bytes) throws IOException {
         Path target = file.toRealPath();
-        Path temporary = Files
-            .createTempFile(target.getParent(), "." + target.getFileName() + ".", ".tmp");
+        Path temporary = Files.createTempFile(target.getParent(), "." + target.getFileName() + ".", ".tmp");
         try {
             Files.write(temporary, bytes);
             if (Files.getFileAttributeView(target, PosixFileAttributeView.class) != null) {
                 Files.setPosixFilePermissions(temporary, Files.getPosixFilePermissions(target));
             }
-            Files.move(
-                temporary,
-                target,
-                StandardCopyOption.REPLACE_EXISTING,
-                StandardCopyOption.ATOMIC_MOVE
-            );
+            Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         } finally {
             Files.deleteIfExists(temporary);
         }

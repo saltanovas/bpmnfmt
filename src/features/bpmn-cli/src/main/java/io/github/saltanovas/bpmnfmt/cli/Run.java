@@ -201,9 +201,7 @@ final class Run {
                 file,
                 OptionalInt.empty(),
                 OptionalInt.empty(),
-                e.isUnsupported()
-                    ? message
-                    : message + ". The file was left unchanged; please report this."
+                e.isUnsupported() ? message : message + ". The file was left unchanged; please report this."
             );
         }
         return null;

@@ -11,16 +11,15 @@ import picocli.CommandLine.Command;
  * The {@code bpmnfmt} command.
  *
  * <p>
- * Exit codes: 0 success; 1 {@code check} found files that are not formatted; 2 an error, such as a
- * file that cannot be read or formatted, an invalid configuration file or a wrong command line.
+ * Exit codes: 0 success; 1 {@code check} found files that are not formatted; 2 an error, such as a file that cannot be
+ * read or formatted, an invalid configuration file or a wrong command line.
  */
 @Command(
     name = "bpmnfmt",
     description = "Tidies up BPMN files.",
     mixinStandardHelpOptions = true,
     versionProvider = Main.Version.class,
-    subcommands = {FormatCommand.class, CheckCommand.class, ExplainCommand.class,
-        LayoutCommand.class}
+    subcommands = {FormatCommand.class, CheckCommand.class, ExplainCommand.class, LayoutCommand.class}
 )
 public final class Main {
     /** Every file was processed, and in {@code check}, every file was formatted. */

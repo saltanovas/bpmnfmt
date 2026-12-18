@@ -29,8 +29,8 @@ import tools.jackson.databind.json.JsonMapper;
  * Keeps the fixture collection trustworthy before any feature relies on it.
  *
  * <p>
- * bpmnfmt refuses documents that are not valid against the BPMN schema, so every fixture outside
- * {@code invalid/} must be schema-valid, and every fixture inside it must be refused.
+ * bpmnfmt refuses documents that are not valid against the BPMN schema, so every fixture outside {@code invalid/} must
+ * be schema-valid, and every fixture inside it must be refused.
  */
 class FixtureCatalogTest {
     /** Set by Maven (see the root pom); a test run without it is a setup error, not a fallback. */
@@ -67,18 +67,17 @@ class FixtureCatalogTest {
 
     @Test
     void collectionCoversEveryCategory() throws IOException {
-        assertThat(fixtures().map(dir -> ROOT.relativize(dir).getName(0).toString()).distinct())
-            .contains(
-                "linear",
-                "branching",
-                "cyclic",
-                "subprocesses",
-                "events",
-                "collaborations",
-                "embedded-groovy",
-                "extensions",
-                "invalid"
-            );
+        assertThat(fixtures().map(dir -> ROOT.relativize(dir).getName(0).toString()).distinct()).contains(
+            "linear",
+            "branching",
+            "cyclic",
+            "subprocesses",
+            "events",
+            "collaborations",
+            "embedded-groovy",
+            "extensions",
+            "invalid"
+        );
     }
 
     @ParameterizedTest
@@ -123,8 +122,7 @@ class FixtureCatalogTest {
 
         assertThat(expected).isNotEmpty();
         expected.forEach((scopeId, order) -> {
-            ModelElementInstance scope = Objects
-                .requireNonNull(model.getModelElementById(scopeId), scopeId);
+            ModelElementInstance scope = Objects.requireNonNull(model.getModelElementById(scopeId), scopeId);
             assertThat(scope).as(scopeId).isInstanceOfAny(Process.class, SubProcess.class);
             List<String> flowNodes = scope.getChildElementsByType(FlowNode.class)
                 .stream()

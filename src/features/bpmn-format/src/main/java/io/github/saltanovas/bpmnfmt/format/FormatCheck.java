@@ -21,17 +21,17 @@ import org.jspecify.annotations.Nullable;
  * Checks that a formatted document differs from its input only in the ways formatting permits.
  *
  * <p>
- * Deliberately independent of the code that formats: it reads both documents into plain trees and
- * compares them. It allows exactly two kinds of difference:
+ * Deliberately independent of the code that formats: it reads both documents into plain trees and compares them. It
+ * allows exactly two kinds of difference:
  * <ul>
  * <li>whitespace between elements, inside elements that contain no text;
- * <li>the order of flow nodes (tasks, events, gateways, subprocesses) and comments directly inside
- * a process or subprocess;
+ * <li>the order of flow nodes (tasks, events, gateways, subprocesses) and comments directly inside a process or
+ * subprocess;
  * <li>the order of shapes, edges and comments directly inside a diagram plane.
  * </ul>
- * Everything else must match: element and attribute names, prefixes and values in order, namespace
- * declarations, text, CDATA, comments, the relative order of all other children (sequence flows in
- * particular), and the content outside the root element.
+ * Everything else must match: element and attribute names, prefixes and values in order, namespace declarations, text,
+ * CDATA, comments, the relative order of all other children (sequence flows in particular), and the content outside the
+ * root element.
  */
 final class FormatCheck {
     private static final String BPMN = "http://www.omg.org/spec/BPMN/20100524/MODEL";
@@ -83,12 +83,8 @@ final class FormatCheck {
             throw mismatch(here, "element name, namespaces or attributes changed");
         }
         boolean shouldIgnoreWhitespace = before.isElementOnly();
-        List<Node> left = shouldIgnoreWhitespace
-            ? withoutWhitespace(before.children)
-            : before.children;
-        List<Node> right = shouldIgnoreWhitespace
-            ? withoutWhitespace(after.children)
-            : after.children;
+        List<Node> left = shouldIgnoreWhitespace ? withoutWhitespace(before.children) : before.children;
+        List<Node> right = shouldIgnoreWhitespace ? withoutWhitespace(after.children) : after.children;
         if (before.isScope()) {
             compareScope(left, right, here);
         } else if (before.isPlane()) {
@@ -114,11 +110,7 @@ final class FormatCheck {
             throw mismatch(path, "set of flow nodes changed");
         }
         for (Map.Entry<String, Element> entry : movedBefore.entrySet()) {
-            compare(
-                entry.getValue(),
-                Objects.requireNonNull(movedAfter.get(entry.getKey())),
-                path + "/"
-            );
+            compare(entry.getValue(), Objects.requireNonNull(movedAfter.get(entry.getKey())), path + "/");
         }
         List<String> commentsBefore = comments(left);
         List<String> commentsAfter = comments(right);
@@ -131,8 +123,7 @@ final class FormatCheck {
     }
 
     /**
-     * The children of a diagram plane in a canonical order: elements by name and attributes, then
-     * comments by text.
+     * The children of a diagram plane in a canonical order: elements by name and attributes, then comments by text.
      */
     private static List<Node> sortedForComparison(List<Node> nodes) {
         return nodes.stream().sorted(Comparator.comparing(FormatCheck::sortKey)).toList();
@@ -187,15 +178,12 @@ final class FormatCheck {
     }
 
     private static List<Node> withoutWhitespace(List<Node> nodes) {
-        return nodes.stream()
-            .filter(node -> !(node instanceof Text text && text.isWhitespace()))
-            .toList();
+        return nodes.stream().filter(node -> !(node instanceof Text text && text.isWhitespace())).toList();
     }
 
     private static BpmnFormatException mismatch(String path, String reason) {
         return new BpmnFormatException(
-            "Formatting was refused because the result failed the safety check at " + path + ": "
-                + reason
+            "Formatting was refused because the result failed the safety check at " + path + ": " + reason
         );
     }
 
@@ -234,10 +222,9 @@ final class FormatCheck {
                     case XMLStreamConstants.CDATA -> parent.text(reader.getText(), true);
                     case XMLStreamConstants.ENTITY_REFERENCE ->
                         parent.children.add(new Text("&" + reader.getLocalName() + ";", false));
-                    case XMLStreamConstants.COMMENT ->
-                        parent.children.add(new Comment(reader.getText()));
-                    case XMLStreamConstants.PROCESSING_INSTRUCTION -> parent.children
-                        .add(new Instruction(reader.getPITarget(), reader.getPIData()));
+                    case XMLStreamConstants.COMMENT -> parent.children.add(new Comment(reader.getText()));
+                    case XMLStreamConstants.PROCESSING_INSTRUCTION ->
+                        parent.children.add(new Instruction(reader.getPITarget(), reader.getPIData()));
                     default -> {
                         // Nothing else can occur in a document without a DOCTYPE.
                     }
@@ -260,9 +247,7 @@ final class FormatCheck {
     private static Element startElement(XMLStreamReader reader) {
         List<String> namespaces = new ArrayList<>();
         for (int i = 0; i < reader.getNamespaceCount(); i++) {
-            namespaces.add(
-                orEmpty(reader.getNamespacePrefix(i)) + "=" + orEmpty(reader.getNamespaceURI(i))
-            );
+            namespaces.add(orEmpty(reader.getNamespacePrefix(i)) + "=" + orEmpty(reader.getNamespaceURI(i)));
         }
         List<String> attributes = new ArrayList<>();
         for (int i = 0; i < reader.getAttributeCount(); i++) {
@@ -271,8 +256,8 @@ final class FormatCheck {
                     + orEmpty(reader.getAttributeNamespace(i)) + "}=" + reader.getAttributeValue(i)
             );
         }
-        String name = "{" + orEmpty(reader.getNamespaceURI()) + "}" + orEmpty(reader.getPrefix())
-            + ":" + reader.getLocalName();
+        String name = "{" + orEmpty(reader.getNamespaceURI()) + "}" + orEmpty(reader.getPrefix()) + ":"
+            + reader.getLocalName();
         return new Element(name, namespaces, attributes);
     }
 
@@ -301,11 +286,9 @@ final class FormatCheck {
 
     private record Instruction(String target, @Nullable String data) implements Node {}
 
-    private record Declaration(
-        @Nullable String version,
-        @Nullable String encoding,
-        @Nullable Boolean isStandalone
-    ) implements Node {}
+    private record Declaration(@Nullable String version, @Nullable String encoding, @Nullable Boolean isStandalone)
+        implements
+            Node {}
 
     private static final class Element implements Node {
         final String name;
@@ -322,11 +305,7 @@ final class FormatCheck {
         /** Appends text, merging it with directly preceding text of the same kind. */
         void text(String value, boolean isCdata) {
             int last = children.size() - 1;
-            if (
-                last >= 0
-                && children.get(last) instanceof Text previous
-                && previous.isCdata() == isCdata
-            ) {
+            if (last >= 0 && children.get(last) instanceof Text previous && previous.isCdata() == isCdata) {
                 children.set(last, new Text(previous.text() + value, isCdata));
             } else {
                 children.add(new Text(value, isCdata));
@@ -360,8 +339,7 @@ final class FormatCheck {
         }
 
         boolean isPlane() {
-            return name.startsWith("{" + DiagramOrdering.BPMNDI + "}")
-                   && "BPMNPlane".equals(localName());
+            return name.startsWith("{" + DiagramOrdering.BPMNDI + "}") && "BPMNPlane".equals(localName());
         }
 
         boolean isFlowNode() {

@@ -18,16 +18,14 @@ import org.jspecify.annotations.Nullable;
  * Re-indents the whitespace between elements.
  *
  * <p>
- * Only whitespace that separates markup inside an element whose content is other elements (and
- * comments) is touched, and only where it already contains a line break. Such whitespace becomes
- * one line break, written as the first line break it contained, followed by the indentation of the
- * next tag or comment. So blank lines between elements disappear, and nothing is ever split onto a
- * new line or joined.
+ * Only whitespace that separates markup inside an element whose content is other elements (and comments) is touched,
+ * and only where it already contains a line break. Such whitespace becomes one line break, written as the first line
+ * break it contained, followed by the indentation of the next tag or comment. So blank lines between elements
+ * disappear, and nothing is ever split onto a new line or joined.
  *
  * <p>
- * Left exactly as written: text and CDATA (scripts, conditions, documentation), every element that
- * contains any text, elements with {@code xml:space="preserve"}, the inside of tags and comments,
- * and everything outside the root element.
+ * Left exactly as written: text and CDATA (scripts, conditions, documentation), every element that contains any text,
+ * elements with {@code xml:space="preserve"}, the inside of tags and comments, and everything outside the root element.
  */
 final class XmlIndentation {
     private final String text;
@@ -56,10 +54,7 @@ final class XmlIndentation {
                         boolean isInherited = frame != null && frame.shouldPreserve;
                         boolean shouldPreserve = isInherited
                                                  || "preserve".equals(
-                                                     reader.getAttributeValue(
-                                                         XMLConstants.XML_NS_URI,
-                                                         "space"
-                                                     )
+                                                     reader.getAttributeValue(XMLConstants.XML_NS_URI, "space")
                                                  );
                         if (frame != null) {
                             frame.markup(open.size());

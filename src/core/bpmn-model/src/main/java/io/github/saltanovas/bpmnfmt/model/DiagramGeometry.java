@@ -17,12 +17,12 @@ import org.operaton.bpm.model.bpmn.instance.di.DiagramElement;
 import org.operaton.bpm.model.bpmn.instance.di.Waypoint;
 
 /**
- * Where the elements of a document are drawn: the bounds of each shape and the waypoints of each
- * edge, keyed by the id of the BPMN element they draw.
+ * Where the elements of a document are drawn: the bounds of each shape and the waypoints of each edge, keyed by the id
+ * of the BPMN element they draw.
  *
  * <p>
- * Read-only input for ordering decisions such as "which branch is on top". If an element is drawn
- * in several diagrams, the first diagram wins.
+ * Read-only input for ordering decisions such as "which branch is on top". If an element is drawn in several diagrams,
+ * the first diagram wins.
  */
 public final class DiagramGeometry {
     private final Map<String, Box> boxes;
@@ -62,12 +62,7 @@ public final class DiagramGeometry {
                     if (id != null && bounds != null) {
                         boxes.putIfAbsent(
                             id,
-                            new Box(
-                                bounds.getX(),
-                                bounds.getY(),
-                                bounds.getWidth(),
-                                bounds.getHeight()
-                            )
+                            new Box(bounds.getX(), bounds.getY(), bounds.getWidth(), bounds.getHeight())
                         );
                     }
                 } else if (element instanceof BpmnEdge edge) {

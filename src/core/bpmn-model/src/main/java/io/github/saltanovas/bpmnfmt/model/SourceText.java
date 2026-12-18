@@ -12,8 +12,8 @@ import java.util.regex.Pattern;
  * The decoded text of a document and how to encode it again.
  *
  * <p>
- * Only UTF-8 is supported, with or without a byte order mark. Camunda Modeler always writes UTF-8,
- * and supporting a single encoding keeps the byte-exact round trip simple to guarantee.
+ * Only UTF-8 is supported, with or without a byte order mark. Camunda Modeler always writes UTF-8, and supporting a
+ * single encoding keeps the byte-exact round trip simple to guarantee.
  */
 record SourceText(String text, boolean hasByteOrderMark) {
     private static final byte[] UTF8_BOM = {(byte) 0xEF, (byte) 0xBB, (byte) 0xBF};
@@ -25,9 +25,7 @@ record SourceText(String text, boolean hasByteOrderMark) {
             throw new BpmnDocumentException("The document is empty");
         }
         if (isLikelyUtf16Or32(bytes)) {
-            throw new BpmnDocumentException(
-                "UTF-16 and UTF-32 documents are not supported; use UTF-8"
-            );
+            throw new BpmnDocumentException("UTF-16 and UTF-32 documents are not supported; use UTF-8");
         }
         boolean hasBom = hasUtf8Bom(bytes);
         int offset = hasBom ? UTF8_BOM.length : 0;
@@ -44,8 +42,7 @@ record SourceText(String text, boolean hasByteOrderMark) {
         Matcher declared = DECLARED_ENCODING.matcher(text);
         if (declared.find() && !declared.group(1).toUpperCase(Locale.ROOT).equals("UTF-8")) {
             throw new BpmnDocumentException(
-                "The document declares encoding \"" + declared.group(1)
-                    + "\"; only UTF-8 is supported"
+                "The document declares encoding \"" + declared.group(1) + "\"; only UTF-8 is supported"
             );
         }
         return new SourceText(text, hasBom);
@@ -63,10 +60,7 @@ record SourceText(String text, boolean hasByteOrderMark) {
     }
 
     private static boolean hasUtf8Bom(byte[] bytes) {
-        return bytes.length >= 3
-               && bytes[0] == UTF8_BOM[0]
-               && bytes[1] == UTF8_BOM[1]
-               && bytes[2] == UTF8_BOM[2];
+        return bytes.length >= 3 && bytes[0] == UTF8_BOM[0] && bytes[1] == UTF8_BOM[1] && bytes[2] == UTF8_BOM[2];
     }
 
     /** UTF-16 and UTF-32 byte order marks, or a zero byte in the first two positions. */
@@ -74,10 +68,7 @@ record SourceText(String text, boolean hasByteOrderMark) {
         if (bytes.length >= 2) {
             int first = bytes[0] & 0xFF;
             int second = bytes[1] & 0xFF;
-            return (first == 0xFE && second == 0xFF)
-                   || (first == 0xFF && second == 0xFE)
-                   || first == 0
-                   || second == 0;
+            return (first == 0xFE && second == 0xFF) || (first == 0xFF && second == 0xFE) || first == 0 || second == 0;
         }
         return false;
     }

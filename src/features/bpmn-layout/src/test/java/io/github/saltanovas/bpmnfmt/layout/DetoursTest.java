@@ -17,47 +17,26 @@ class DetoursTest {
 
     @Test
     void runsALoopBackBelowTheShapesItPasses() {
-        Map<String, List<Point>> routes = Detours.route(
-            List.of(new Detours.Detour("Back", "Second", "First")),
-            boxes(),
-            List.of(),
-            40,
-            10
-        );
+        Map<String, List<Point>> routes = Detours
+            .route(List.of(new Detours.Detour("Back", "Second", "First")), boxes(), List.of(), 40, 10);
 
-        assertThat(routes.get("Back")).containsExactly(
-            new Point(300, 180),
-            new Point(300, 220),
-            new Point(150, 220),
-            new Point(150, 180)
-        );
+        assertThat(routes.get("Back"))
+            .containsExactly(new Point(300, 180), new Point(300, 220), new Point(150, 220), new Point(150, 180));
     }
 
     @Test
     void runsAConnectionFromAShapeToItselfCloseBelowIt() {
-        Map<String, List<Point>> routes = Detours.route(
-            List.of(new Detours.Detour("Again", "Second", "Second")),
-            boxes(),
-            List.of(),
-            40,
-            10
-        );
+        Map<String, List<Point>> routes = Detours
+            .route(List.of(new Detours.Detour("Again", "Second", "Second")), boxes(), List.of(), 40, 10);
 
-        assertThat(routes.get("Again")).containsExactly(
-            new Point(330, 180),
-            new Point(330, 200),
-            new Point(280, 200),
-            new Point(280, 180)
-        );
+        assertThat(routes.get("Again"))
+            .containsExactly(new Point(330, 180), new Point(330, 200), new Point(280, 200), new Point(280, 180));
     }
 
     @Test
     void runsAnOuterLoopBelowAnInnerOneEnteringBesideIt() {
         Map<String, List<Point>> routes = Detours.route(
-            List.of(
-                new Detours.Detour("Outer", "Third", "First"),
-                new Detours.Detour("Inner", "Second", "First")
-            ),
+            List.of(new Detours.Detour("Outer", "Third", "First"), new Detours.Detour("Inner", "Second", "First")),
             boxes(),
             List.of(),
             40,
@@ -67,12 +46,8 @@ class DetoursTest {
         assertThat(route(routes, "Inner").get(1).y()).isEqualTo(220);
         // The inner loop takes the middle of First's bottom, so the outer one enters a quarter
         // along.
-        assertThat(routes.get("Outer")).containsExactly(
-            new Point(450, 180),
-            new Point(450, 240),
-            new Point(130, 240),
-            new Point(130, 180)
-        );
+        assertThat(routes.get("Outer"))
+            .containsExactly(new Point(450, 180), new Point(450, 240), new Point(130, 240), new Point(130, 180));
     }
 
     @Test
@@ -80,10 +55,7 @@ class DetoursTest {
         Map<String, Box> boxes = boxes();
         boxes.put("Fourth", new Box(550, 100, 100, 80));
         Map<String, List<Point>> routes = Detours.route(
-            List.of(
-                new Detours.Detour("Outer", "Fourth", "First"),
-                new Detours.Detour("Inner", "Third", "Second")
-            ),
+            List.of(new Detours.Detour("Outer", "Fourth", "First"), new Detours.Detour("Inner", "Third", "Second")),
             boxes,
             List.of(),
             40,
@@ -98,42 +70,25 @@ class DetoursTest {
     void goesOverTheTopWhenTheBottomIsTaken() {
         List<Point> taken = List.of(new Point(300, 180), new Point(300, 300));
 
-        Map<String, List<Point>> routes = Detours.route(
-            List.of(new Detours.Detour("Back", "Second", "First")),
-            boxes(),
-            List.of(taken),
-            40,
-            10
-        );
+        Map<String, List<Point>> routes = Detours
+            .route(List.of(new Detours.Detour("Back", "Second", "First")), boxes(), List.of(taken), 40, 10);
 
         assertThat(route(routes, "Back").get(0)).isEqualTo(new Point(300, 100));
     }
 
     @Test
     void takesAForwardConnectionRoundTheShapeInTheWay() {
-        Map<String, List<Point>> routes = Detours.route(
-            List.of(new Detours.Detour("Skip", "First", "Third")),
-            boxes(),
-            List.of(),
-            40,
-            10
-        );
+        Map<String, List<Point>> routes = Detours
+            .route(List.of(new Detours.Detour("Skip", "First", "Third")), boxes(), List.of(), 40, 10);
 
-        assertThat(routes.get("Skip")).containsExactly(
-            new Point(150, 180),
-            new Point(150, 220),
-            new Point(450, 220),
-            new Point(450, 180)
-        );
+        assertThat(routes.get("Skip"))
+            .containsExactly(new Point(150, 180), new Point(150, 220), new Point(450, 220), new Point(450, 180));
     }
 
     @Test
     void drawsForwardDetoursBeforeLoops() {
         Map<String, List<Point>> routes = Detours.route(
-            List.of(
-                new Detours.Detour("Back", "Third", "Second"),
-                new Detours.Detour("Skip", "First", "Third")
-            ),
+            List.of(new Detours.Detour("Back", "Third", "Second"), new Detours.Detour("Skip", "First", "Third")),
             boxes(),
             List.of(),
             40,
@@ -153,15 +108,8 @@ class DetoursTest {
         boxes.put("Over", new Box(100, -40, 100, 80));
         boxes.put("Under", new Box(100, 220, 100, 80));
 
-        assertThat(
-            Detours.route(
-                List.of(new Detours.Detour("Back", "Second", "First")),
-                boxes,
-                List.of(),
-                40,
-                10
-            )
-        ).isEmpty();
+        assertThat(Detours.route(List.of(new Detours.Detour("Back", "Second", "First")), boxes, List.of(), 40, 10))
+            .isEmpty();
     }
 
     private static List<Point> route(Map<String, List<Point>> routes, String id) {

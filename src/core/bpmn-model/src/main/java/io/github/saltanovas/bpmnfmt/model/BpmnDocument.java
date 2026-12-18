@@ -23,14 +23,13 @@ import org.operaton.bpm.model.xml.instance.ModelElementInstance;
  * A BPMN document that has been read safely and can be written back byte for byte.
  *
  * <p>
- * Reading refuses anything that cannot be processed safely: encodings other than UTF-8, malformed
- * XML, DOCTYPE declarations, duplicate ids, and documents that are not valid against the BPMN
- * schema or contain broken references. The Operaton model is used for typed, read-only access; it
- * is never used to write the document, because its serializer is lossy (ADR 0001).
+ * Reading refuses anything that cannot be processed safely: encodings other than UTF-8, malformed XML, DOCTYPE
+ * declarations, duplicate ids, and documents that are not valid against the BPMN schema or contain broken references.
+ * The Operaton model is used for typed, read-only access; it is never used to write the document, because its
+ * serializer is lossy (ADR 0001).
  */
 public final class BpmnDocument {
-    private static final Pattern SCHEMA_ERROR = Pattern
-        .compile("Line=(\\d+):\\s*(.*)", Pattern.DOTALL);
+    private static final Pattern SCHEMA_ERROR = Pattern.compile("Line=(\\d+):\\s*(.*)", Pattern.DOTALL);
 
     private final SourceText source;
     private final SourceIndex index;
@@ -62,8 +61,8 @@ public final class BpmnDocument {
     }
 
     /**
-     * Reads a changed version of this document: the given text, encoded like this document (UTF-8,
-     * with a byte order mark if this one had one).
+     * Reads a changed version of this document: the given text, encoded like this document (UTF-8, with a byte order
+     * mark if this one had one).
      *
      * @throws BpmnDocumentException
      *             if the text cannot be processed safely
@@ -135,11 +134,7 @@ public final class BpmnDocument {
      */
     public List<Collaboration.Lane> lanes(String processId) {
         return element(processId, Process.class).map(Collaboration::lanes)
-            .orElseThrow(
-                () -> new IllegalArgumentException(
-                    "The document has no process with id " + processId
-                )
-            );
+            .orElseThrow(() -> new IllegalArgumentException("The document has no process with id " + processId));
     }
 
     /** Where the elements are drawn in the document's diagrams. */
@@ -167,18 +162,13 @@ public final class BpmnDocument {
                     e
                 );
             }
-            throw new BpmnDocumentException(
-                "The document is not valid BPMN: " + message,
-                -1,
-                -1,
-                e
-            );
+            throw new BpmnDocumentException("The document is not valid BPMN: " + message, -1, -1, e);
         }
     }
 
     /**
-     * Walks scopes from the root elements down. {@code getModelElementsByType} is avoided because
-     * it is quadratic in document size.
+     * Walks scopes from the root elements down. {@code getModelElementsByType} is avoided because it is quadratic in
+     * document size.
      */
     private static Map<String, Scope> collectScopes(BpmnModelInstance model) {
         Map<String, Scope> result = new LinkedHashMap<>();

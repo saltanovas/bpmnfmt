@@ -9,9 +9,9 @@ import java.util.Locale;
 import java.util.Optional;
 
 /**
- * The flow nodes of a document as one table per scope (process or subprocess), in declaration
- * order, so a person can compare the order with the diagram. A subprocess is one row of its
- * parent's table and gets its own table right after it.
+ * The flow nodes of a document as one table per scope (process or subprocess), in declaration order, so a person can
+ * compare the order with the diagram. A subprocess is one row of its parent's table and gets its own table right after
+ * it.
  *
  * <pre>
  * Process "Order handling" (Process_Order)
@@ -72,8 +72,7 @@ final class Explanation {
         }
         StringBuilder table = new StringBuilder(heading(document, scope)).append(NEWLINE);
         for (String[] row : rows) {
-            StringBuilder line = new StringBuilder("  ")
-                .append(" ".repeat(widths[0] - row[0].length() + 1))
+            StringBuilder line = new StringBuilder("  ").append(" ".repeat(widths[0] - row[0].length() + 1))
                 .append(row[0]);
             for (int column = 1; column < widths.length; column++) {
                 line.append("  ").append(row[column]);
@@ -89,9 +88,8 @@ final class Explanation {
     /** {@code Subprocess "Ship" (Sub), in Process_Order}. */
     private static String heading(BpmnDocument document, Scope scope) {
         ElementSummary element = document.summary(scope.id());
-        return words(element.type()) + name(element).map(name -> " \"" + name + "\"").orElse("")
-            + " (" + element.id() + ")"
-            + (scope.parentId() == null ? "" : ", in " + scope.parentId());
+        return words(element.type()) + name(element).map(name -> " \"" + name + "\"").orElse("") + " (" + element.id()
+            + ")" + (scope.parentId() == null ? "" : ", in " + scope.parentId());
     }
 
     /** The label on one line, if there is one. */

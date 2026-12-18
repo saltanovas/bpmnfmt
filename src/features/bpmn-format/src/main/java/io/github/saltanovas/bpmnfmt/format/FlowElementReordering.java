@@ -14,15 +14,13 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Moves the flow elements of every scope into declaration order by cutting and pasting their
- * original text.
+ * Moves the flow elements of every scope into declaration order by cutting and pasting their original text.
  *
  * <p>
- * The flow elements of a scope are one contiguous block (the BPMN schema requires it). The block is
- * cut into chunks, one per flow element (see {@link TextChunks}). The chunks are put back with the
- * flow nodes first, in {@link DeclarationOrder}, followed by the other flow elements (sequence
- * flows, data objects and so on) in their original relative order. No character is added, removed
- * or changed.
+ * The flow elements of a scope are one contiguous block (the BPMN schema requires it). The block is cut into chunks,
+ * one per flow element (see {@link TextChunks}). The chunks are put back with the flow nodes first, in
+ * {@link DeclarationOrder}, followed by the other flow elements (sequence flows, data objects and so on) in their
+ * original relative order. No character is added, removed or changed.
  */
 final class FlowElementReordering {
     private final BpmnDocument document;
@@ -78,11 +76,7 @@ final class FlowElementReordering {
         StringBuilder result = new StringBuilder(region.end() - region.start());
         for (Chunk chunk : ordered) {
             result.append(
-                substitute(
-                    chunk.start(),
-                    chunk.end(),
-                    document.scope(chunk.id()).map(List::of).orElse(List.of())
-                )
+                substitute(chunk.start(), chunk.end(), document.scope(chunk.id()).map(List::of).orElse(List.of()))
             );
         }
         return result.toString();
@@ -97,16 +91,12 @@ final class FlowElementReordering {
         Set<String> nodeSet = new HashSet<>(nodes);
         if (nodeSet.size() != nodes.size() || !byId.keySet().containsAll(nodeSet)) {
             throw new BpmnFormatException(
-                "The order computed for scope " + region.scope().id()
-                    + " does not match its flow nodes"
+                "The order computed for scope " + region.scope().id() + " does not match its flow nodes"
             );
         }
         List<Chunk> ordered = new ArrayList<>(region.chunks().size());
         nodes.forEach(id -> ordered.add(byId.get(id)));
-        region.chunks()
-            .stream()
-            .filter(chunk -> !nodeSet.contains(chunk.id()))
-            .forEach(ordered::add);
+        region.chunks().stream().filter(chunk -> !nodeSet.contains(chunk.id())).forEach(ordered::add);
         return ordered;
     }
 
@@ -128,13 +118,11 @@ final class FlowElementReordering {
         for (int i = 0; i < ids.size(); i++) {
             chunks.add(new Chunk(ids.get(i), boundaries.get(i), boundaries.get(i + 1)));
         }
-        return Optional
-            .of(new Region(scope, boundaries.get(0), boundaries.get(spans.size()), chunks, isSafe));
+        return Optional.of(new Region(scope, boundaries.get(0), boundaries.get(spans.size()), chunks, isSafe));
     }
 
     private SourceSpan span(String id) {
-        return document.span(id)
-            .orElseThrow(() -> new BpmnFormatException("No source position for element " + id));
+        return document.span(id).orElseThrow(() -> new BpmnFormatException("No source position for element " + id));
     }
 
     private record Chunk(String id, int start, int end) {}

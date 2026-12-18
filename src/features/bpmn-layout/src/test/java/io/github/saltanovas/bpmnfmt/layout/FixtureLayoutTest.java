@@ -61,10 +61,7 @@ class FixtureLayoutTest {
         BpmnDocument input = Fixtures.read(fixture);
 
         assertThatThrownBy(() -> layout(input))
-            .isInstanceOfSatisfying(
-                BpmnLayoutException.class,
-                e -> assertThat(e.isUnsupported()).isTrue()
-            )
+            .isInstanceOfSatisfying(BpmnLayoutException.class, e -> assertThat(e.isUnsupported()).isTrue())
             .hasMessageContaining(REFUSED.get(fixture));
     }
 
@@ -107,8 +104,7 @@ class FixtureLayoutTest {
                 }
                 for (String other : nodes) {
                     if (!other.equals(id) && !isAttachedTo(graph, id, other)) {
-                        assertThat(hasOverlap(box, geometry.box(other).orElseThrow()))
-                            .as(id + " and " + other)
+                        assertThat(hasOverlap(box, geometry.box(other).orElseThrow())).as(id + " and " + other)
                             .isFalse();
                     }
                 }
@@ -132,10 +128,8 @@ class FixtureLayoutTest {
                 int padding = OPTIONS.subprocessPadding();
                 assertThat(box.x()).as(id).isGreaterThanOrEqualTo(frame.x() + padding);
                 assertThat(box.y()).as(id).isGreaterThanOrEqualTo(frame.y() + padding);
-                assertThat(box.x() + box.width()).as(id)
-                    .isLessThanOrEqualTo(frame.x() + frame.width() - padding);
-                assertThat(box.y() + box.height()).as(id)
-                    .isLessThanOrEqualTo(frame.y() + frame.height() - padding);
+                assertThat(box.x() + box.width()).as(id).isLessThanOrEqualTo(frame.x() + frame.width() - padding);
+                assertThat(box.y() + box.height()).as(id).isLessThanOrEqualTo(frame.y() + frame.height() - padding);
             }
         }
     }
@@ -154,14 +148,11 @@ class FixtureLayoutTest {
             double top = box.y();
             List<Lane> lanes = output.lanes(pool.processId())
                 .stream()
-                .sorted(
-                    Comparator.comparingDouble(lane -> geometry.box(lane.id()).orElseThrow().y())
-                )
+                .sorted(Comparator.comparingDouble(lane -> geometry.box(lane.id()).orElseThrow().y()))
                 .toList();
             for (Lane lane : lanes) {
                 Box band = geometry.box(lane.id()).orElseThrow();
-                assertThat(band).as(lane.id())
-                    .isEqualTo(new Box(box.x() + 30, top, box.width() - 30, band.height()));
+                assertThat(band).as(lane.id()).isEqualTo(new Box(box.x() + 30, top, box.width() - 30, band.height()));
                 top += band.height();
                 for (String id : lane.flowNodeIds()) {
                     if (output.summary(id).type().equals("boundaryEvent")) {
@@ -169,8 +160,7 @@ class FixtureLayoutTest {
                     }
                     Box shape = geometry.box(id).orElseThrow();
                     assertThat(shape.y()).as(id).isGreaterThan(band.y());
-                    assertThat(shape.y() + shape.height()).as(id)
-                        .isLessThan(band.y() + band.height());
+                    assertThat(shape.y() + shape.height()).as(id).isLessThan(band.y() + band.height());
                     assertThat(shape.x()).as(id).isGreaterThan(band.x() + 30);
                 }
             }
@@ -196,9 +186,9 @@ class FixtureLayoutTest {
             assertThat(isOnBorder(points.get(0), geometry.box(flow.source()).orElseThrow()))
                 .as(flow.id() + " starts on " + flow.source())
                 .isTrue();
-            assertThat(
-                isOnBorder(points.get(points.size() - 1), geometry.box(flow.target()).orElseThrow())
-            ).as(flow.id() + " ends on " + flow.target()).isTrue();
+            assertThat(isOnBorder(points.get(points.size() - 1), geometry.box(flow.target()).orElseThrow()))
+                .as(flow.id() + " ends on " + flow.target())
+                .isTrue();
         }
     }
 
@@ -241,9 +231,9 @@ class FixtureLayoutTest {
             assertThat(isOnBorder(points.get(0), geometry.box(flow.source()).orElseThrow()))
                 .as(flow.id() + " starts on " + flow.source())
                 .isTrue();
-            assertThat(
-                isOnBorder(points.get(points.size() - 1), geometry.box(flow.target()).orElseThrow())
-            ).as(flow.id() + " ends on " + flow.target()).isTrue();
+            assertThat(isOnBorder(points.get(points.size() - 1), geometry.box(flow.target()).orElseThrow()))
+                .as(flow.id() + " ends on " + flow.target())
+                .isTrue();
         }
     }
 
@@ -272,8 +262,7 @@ class FixtureLayoutTest {
                 }
                 Box box = geometry.box(id).orElseThrow();
                 for (int i = 1; i < points.size(); i++) {
-                    assertThat(isPassingThrough(points.get(i - 1), points.get(i), box))
-                        .as(flow + " through " + id)
+                    assertThat(isPassingThrough(points.get(i - 1), points.get(i), box)).as(flow + " through " + id)
                         .isFalse();
                 }
             }
@@ -286,8 +275,7 @@ class FixtureLayoutTest {
         BpmnDocument output = layout(Fixtures.read(fixture)).document();
 
         for (ControlFlowGraph graph : graphs(output)) {
-            Set<ControlFlowEdge> loops = Set
-                .copyOf(DeferredJoinTraversal.traverse(graph).backEdges());
+            Set<ControlFlowEdge> loops = Set.copyOf(DeferredJoinTraversal.traverse(graph).backEdges());
             for (ControlFlowEdge flow : graph.edges()) {
                 if (flow.isSequenceFlow() && !loops.contains(flow)) {
                     Box source = output.geometry().box(flow.source()).orElseThrow();
@@ -342,22 +330,14 @@ class FixtureLayoutTest {
     }
 
     /** Whether the two are in the same lane of their process, or their scope has no lanes. */
-    private static boolean isInOneLane(
-        BpmnDocument document,
-        ControlFlowGraph graph,
-        String one,
-        String other
-    ) {
+    private static boolean isInOneLane(BpmnDocument document, ControlFlowGraph graph, String one, String other) {
         if (document.scope(graph.scope().id()).orElseThrow().parentId() != null) {
             return true;
         }
         List<Lane> lanes = document.lanes(graph.scope().id());
         return lanes.isEmpty()
                || lanes.stream()
-                   .anyMatch(
-                       lane -> lane.flowNodeIds().contains(one)
-                               && lane.flowNodeIds().contains(other)
-                   );
+                   .anyMatch(lane -> lane.flowNodeIds().contains(one) && lane.flowNodeIds().contains(other));
     }
 
     private static List<ControlFlowGraph> graphs(BpmnDocument document) {
@@ -374,12 +354,8 @@ class FixtureLayoutTest {
 
     /** Whether one of the two is a boundary event attached to the other. */
     private static boolean isAttachedTo(ControlFlowGraph graph, String one, String other) {
-        return graph.outgoing(one)
-            .stream()
-            .anyMatch(edge -> !edge.isSequenceFlow() && edge.target().equals(other))
-               || graph.outgoing(other)
-                   .stream()
-                   .anyMatch(edge -> !edge.isSequenceFlow() && edge.target().equals(one));
+        return graph.outgoing(one).stream().anyMatch(edge -> !edge.isSequenceFlow() && edge.target().equals(other))
+               || graph.outgoing(other).stream().anyMatch(edge -> !edge.isSequenceFlow() && edge.target().equals(one));
     }
 
     @ParameterizedTest
@@ -429,10 +405,7 @@ class FixtureLayoutTest {
     private static Point corner(BpmnDocument document, List<String> nodes) {
         DiagramGeometry geometry = document.geometry();
         return new Point(
-            nodes.stream()
-                .mapToDouble(id -> geometry.box(id).orElseThrow().x())
-                .min()
-                .orElseThrow(),
+            nodes.stream().mapToDouble(id -> geometry.box(id).orElseThrow().x()).min().orElseThrow(),
             nodes.stream().mapToDouble(id -> geometry.box(id).orElseThrow().y()).min().orElseThrow()
         );
     }

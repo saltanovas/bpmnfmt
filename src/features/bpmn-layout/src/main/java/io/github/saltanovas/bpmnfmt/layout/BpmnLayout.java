@@ -25,24 +25,23 @@ import java.util.function.Function;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Lays out the diagram of a BPMN document: shapes left to right in the order the process runs,
- * branches above and below each other, connections drawn as Camunda Modeler draws them.
+ * Lays out the diagram of a BPMN document: shapes left to right in the order the process runs, branches above and below
+ * each other, connections drawn as Camunda Modeler draws them.
  *
  * <p>
- * ELK places the shapes ({@link ElkPlacement}). Shapes get the sizes of {@link LayoutOptions}, and
- * the diagram keeps its top-left corner where it was, give or take the grid that shapes are snapped
- * to ({@link GridSnap}). Branches keep the top-to-bottom order they were drawn in, so laying out a
- * laid-out diagram changes nothing. Labels of events, gateways and connections go where Camunda
- * Modeler puts them ({@link Labels}); other labels move with their shape.
+ * ELK places the shapes ({@link ElkPlacement}). Shapes get the sizes of {@link LayoutOptions}, and the diagram keeps
+ * its top-left corner where it was, give or take the grid that shapes are snapped to ({@link GridSnap}). Branches keep
+ * the top-to-bottom order they were drawn in, so laying out a laid-out diagram changes nothing. Labels of events,
+ * gateways and connections go where Camunda Modeler puts them ({@link Labels}); other labels move with their shape.
  *
  * <p>
- * Only the values of coordinates change: the process, and everything else in the document, stays
- * byte for byte as it was. Every result is read back and checked before it is returned.
+ * Only the values of coordinates change: the process, and everything else in the document, stays byte for byte as it
+ * was. Every result is read back and checked before it is returned.
  *
  * <p>
- * Supported for now: one process, with tasks and other activities, events, boundary events and
- * gateways, drawn in one diagram. Anything else (pools and lanes, subprocesses, text annotations
- * and other artifacts, elements without a shape) is refused with a {@link BpmnLayoutException}.
+ * Supported for now: one process, with tasks and other activities, events, boundary events and gateways, drawn in one
+ * diagram. Anything else (pools and lanes, subprocesses, text annotations and other artifacts, elements without a
+ * shape) is refused with a {@link BpmnLayoutException}.
  */
 public final class BpmnLayout {
     private final LayoutOptions options;
@@ -53,21 +52,17 @@ public final class BpmnLayout {
     }
 
     /**
-     * Lays out a document. Nothing is written anywhere; the caller decides what to do with the
-     * result.
+     * Lays out a document. Nothing is written anywhere; the caller decides what to do with the result.
      *
      * @throws BpmnLayoutException
-     *             if the document uses something layout doesn't support yet, or the result failed
-     *             the safety check; the input is unaffected either way
+     *             if the document uses something layout doesn't support yet, or the result failed the safety check; the
+     *             input is unaffected either way
      */
     public LayoutResult layout(BpmnDocument document) {
         String text = document.text();
         DiagramSource source = DiagramSource.read(text);
         refuseUnsupported(document, source);
-        List<ControlFlowGraph> graphs = document.scopes()
-            .stream()
-            .map(ControlFlowGraph::of)
-            .toList();
+        List<ControlFlowGraph> graphs = document.scopes().stream().map(ControlFlowGraph::of).toList();
         Collaboration collaboration = document.collaboration();
         List<String> shapeIds = new ArrayList<>();
         graphs.forEach(graph -> shapeIds.addAll(graph.nodes()));
@@ -91,12 +86,7 @@ public final class BpmnLayout {
             DiagramSource.Shape::element,
             shapeIds
         );
-        Map<String, DiagramSource.Edge> edges = drawn(
-            document,
-            source.edges(),
-            DiagramSource.Edge::element,
-            edgeIds
-        );
+        Map<String, DiagramSource.Edge> edges = drawn(document, source.edges(), DiagramSource.Edge::element, edgeIds);
         refuseCollapsedAndVertical(document, shapes);
 
         DiagramPlacement.Placement placement = DiagramPlacement.place(document, options);
@@ -137,18 +127,14 @@ public final class BpmnLayout {
         routes.forEach((id, route) -> {
             DiagramSource.Edge edge = Objects.requireNonNull(edges.get(id));
             if (edge.waypoints().size() < 2) {
-                throw BpmnLayoutException
-                    .unsupported(describe(document.summary(id)) + " has fewer than two waypoints");
+                throw BpmnLayoutException.unsupported(describe(document.summary(id)) + " has fewer than two waypoints");
             }
             edits.setWaypoints(edge.waypoints(), route);
             SourceSpan label = edge.labelBounds();
             if (label != null) {
                 Map<String, Double> size = TextEdits.coordinates(text, label);
-                Point corner = Labels.flow(
-                    route,
-                    Objects.requireNonNull(size.get("width")),
-                    Objects.requireNonNull(size.get("height"))
-                );
+                Point corner = Labels
+                    .flow(route, Objects.requireNonNull(size.get("width")), Objects.requireNonNull(size.get("height")));
                 edits.setCoordinates(label, Map.of("x", corner.x(), "y", corner.y()));
             }
         });
@@ -163,14 +149,10 @@ public final class BpmnLayout {
             throw BpmnLayoutException.unsupported("The document has no diagram to lay out");
         }
         if (source.diagrams().size() > 1) {
-            throw BpmnLayoutException.unsupported(
-                "Laying out a document with more than one diagram isn't supported yet"
-            );
+            throw BpmnLayoutException
+                .unsupported("Laying out a document with more than one diagram isn't supported yet");
         }
-        List<Scope> processes = document.scopes()
-            .stream()
-            .filter(scope -> scope.parentId() == null)
-            .toList();
+        List<Scope> processes = document.scopes().stream().filter(scope -> scope.parentId() == null).toList();
         List<Collaboration.Pool> pools = document.collaboration().pools();
         if (pools.isEmpty()) {
             if (processes.size() != 1) {
@@ -180,8 +162,7 @@ public final class BpmnLayout {
                 );
             }
             if (!document.lanes(processes.get(0).id()).isEmpty()) {
-                throw BpmnLayoutException
-                    .unsupported("Laying out lanes outside a pool isn't supported yet");
+                throw BpmnLayoutException.unsupported("Laying out lanes outside a pool isn't supported yet");
             }
         } else {
             Set<String> inPools = new HashSet<>();
@@ -189,27 +170,23 @@ public final class BpmnLayout {
                 String processId = pool.processId();
                 if (processId != null && !inPools.add(processId)) {
                     throw BpmnLayoutException.unsupported(
-                        "Laying out a process in more than one pool isn't supported yet: process "
-                            + processId
+                        "Laying out a process in more than one pool isn't supported yet: process " + processId
                     );
                 }
             }
             if (inPools.isEmpty()) {
-                throw BpmnLayoutException
-                    .unsupported("The document has no process to lay out, only empty pools");
+                throw BpmnLayoutException.unsupported("The document has no process to lay out, only empty pools");
             }
             for (Scope process : processes) {
                 if (!inPools.contains(process.id())) {
                     throw BpmnLayoutException.unsupported(
-                        "Laying out a process outside the pools isn't supported yet: process "
-                            + process.id()
+                        "Laying out a process outside the pools isn't supported yet: process " + process.id()
                     );
                 }
                 for (Collaboration.Lane lane : document.lanes(process.id())) {
                     if (!lane.lanes().isEmpty()) {
-                        throw BpmnLayoutException.unsupported(
-                            "Laying out lanes inside lanes isn't supported yet: lane " + lane.id()
-                        );
+                        throw BpmnLayoutException
+                            .unsupported("Laying out lanes inside lanes isn't supported yet: lane " + lane.id());
                     }
                 }
             }
@@ -229,18 +206,14 @@ public final class BpmnLayout {
     }
 
     /**
-     * Refuses subprocesses drawn collapsed, whose content is drawn on a page of its own or not at
-     * all, and pools and lanes drawn top to bottom.
+     * Refuses subprocesses drawn collapsed, whose content is drawn on a page of its own or not at all, and pools and
+     * lanes drawn top to bottom.
      */
-    private static void refuseCollapsedAndVertical(
-        BpmnDocument document,
-        Map<String, DiagramSource.Shape> shapes
-    ) {
+    private static void refuseCollapsedAndVertical(BpmnDocument document, Map<String, DiagramSource.Shape> shapes) {
         shapes.forEach((id, shape) -> {
             if (document.scope(id).isPresent() && !shape.isExpanded()) {
                 throw BpmnLayoutException.unsupported(
-                    "Laying out collapsed subprocesses isn't supported yet: "
-                        + describe(document.summary(id))
+                    "Laying out collapsed subprocesses isn't supported yet: " + describe(document.summary(id))
                 );
             }
             if (shape.isVertical()) {
@@ -253,8 +226,8 @@ public final class BpmnLayout {
     }
 
     /**
-     * The diagram part that draws each element, after refusing parts that draw other elements and
-     * elements that aren't drawn.
+     * The diagram part that draws each element, after refusing parts that draw other elements and elements that aren't
+     * drawn.
      */
     private static <T> Map<String, T> drawn(
         BpmnDocument document,
@@ -267,15 +240,13 @@ public final class BpmnLayout {
         for (T part : parts) {
             String id = element.apply(part);
             if (id == null) {
-                throw BpmnLayoutException
-                    .unsupported("The diagram has a shape or edge that names no BPMN element");
+                throw BpmnLayoutException.unsupported("The diagram has a shape or edge that names no BPMN element");
             }
             if (!wanted.contains(id)) {
                 throw unsupported(document.summary(id));
             }
             if (byElement.put(id, part) != null) {
-                throw BpmnLayoutException
-                    .unsupported(describe(document.summary(id)) + " is drawn more than once");
+                throw BpmnLayoutException.unsupported(describe(document.summary(id)) + " is drawn more than once");
             }
         }
         for (String id : ids) {
@@ -302,12 +273,7 @@ public final class BpmnLayout {
         Map<String, Double> label = TextEdits.coordinates(text, labelBounds);
         edits.setCoordinates(
             labelBounds,
-            Map.of(
-                "x",
-                Objects.requireNonNull(label.get("x")) + dx,
-                "y",
-                Objects.requireNonNull(label.get("y")) + dy
-            )
+            Map.of("x", Objects.requireNonNull(label.get("x")) + dx, "y", Objects.requireNonNull(label.get("y")) + dy)
         );
     }
 
@@ -315,14 +281,12 @@ public final class BpmnLayout {
     private static boolean hasRouteEndAt(Collection<List<Point>> routes, double x, double y) {
         Point point = new Point(x, y);
         return routes.stream()
-            .anyMatch(
-                route -> route.get(0).equals(point) || route.get(route.size() - 1).equals(point)
-            );
+            .anyMatch(route -> route.get(0).equals(point) || route.get(route.size() - 1).equals(point));
     }
 
     /**
-     * Reads the result back and checks it independently: only diagrams changed, and they say
-     * exactly what layout calculated.
+     * Reads the result back and checks it independently: only diagrams changed, and they say exactly what layout
+     * calculated.
      */
     private static BpmnDocument checked(
         BpmnDocument original,
@@ -335,33 +299,26 @@ public final class BpmnLayout {
         try {
             result = original.withText(text);
         } catch (BpmnDocumentException e) {
-            throw BpmnLayoutException.failedCheck(
-                "Layout was refused because the result is not valid BPMN: " + e.getMessage(),
-                e
-            );
+            throw BpmnLayoutException
+                .failedCheck("Layout was refused because the result is not valid BPMN: " + e.getMessage(), e);
         }
         if (
             !withoutDiagrams(original.text(), source.diagrams())
                 .equals(withoutDiagrams(text, DiagramSource.read(text).diagrams()))
         ) {
-            throw BpmnLayoutException
-                .failedCheck("Layout was refused because it changed more than the diagram", null);
+            throw BpmnLayoutException.failedCheck("Layout was refused because it changed more than the diagram", null);
         }
         DiagramGeometry geometry = result.geometry();
         boxes.forEach((id, box) -> {
             if (!geometry.box(id).orElseThrow().equals(box)) {
-                throw BpmnLayoutException.failedCheck(
-                    "Layout was refused because the shape of " + id + " is wrong",
-                    null
-                );
+                throw BpmnLayoutException
+                    .failedCheck("Layout was refused because the shape of " + id + " is wrong", null);
             }
         });
         routes.forEach((id, route) -> {
             if (!geometry.waypoints(id).equals(route)) {
-                throw BpmnLayoutException.failedCheck(
-                    "Layout was refused because the edge of " + id + " is wrong",
-                    null
-                );
+                throw BpmnLayoutException
+                    .failedCheck("Layout was refused because the edge of " + id + " is wrong", null);
             }
         });
         return result;
@@ -378,9 +335,8 @@ public final class BpmnLayout {
     }
 
     private static BpmnLayoutException unsupported(ElementSummary element) {
-        return BpmnLayoutException.unsupported(
-            "Laying out " + plural(element.type()) + " isn't supported yet: " + describe(element)
-        );
+        return BpmnLayoutException
+            .unsupported("Laying out " + plural(element.type()) + " isn't supported yet: " + describe(element));
     }
 
     /** "the user task "Review order" (Task_1)". */
@@ -400,8 +356,6 @@ public final class BpmnLayout {
 
     /** "userTask" becomes "user task". */
     private static String words(String type) {
-        return type.replaceAll("([a-z])([A-Z])", "$1 $2")
-            .toLowerCase(Locale.ROOT)
-            .replace("sub process", "subprocess");
+        return type.replaceAll("([a-z])([A-Z])", "$1 $2").toLowerCase(Locale.ROOT).replace("sub process", "subprocess");
     }
 }

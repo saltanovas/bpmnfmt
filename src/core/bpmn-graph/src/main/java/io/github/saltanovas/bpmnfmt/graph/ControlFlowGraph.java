@@ -29,14 +29,12 @@ import org.operaton.bpm.model.bpmn.instance.SubProcess;
  * The control flow of one process or subprocess.
  *
  * <p>
- * Nodes are the flow nodes declared directly in the scope, identified by id. Edges are its sequence
- * flows, plus an {@link Kind#ATTACHMENT} edge from each activity to every boundary event attached
- * to it, so that exception paths count as reachable from their host. Parallel sequence flows and
- * self-loops are kept.
+ * Nodes are the flow nodes declared directly in the scope, identified by id. Edges are its sequence flows, plus an
+ * {@link Kind#ATTACHMENT} edge from each activity to every boundary event attached to it, so that exception paths count
+ * as reachable from their host. Parallel sequence flows and self-loops are kept.
  *
  * <p>
- * Every list this class returns follows declaration order, so results never depend on hash
- * ordering.
+ * Every list this class returns follows declaration order, so results never depend on hash ordering.
  */
 public final class ControlFlowGraph {
     private final Scope scope;
@@ -84,18 +82,10 @@ public final class ControlFlowGraph {
             String source = flow.getSource().getId();
             String target = flow.getTarget().getId();
             if (!nodes.containsKey(source) || !nodes.containsKey(target)) {
-                warnings.add(
-                    "Sequence flow " + flow.getId() + " connects nodes outside scope " + scope.id()
-                );
+                warnings.add("Sequence flow " + flow.getId() + " connects nodes outside scope " + scope.id());
                 continue;
             }
-            ControlFlowEdge edge = new ControlFlowEdge(
-                flow.getId(),
-                source,
-                target,
-                Kind.SEQUENCE_FLOW,
-                index
-            );
+            ControlFlowEdge edge = new ControlFlowEdge(flow.getId(), source, target, Kind.SEQUENCE_FLOW, index);
             graph.addEdge(source, target, edge);
         }
     }
@@ -103,10 +93,8 @@ public final class ControlFlowGraph {
     private void attach(BoundaryEvent boundary) {
         Activity host = boundary.getAttachedTo();
         if (host == null || !nodes.containsKey(host.getId())) {
-            warnings.add(
-                "Boundary event " + boundary.getId() + " is not attached to an activity of scope "
-                    + scope.id()
-            );
+            warnings
+                .add("Boundary event " + boundary.getId() + " is not attached to an activity of scope " + scope.id());
             return;
         }
         graph.addEdge(
@@ -182,9 +170,7 @@ public final class ControlFlowGraph {
 
     /** Event subprocesses: started by an event, never by a sequence flow. */
     public List<String> eventSubProcesses() {
-        return nodesMatching(
-            id -> nodes.get(id) instanceof SubProcess sub && sub.triggeredByEvent()
-        );
+        return nodesMatching(id -> nodes.get(id) instanceof SubProcess sub && sub.triggeredByEvent());
     }
 
     /** Whether the node is a boundary event attached to an activity of this scope. */
@@ -193,8 +179,8 @@ public final class ControlFlowGraph {
     }
 
     /**
-     * Nodes where control flow can begin: nodes without incoming edges. This includes start events,
-     * event subprocesses and disconnected nodes, but not attached boundary events.
+     * Nodes where control flow can begin: nodes without incoming edges. This includes start events, event subprocesses
+     * and disconnected nodes, but not attached boundary events.
      */
     public List<String> entries() {
         return nodesMatching(id -> graph.inDegreeOf(id) == 0);
@@ -216,9 +202,8 @@ public final class ControlFlowGraph {
     }
 
     /**
-     * Loops: strongly connected components with more than one node, or a single node with a
-     * self-loop. Each loop lists its nodes in declaration order; loops are ordered by their first
-     * node.
+     * Loops: strongly connected components with more than one node, or a single node with a self-loop. Each loop lists
+     * its nodes in declaration order; loops are ordered by their first node.
      */
     public List<List<String>> loops() {
         return new KosarajuStrongConnectivityInspector<>(graph).stronglyConnectedSets()

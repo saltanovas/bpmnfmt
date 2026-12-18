@@ -29,15 +29,14 @@ import org.eclipse.elk.graph.util.ElkGraphUtil;
  * Runs ELK's layered algorithm: left to right, orthogonal connections.
  *
  * <p>
- * Every node has one port in the middle of its left side for incoming connections and one in the
- * middle of its right side for outgoing ones, so shapes of different heights line up on their
- * centres and a straight run of shapes gets straight connections. Nodes and edges are given to ELK
- * in reading order and ELK is told to respect it, so that branches stay in the order they were
- * drawn and connections that go back are the ones that go back in reading order.
+ * Every node has one port in the middle of its left side for incoming connections and one in the middle of its right
+ * side for outgoing ones, so shapes of different heights line up on their centres and a straight run of shapes gets
+ * straight connections. Nodes and edges are given to ELK in reading order and ELK is told to respect it, so that
+ * branches stay in the order they were drawn and connections that go back are the ones that go back in reading order.
  *
  * <p>
- * A node can also have ports along its bottom, evenly spread, for the connections of boundary
- * events attached there: the events sit on those ports, so their connections leave the bottom.
+ * A node can also have ports along its bottom, evenly spread, for the connections of boundary events attached there:
+ * the events sit on those ports, so their connections leave the bottom.
  */
 final class ElkPlacement {
     /**
@@ -52,8 +51,8 @@ final class ElkPlacement {
      * A connection between two shapes.
      *
      * @param sourcePort
-     *            0 to leave the source on the right; 1 or more to leave through that port along its
-     *            bottom, counted from the left
+     *            0 to leave the source on the right; 1 or more to leave through that port along its bottom, counted
+     *            from the left
      */
     record Edge(String id, String source, String target, int sourcePort) {}
 
@@ -82,14 +81,8 @@ final class ElkPlacement {
         root.setProperty(CoreOptions.EDGE_ROUTING, EdgeRouting.ORTHOGONAL);
         root.setProperty(CoreOptions.PADDING, new ElkPadding(0));
         root.setProperty(CoreOptions.SPACING_NODE_NODE, (double) options.verticalSpacing());
-        root.setProperty(
-            LayeredOptions.SPACING_NODE_NODE_BETWEEN_LAYERS,
-            (double) options.horizontalSpacing()
-        );
-        root.setProperty(
-            LayeredOptions.CONSIDER_MODEL_ORDER_STRATEGY,
-            OrderingStrategy.NODES_AND_EDGES
-        );
+        root.setProperty(LayeredOptions.SPACING_NODE_NODE_BETWEEN_LAYERS, (double) options.horizontalSpacing());
+        root.setProperty(LayeredOptions.CONSIDER_MODEL_ORDER_STRATEGY, OrderingStrategy.NODES_AND_EDGES);
         root.setProperty(LayeredOptions.CYCLE_BREAKING_STRATEGY, CycleBreakingStrategy.MODEL_ORDER);
         // Each node as far left as it can go: a short branch starts right after its gateway.
         root.setProperty(LayeredOptions.LAYERING_STRATEGY, LayeringStrategy.LONGEST_PATH_SOURCE);
@@ -125,10 +118,8 @@ final class ElkPlacement {
         new RecursiveGraphLayoutEngine().layout(root, new BasicProgressMonitor());
 
         Map<String, Box> boxes = new LinkedHashMap<>();
-        elkNodes.forEach(
-            (id, node) -> boxes
-                .put(id, new Box(node.getX(), node.getY(), node.getWidth(), node.getHeight()))
-        );
+        elkNodes
+            .forEach((id, node) -> boxes.put(id, new Box(node.getX(), node.getY(), node.getWidth(), node.getHeight())));
         Map<String, List<Point>> routes = new LinkedHashMap<>();
         elkEdges.forEach((id, edge) -> routes.put(id, route(edge)));
         return new Placement(boxes, routes);
@@ -151,8 +142,7 @@ final class ElkPlacement {
     private static List<Point> route(ElkEdge edge) {
         if (edge.getSections().size() != 1) {
             throw new IllegalStateException(
-                "ELK routed " + edge.getIdentifier() + " in " + edge.getSections().size()
-                    + " sections"
+                "ELK routed " + edge.getIdentifier() + " in " + edge.getSections().size() + " sections"
             );
         }
         ElkEdgeSection section = edge.getSections().get(0);

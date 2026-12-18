@@ -8,9 +8,9 @@ import org.jspecify.annotations.Nullable;
  * @param id
  *            the element's id
  * @param type
- *            the XML element name, such as {@code userTask} or {@code exclusiveGateway}; an event
- *            subprocess (a {@code subProcess} with {@code triggeredByEvent="true"}) is
- *            {@code eventSubProcess}, because editors show it as a different kind of element
+ *            the XML element name, such as {@code userTask} or {@code exclusiveGateway}; an event subprocess (a
+ *            {@code subProcess} with {@code triggeredByEvent="true"}) is {@code eventSubProcess}, because editors show
+ *            it as a different kind of element
  * @param name
  *            the label shown in the diagram, or {@code null} if there is none
  */

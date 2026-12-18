@@ -21,11 +21,10 @@ import org.jspecify.annotations.Nullable;
  * Sorts the shapes and edges of every diagram plane in the order their BPMN elements are declared.
  *
  * <p>
- * Run after the flow elements were reordered, so the diagram follows the same reading order: pools
- * and lanes first, then the flow nodes as the process runs, then the sequence flows. Elements are
- * moved by cutting and pasting their original text in chunks (see {@link TextChunks}); shapes
- * declared for the same element keep their relative order. A plane is left as it is, with a
- * warning, if a shape refers to no declared element.
+ * Run after the flow elements were reordered, so the diagram follows the same reading order: pools and lanes first,
+ * then the flow nodes as the process runs, then the sequence flows. Elements are moved by cutting and pasting their
+ * original text in chunks (see {@link TextChunks}); shapes declared for the same element keep their relative order. A
+ * plane is left as it is, with a warning, if a shape refers to no declared element.
  */
 final class DiagramOrdering {
     static final String BPMN = "http://www.omg.org/spec/BPMN/20100524/MODEL";
@@ -56,8 +55,7 @@ final class DiagramOrdering {
             if (sorted == null) {
                 continue;
             }
-            List<Integer> boundaries = TextChunks
-                .boundaries(text, plane.shapes.stream().map(Shape::span).toList());
+            List<Integer> boundaries = TextChunks.boundaries(text, plane.shapes.stream().map(Shape::span).toList());
             result.append(text, position, boundaries.get(0));
             for (int index : sorted) {
                 result.append(text, boundaries.get(index), boundaries.get(index + 1));
@@ -68,8 +66,7 @@ final class DiagramOrdering {
     }
 
     /**
-     * The positions of the plane's shapes in declaration order, or {@code null} if the plane must
-     * stay as it is.
+     * The positions of the plane's shapes in declaration order, or {@code null} if the plane must stay as it is.
      */
     private @Nullable List<Integer> sorted(Plane plane) {
         if (plane.shapes.size() < 2) {
@@ -78,22 +75,15 @@ final class DiagramOrdering {
         for (Shape shape : plane.shapes) {
             if (shape.element == null || !declarationIndex.containsKey(shape.element)) {
                 warnings.add(
-                    "Diagram " + plane.name + " was not sorted: a shape or edge refers to no"
-                        + " declared element (" + shape.element + ")"
+                    "Diagram " + plane.name + " was not sorted: a shape or edge refers to no" + " declared element ("
+                        + shape.element + ")"
                 );
                 return null;
             }
         }
-        if (
-            !TextChunks.isSeparatedOnlyByWhitespaceAndComments(
-                text,
-                plane.shapes.stream().map(Shape::span).toList()
-            )
-        ) {
+        if (!TextChunks.isSeparatedOnlyByWhitespaceAndComments(text, plane.shapes.stream().map(Shape::span).toList())) {
             // The BPMN schema allows only shapes, edges and comments in a plane.
-            throw new IllegalStateException(
-                "Diagram " + plane.name + " has text between its shapes"
-            );
+            throw new IllegalStateException("Diagram " + plane.name + " has text between its shapes");
         }
         List<Integer> order = new ArrayList<>(plane.shapes.size());
         for (int i = 0; i < plane.shapes.size(); i++) {
@@ -127,12 +117,9 @@ final class DiagramOrdering {
                             declarationIndex.putIfAbsent(id, declarationIndex.size());
                         }
                     }
-                    boolean isPlane = BPMNDI.equals(namespace)
-                                      && "BPMNPlane".equals(reader.getLocalName());
+                    boolean isPlane = BPMNDI.equals(namespace) && "BPMNPlane".equals(reader.getLocalName());
                     if (isPlane) {
-                        Plane plane = new Plane(
-                            String.valueOf(reader.getAttributeValue(null, "bpmnElement"))
-                        );
+                        Plane plane = new Plane(String.valueOf(reader.getAttributeValue(null, "bpmnElement")));
                         planes.add(plane);
                     }
                     Plane parent = open.isEmpty() ? null : open.get(open.size() - 1);

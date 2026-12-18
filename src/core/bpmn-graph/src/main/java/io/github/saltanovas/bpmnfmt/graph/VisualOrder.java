@@ -12,10 +12,9 @@ import java.util.OptionalDouble;
  * Orders nodes and branches the way they are drawn: top to bottom, then left to right.
  *
  * <p>
- * Used only to break ties the control flow leaves open, such as which branch of a gateway comes
- * first or where an unconnected task goes. Elements that are not drawn come after drawn ones, by
- * id. Neither order depends on where elements are declared, so formatting a formatted document
- * changes nothing.
+ * Used only to break ties the control flow leaves open, such as which branch of a gateway comes first or where an
+ * unconnected task goes. Elements that are not drawn come after drawn ones, by id. Neither order depends on where
+ * elements are declared, so formatting a formatted document changes nothing.
  */
 public final class VisualOrder {
     private final DiagramGeometry geometry;
@@ -40,20 +39,15 @@ public final class VisualOrder {
      * Outgoing branches top to bottom, by the row the branch is drawn in.
      *
      * <p>
-     * The row is the height of the edge's last horizontal segment. For the way Camunda Modeler
-     * draws connections (down or up, then across) that is the row of the target; for a branch
-     * routed around other shapes it is the row the line actually runs in. Without a horizontal
-     * segment the row is the target's centre. Ties: the target's horizontal position, then the
-     * order the sequence flows are declared in, then the target's id.
+     * The row is the height of the edge's last horizontal segment. For the way Camunda Modeler draws connections (down
+     * or up, then across) that is the row of the target; for a branch routed around other shapes it is the row the line
+     * actually runs in. Without a horizontal segment the row is the target's centre. Ties: the target's horizontal
+     * position, then the order the sequence flows are declared in, then the target's id.
      */
     public Comparator<ControlFlowEdge> branches() {
         return Comparator.<ControlFlowEdge, Boolean>comparing(edge -> row(edge).isEmpty())
             .thenComparingDouble(edge -> row(edge).orElse(0))
-            .thenComparingDouble(
-                edge -> geometry.box(edge.target())
-                    .map(Box::centerX)
-                    .orElse(Double.POSITIVE_INFINITY)
-            )
+            .thenComparingDouble(edge -> geometry.box(edge.target()).map(Box::centerX).orElse(Double.POSITIVE_INFINITY))
             .thenComparingInt(ControlFlowEdge::declarationIndex)
             .thenComparing(ControlFlowEdge::target);
     }
@@ -68,8 +62,6 @@ public final class VisualOrder {
             }
         }
         Optional<Box> target = geometry.box(edge.target());
-        return target.isPresent()
-            ? OptionalDouble.of(target.get().centerY())
-            : OptionalDouble.empty();
+        return target.isPresent() ? OptionalDouble.of(target.get().centerY()) : OptionalDouble.empty();
     }
 }

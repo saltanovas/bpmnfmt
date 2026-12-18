@@ -34,12 +34,7 @@ class BpmnfmtStepTest {
         FormatterStep two = BpmnfmtStep.create(config("version: 1\n"));
         Path other = Files.createDirectory(root.resolve("other"));
         FormatterStep four = BpmnfmtStep.create(
-            Files
-                .writeString(
-                    other.resolve(".bpmnfmt.yaml"),
-                    "version: 1\nformat:\n  indentation: 4\n"
-                )
-                .toFile()
+            Files.writeString(other.resolve(".bpmnfmt.yaml"), "version: 1\nformat:\n  indentation: 4\n").toFile()
         );
         String input = read(LINEAR.resolve("input.bpmn"));
         File file = root.resolve("process.bpmn").toFile();
@@ -91,8 +86,7 @@ class BpmnfmtStepTest {
     void refusesAMissingConfigurationFile() {
         File missing = root.resolve("missing.yaml").toFile();
 
-        assertThatThrownBy(() -> BpmnfmtStep.create(missing).format("", missing))
-            .hasMessageContaining("missing.yaml");
+        assertThatThrownBy(() -> BpmnfmtStep.create(missing).format("", missing)).hasMessageContaining("missing.yaml");
     }
 
     private File config(String yaml) throws IOException {

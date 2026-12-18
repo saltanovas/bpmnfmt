@@ -28,30 +28,21 @@ class ControlFlowGraphTest {
             .containsExactlyElementsOf(document.scopes().stream().map(Scope::id).toList());
         for (ControlFlowGraph graph : graphs) {
             Scope scope = graph.scope();
-            assertThat(graph.nodes()).containsExactlyElementsOf(
-                scope.flowNodes().stream().map(FlowNode::getId).toList()
-            );
-            assertThat(graph.edges().stream().filter(ControlFlowEdge::isSequenceFlow))
-                .extracting(ControlFlowEdge::id)
-                .containsExactlyElementsOf(
-                    scope.sequenceFlows().stream().map(SequenceFlow::getId).toList()
-                );
+            assertThat(graph.nodes())
+                .containsExactlyElementsOf(scope.flowNodes().stream().map(FlowNode::getId).toList());
+            assertThat(graph.edges().stream().filter(ControlFlowEdge::isSequenceFlow)).extracting(ControlFlowEdge::id)
+                .containsExactlyElementsOf(scope.sequenceFlows().stream().map(SequenceFlow::getId).toList());
             assertThat(graph.warnings()).isEmpty();
         }
     }
 
     @Test
     void keepsParallelEdgesAndSelfLoops() {
-        ControlFlowGraph graph = new TestProcess()
-            .flows("Start->A", "A->G", "G->End", "G->End", "A->A")
-            .graph();
+        ControlFlowGraph graph = new TestProcess().flows("Start->A", "A->G", "G->End", "G->End", "A->A").graph();
 
-        assertThat(graph.outgoing("G")).extracting(ControlFlowEdge::id)
-            .containsExactly("F_G_End", "F_G_Endx");
-        assertThat(graph.outgoing("A")).extracting(ControlFlowEdge::id)
-            .containsExactly("F_A_G", "F_A_A");
-        assertThat(graph.edges().stream().filter(ControlFlowEdge::isSelfLoop))
-            .extracting(ControlFlowEdge::id)
+        assertThat(graph.outgoing("G")).extracting(ControlFlowEdge::id).containsExactly("F_G_End", "F_G_Endx");
+        assertThat(graph.outgoing("A")).extracting(ControlFlowEdge::id).containsExactly("F_A_G", "F_A_A");
+        assertThat(graph.edges().stream().filter(ControlFlowEdge::isSelfLoop)).extracting(ControlFlowEdge::id)
             .containsExactly("F_A_A");
         assertThat(graph.loops()).containsExactly(List.of("A"));
     }
@@ -70,8 +61,7 @@ class ControlFlowGraphTest {
     void findsWhatIsReachable() {
         ControlFlowGraph graph = ControlFlowGraph.of(firstScope("linear/disconnected-nodes"));
 
-        assertThat(graph.reachableFrom(graph.startEvents()))
-            .containsExactlyInAnyOrder("Start", "Task_A", "End");
+        assertThat(graph.reachableFrom(graph.startEvents())).containsExactlyInAnyOrder("Start", "Task_A", "End");
         assertThat(graph.nodes()).contains("Orphan_X", "Orphan_Y", "Orphan_Z");
         assertThat(graph.reachableFrom(List.of())).isEmpty();
     }
@@ -82,8 +72,7 @@ class ControlFlowGraphTest {
         ControlFlowGraph linear = ControlFlowGraph.of(firstScope("linear/linear"));
 
         assertThat(nested.loops()).hasSize(1);
-        assertThat(nested.loops().get(0))
-            .containsExactlyInAnyOrder("M1", "A", "M2", "B", "G2", "G1");
+        assertThat(nested.loops().get(0)).containsExactlyInAnyOrder("M1", "A", "M2", "B", "G2", "G1");
         assertThat(linear.loops()).isEmpty();
     }
 
@@ -102,11 +91,9 @@ class ControlFlowGraphTest {
 
     @Test
     void buildsSeparateGraphsForNestedScopes() {
-        List<ControlFlowGraph> graphs = ControlFlowGraph
-            .of(Fixtures.read("subprocesses/embedded-subprocesses"));
+        List<ControlFlowGraph> graphs = ControlFlowGraph.of(Fixtures.read("subprocesses/embedded-subprocesses"));
 
-        assertThat(graphs).extracting(graph -> graph.scope().id())
-            .containsExactly("Process_Sub", "Event_Sub", "Sub");
+        assertThat(graphs).extracting(graph -> graph.scope().id()).containsExactly("Process_Sub", "Event_Sub", "Sub");
         assertThat(graphs.get(0).eventSubProcesses()).containsExactly("Event_Sub");
         assertThat(graphs.get(0).entries()).contains("Event_Sub");
     }
@@ -128,8 +115,7 @@ class ControlFlowGraphTest {
               </bpmn:process>
             </bpmn:definitions>
             """;
-        List<ControlFlowGraph> graphs = ControlFlowGraph
-            .of(BpmnDocument.read(xml.getBytes(StandardCharsets.UTF_8)));
+        List<ControlFlowGraph> graphs = ControlFlowGraph.of(BpmnDocument.read(xml.getBytes(StandardCharsets.UTF_8)));
 
         ControlFlowGraph sub = graphs.get(1);
         assertThat(sub.edges()).isEmpty();

@@ -85,8 +85,7 @@ class MainTest {
         Result result = run(Files.readAllBytes(LINEAR.resolve("input.bpmn")), "format", "--stdin");
 
         assertThat(result.code()).isEqualTo(Main.OK);
-        assertThat(result.outBytes())
-            .isEqualTo(Files.readAllBytes(LINEAR.resolve("expected-format.bpmn")));
+        assertThat(result.outBytes()).isEqualTo(Files.readAllBytes(LINEAR.resolve("expected-format.bpmn")));
         assertThat(result.err()).isEmpty();
     }
 
@@ -105,8 +104,7 @@ class MainTest {
 
         assertThat(result.code()).isEqualTo(Main.ERROR);
         assertThat(result.out()).isEmpty();
-        assertThat(result.err())
-            .startsWith("Error: <stdin>:1:2: The document is not well-formed XML");
+        assertThat(result.err()).startsWith("Error: <stdin>:1:2: The document is not well-formed XML");
     }
 
     @Test
@@ -115,13 +113,7 @@ class MainTest {
         Files.writeString(root.resolve(".bpmnfmt.yaml"), "version: 1\nformat:\n  indentation: 4\n");
         byte[] input = Files.readAllBytes(LINEAR.resolve("input.bpmn"));
 
-        Result located = run(
-            input,
-            "format",
-            "--stdin",
-            "--stdin-filepath",
-            root.resolve("sub/p.bpmn").toString()
-        );
+        Result located = run(input, "format", "--stdin", "--stdin-filepath", root.resolve("sub/p.bpmn").toString());
 
         assertThat(located.code()).isEqualTo(Main.OK);
         assertThat(located.out()).contains("\n            <bpmn:incoming>");
@@ -163,8 +155,7 @@ class MainTest {
 
         assertThat(result.code()).isEqualTo(Main.ERROR);
         assertThat(result.err()).isEqualTo(
-            "Error: " + config
-                + ":2: unknown key \"indent\"; known keys here: format, layout, version"
+            "Error: " + config + ":2: unknown key \"indent\"; known keys here: format, layout, version"
                 + System.lineSeparator()
         );
         assertThat(first).hasBinaryContent(before);
@@ -194,8 +185,7 @@ class MainTest {
         Result result = run("check", root.toString());
 
         assertThat(result.err()).isEqualTo(
-            "Not formatted: " + nested + System.lineSeparator() + "Not formatted: " + top
-                + System.lineSeparator()
+            "Not formatted: " + nested + System.lineSeparator() + "Not formatted: " + top + System.lineSeparator()
         );
         assertThat(result.err()).doesNotContain(hidden.toString(), other.toString());
     }
@@ -224,8 +214,7 @@ class MainTest {
     void aFileNamedOnTheCommandLineIsAlwaysProcessed() throws IOException {
         Path xml = copy(LINEAR, "process.xml");
 
-        assertThat(run("check", "--exclude", "*.xml", xml.toString()).code())
-            .isEqualTo(Main.NOT_FORMATTED);
+        assertThat(run("check", "--exclude", "*.xml", xml.toString()).code()).isEqualTo(Main.NOT_FORMATTED);
     }
 
     @Test
@@ -336,10 +325,7 @@ class MainTest {
             "   3  Reserve stock   service task  Task_B"
         );
         assertThat(files.out()).startsWith(first + System.lineSeparator() + linear)
-            .contains(
-                System.lineSeparator() + System.lineSeparator() + second + System.lineSeparator()
-                    + linear
-            );
+            .contains(System.lineSeparator() + System.lineSeparator() + second + System.lineSeparator() + linear);
         assertThat(stdin.out()).startsWith("<stdin>" + System.lineSeparator() + linear);
     }
 
@@ -362,16 +348,9 @@ class MainTest {
         assertThat(run("format", "--stdin", file.toString()).err()).contains("not both");
         assertThat(run("format", "--stdin-filepath", "x.bpmn", file.toString()).err())
             .contains("only applies together with --stdin");
-        assertThat(run("format", root.resolve("missing.bpmn").toString()).err())
-            .contains("No such file or folder");
+        assertThat(run("format", root.resolve("missing.bpmn").toString()).err()).contains("No such file or folder");
         assertThat(run("format", "--indent", "4").err()).contains("Unknown option");
-        Stream
-            .of(
-                run("format"),
-                run("format", "--stdin", file.toString()),
-                run("format", "--indent", "4"),
-                run()
-            )
+        Stream.of(run("format"), run("format", "--stdin", file.toString()), run("format", "--indent", "4"), run())
             .forEach(result -> assertThat(result.code()).isEqualTo(Main.ERROR));
     }
 
@@ -392,8 +371,7 @@ class MainTest {
         Result result = run(Files.readAllBytes(LINEAR.resolve("input.bpmn")), "layout", "--stdin");
 
         assertThat(result.code()).isEqualTo(Main.OK);
-        assertThat(result.outBytes())
-            .isEqualTo(Files.readAllBytes(LINEAR.resolve("expected-layout.bpmn")));
+        assertThat(result.outBytes()).isEqualTo(Files.readAllBytes(LINEAR.resolve("expected-layout.bpmn")));
     }
 
     @Test
@@ -422,10 +400,7 @@ class MainTest {
 
         assertThat(result.code()).isEqualTo(Main.ERROR);
         assertThat(result.err())
-            .contains(
-                "Error: " + refused
-                    + ": Laying out a document with more than one diagram isn't supported yet"
-            )
+            .contains("Error: " + refused + ": Laying out a document with more than one diagram isn't supported yet")
             .contains("Laid out " + laidOut);
         assertThat(Files.readAllBytes(refused)).isEqualTo(before);
     }
@@ -449,9 +424,7 @@ class MainTest {
 
     private Stream<Path> leftovers() throws IOException {
         try (Stream<Path> files = Files.list(root)) {
-            return files.filter(file -> file.getFileName().toString().endsWith(".tmp"))
-                .toList()
-                .stream();
+            return files.filter(file -> file.getFileName().toString().endsWith(".tmp")).toList().stream();
         }
     }
 

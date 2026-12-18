@@ -30,8 +30,7 @@ class BpmnDocumentRefusalTest {
 
     @Test
     void refusesBytesThatAreNotUtf8() {
-        byte[] latin1 = LINEAR.replace("Check order", "Prüfen")
-            .getBytes(StandardCharsets.ISO_8859_1);
+        byte[] latin1 = LINEAR.replace("Check order", "Prüfen").getBytes(StandardCharsets.ISO_8859_1);
 
         assertRefused(latin1, "not valid UTF-8");
     }
@@ -45,8 +44,7 @@ class BpmnDocumentRefusalTest {
     }
 
     @Test
-    void refusesDocumentTypeDeclarationsWithoutReadingEntities(@TempDir Path temp)
-        throws Exception {
+    void refusesDocumentTypeDeclarationsWithoutReadingEntities(@TempDir Path temp) throws Exception {
         Path secret = Files.writeString(temp.resolve("secret.txt"), "TOP-SECRET");
         String xxe = withDoctype(
             "<!DOCTYPE bpmn:definitions [<!ENTITY xxe SYSTEM \"" + secret.toUri() + "\">]>",
@@ -78,8 +76,8 @@ class BpmnDocumentRefusalTest {
         assertThat(refusal.column()).isPresent();
         assertThat(refusal.reason()).startsWith("The document is not well-formed XML");
         assertThat(refusal.getMessage()).isEqualTo(
-            "line " + refusal.line().orElseThrow() + ", column " + refusal.column().orElseThrow()
-                + ": " + refusal.reason()
+            "line " + refusal.line().orElseThrow() + ", column " + refusal.column().orElseThrow() + ": "
+                + refusal.reason()
         );
     }
 
@@ -123,8 +121,7 @@ class BpmnDocumentRefusalTest {
             () -> BpmnDocument.read(input)
         );
         assertThat(refusal).as("refusal").isNotNull().hasMessageContaining(reason);
-        assertThatThrownBy(() -> BpmnDocument.read(input))
-            .isInstanceOf(BpmnDocumentException.class);
+        assertThatThrownBy(() -> BpmnDocument.read(input)).isInstanceOf(BpmnDocumentException.class);
         return refusal;
     }
 }

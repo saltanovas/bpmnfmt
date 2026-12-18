@@ -15,13 +15,12 @@ import java.util.regex.Pattern;
  * Replacements of ranges of a document's text, applied together.
  *
  * <p>
- * Coordinates are changed in place: only the values of {@code x}, {@code y}, {@code width} and
- * {@code height} are replaced, so quotes, attribute order and spacing stay as they were. A list of
- * waypoints is replaced by new waypoints written like the first one, separated like the first two.
+ * Coordinates are changed in place: only the values of {@code x}, {@code y}, {@code width} and {@code height} are
+ * replaced, so quotes, attribute order and spacing stay as they were. A list of waypoints is replaced by new waypoints
+ * written like the first one, separated like the first two.
  */
 final class TextEdits {
-    private static final Pattern COORDINATE = Pattern
-        .compile("(\\s(x|y|width|height)\\s*=\\s*)([\"'])([^\"']*)\\3");
+    private static final Pattern COORDINATE = Pattern.compile("(\\s(x|y|width|height)\\s*=\\s*)([\"'])([^\"']*)\\3");
 
     private record Edit(SourceSpan span, String text) {}
 
@@ -67,9 +66,7 @@ final class TextEdits {
     void setWaypoints(List<SourceSpan> waypoints, List<Point> points) {
         SourceSpan first = waypoints.get(0);
         SourceSpan last = waypoints.get(waypoints.size() - 1);
-        String separator = waypoints.size() > 1
-            ? text.substring(first.end(), waypoints.get(1).start())
-            : "";
+        String separator = waypoints.size() > 1 ? text.substring(first.end(), waypoints.get(1).start()) : "";
         StringBuilder result = new StringBuilder();
         for (Point point : points) {
             if (result.length() > 0) {
@@ -81,9 +78,7 @@ final class TextEdits {
                 double value = matcher.group(2).equals("x") ? point.x() : point.y();
                 matcher.appendReplacement(
                     waypoint,
-                    Matcher.quoteReplacement(
-                        matcher.group(1) + matcher.group(3) + number(value) + matcher.group(3)
-                    )
+                    Matcher.quoteReplacement(matcher.group(1) + matcher.group(3) + number(value) + matcher.group(3))
                 );
             }
             matcher.appendTail(waypoint);

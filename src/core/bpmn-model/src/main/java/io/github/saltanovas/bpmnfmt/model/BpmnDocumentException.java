@@ -4,8 +4,8 @@ import java.util.OptionalInt;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The input cannot be processed safely: it is not UTF-8, not well-formed, contains a DOCTYPE, or is
- * not valid against the BPMN schema. The input must be left unchanged.
+ * The input cannot be processed safely: it is not UTF-8, not well-formed, contains a DOCTYPE, or is not valid against
+ * the BPMN schema. The input must be left unchanged.
  */
 public final class BpmnDocumentException extends RuntimeException {
     private static final long serialVersionUID = 1L;

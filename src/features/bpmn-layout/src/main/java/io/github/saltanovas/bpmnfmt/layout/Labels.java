@@ -5,18 +5,16 @@ import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Point;
 import java.util.List;
 
 /**
- * Where labels go. A label keeps its size, which the editor worked out from its text; only its
- * position changes.
+ * Where labels go. A label keeps its size, which the editor worked out from its text; only its position changes.
  *
  * <ul>
- * <li>An event's or gateway's label goes centred below it, as Camunda Modeler puts it. Where a
- * connection leaves or enters through the bottom, it goes above instead; where the top is taken
- * too, above and to the left of the connection.
+ * <li>An event's or gateway's label goes centred below it, as Camunda Modeler puts it. Where a connection leaves or
+ * enters through the bottom, it goes above instead; where the top is taken too, above and to the left of the
+ * connection.
  * <li>A boundary event's label goes below it, right of the connection that leaves its bottom.
- * <li>A connection's label goes next to the middle segment of the connection, as Camunda Modeler
- * puts it: above a horizontal segment, to the right of a vertical one. Where the connection dips
- * below its ends, as a loop under the shapes does, the label goes below the segment, away from the
- * shapes.
+ * <li>A connection's label goes next to the middle segment of the connection, as Camunda Modeler puts it: above a
+ * horizontal segment, to the right of a vertical one. Where the connection dips below its ends, as a loop under the
+ * shapes does, the label goes below the segment, away from the shapes.
  * </ul>
  */
 final class Labels {
@@ -33,13 +31,7 @@ final class Labels {
      * @param isTopTaken
      *            the same for the top
      */
-    static Point outside(
-        Box shape,
-        double width,
-        double height,
-        boolean isBottomTaken,
-        boolean isTopTaken
-    ) {
+    static Point outside(Box shape, double width, double height, boolean isBottomTaken, boolean isTopTaken) {
         double centred = shape.centerX() - width / 2;
         if (!isBottomTaken) {
             return rounded(centred, shape.y() + shape.height() + GAP);
@@ -52,8 +44,8 @@ final class Labels {
     }
 
     /**
-     * The top-left corner of a boundary event's label: below the event and right of the connection
-     * that leaves its bottom, since above it is the activity the event is attached to.
+     * The top-left corner of a boundary event's label: below the event and right of the connection that leaves its
+     * bottom, since above it is the activity the event is attached to.
      */
     static Point boundary(Box event) {
         return rounded(event.centerX() + GAP, event.y() + event.height() + GAP);

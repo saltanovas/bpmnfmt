@@ -12,11 +12,11 @@ import java.util.function.ToDoubleFunction;
  * Moves shapes so that their centres sit on a grid, as Camunda Modeler snaps them.
  *
  * <p>
- * Each axis is handled on its own. The centres are taken from left to right (or top to bottom), and
- * each one moves right (or down) to the next grid line, together with everything after it. So
- * nothing ever moves closer to anything else: shapes that didn't overlap still don't, gaps only
- * grow, by less than one grid step each, and shapes that shared a row or column still do. Points of
- * connections move with the nearest centre before them, so straight segments stay straight.
+ * Each axis is handled on its own. The centres are taken from left to right (or top to bottom), and each one moves
+ * right (or down) to the next grid line, together with everything after it. So nothing ever moves closer to anything
+ * else: shapes that didn't overlap still don't, gaps only grow, by less than one grid step each, and shapes that shared
+ * a row or column still do. Points of connections move with the nearest centre before them, so straight segments stay
+ * straight.
  */
 final class GridSnap {
     /** Tolerance for centres that are on a grid line up to rounding errors. */
@@ -44,17 +44,10 @@ final class GridSnap {
 
     /** The point moved along with the nearest centre before it, on each axis. */
     Point point(Point point) {
-        return new Point(
-            point.x() + shift(xShifts, point.x()),
-            point.y() + shift(yShifts, point.y())
-        );
+        return new Point(point.x() + shift(xShifts, point.x()), point.y() + shift(yShifts, point.y()));
     }
 
-    private static NavigableMap<Double, Double> shifts(
-        Collection<Box> boxes,
-        ToDoubleFunction<Box> centre,
-        int grid
-    ) {
+    private static NavigableMap<Double, Double> shifts(Collection<Box> boxes, ToDoubleFunction<Box> centre, int grid) {
         NavigableMap<Double, Double> shifts = new TreeMap<>();
         boxes.forEach(box -> shifts.put(centre.applyAsDouble(box), 0.0));
         double shift = 0;

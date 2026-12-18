@@ -45,8 +45,7 @@ class BpmnDocumentTest {
                     .endsWith(">")
                     .contains("id=\"" + element.getId() + "\"")
                     .startsWith(
-                        "<" + element.getDomElement().getPrefix() + ":"
-                            + element.getElementType().getTypeName()
+                        "<" + element.getDomElement().getPrefix() + ":" + element.getElementType().getTypeName()
                     );
             }
         }
@@ -75,8 +74,7 @@ class BpmnDocumentTest {
                 tuple("Event_Sub", "Process_Sub"),
                 tuple("Sub", "Process_Sub")
             );
-        assertThat(document.scope("Process_Sub").orElseThrow().flowNodes())
-            .extracting(FlowNode::getId)
+        assertThat(document.scope("Process_Sub").orElseThrow().flowNodes()).extracting(FlowNode::getId)
             .contains("Event_Sub", "Sub");
     }
 
@@ -89,8 +87,7 @@ class BpmnDocumentTest {
             assertThat(scope.flowElementIds()).as(scope.id())
                 .extracting(id -> document.span(id).orElseThrow().start())
                 .isSorted();
-            assertThat(scope.flowNodes())
-                .extracting(node -> document.span(node.getId()).orElseThrow().start())
+            assertThat(scope.flowNodes()).extracting(node -> document.span(node.getId()).orElseThrow().start())
                 .isSorted();
         }
     }
@@ -126,17 +123,15 @@ class BpmnDocumentTest {
             new Collaboration.Pool("Pool_Customer", "Process_Customer"),
             new Collaboration.Pool("Pool_Shop", "Process_Shop")
         );
-        assertThat(document.collaboration().messageFlows()).containsExactly(
-            new Collaboration.MessageFlow("MsgFlow_Order", "Task_Order", "Start_Shop")
-        );
+        assertThat(document.collaboration().messageFlows())
+            .containsExactly(new Collaboration.MessageFlow("MsgFlow_Order", "Task_Order", "Start_Shop"));
         assertThat(document.lanes("Process_Shop")).containsExactly(
             new Collaboration.Lane("Lane_Sales", List.of("Start_Shop", "Task_Check"), List.of()),
             new Collaboration.Lane("Lane_Warehouse", List.of("Task_Ship", "End_Shop"), List.of())
         );
         assertThat(document.lanes("Process_Customer")).isEmpty();
         assertThat(Fixtures.read("linear/linear").collaboration().pools()).isEmpty();
-        assertThatThrownBy(() -> document.lanes("Task_Ship"))
-            .isInstanceOf(IllegalArgumentException.class)
+        assertThatThrownBy(() -> document.lanes("Task_Ship")).isInstanceOf(IllegalArgumentException.class)
             .hasMessage("The document has no process with id Task_Ship");
     }
 
@@ -144,13 +139,11 @@ class BpmnDocumentTest {
     void summarisesElementsByTypeAndLabel() {
         BpmnDocument document = Fixtures.read("subprocesses/embedded-subprocesses");
 
-        assertThat(document.summary("Sub"))
-            .isEqualTo(new ElementSummary("Sub", "subProcess", "Sub process"));
+        assertThat(document.summary("Sub")).isEqualTo(new ElementSummary("Sub", "subProcess", "Sub process"));
         assertThat(document.summary("Event_Sub"))
             .isEqualTo(new ElementSummary("Event_Sub", "eventSubProcess", "On error"));
         assertThat(document.summary("Sub_A")).isEqualTo(new ElementSummary("Sub_A", "task", null));
-        assertThatThrownBy(() -> document.summary("Unknown"))
-            .isInstanceOf(IllegalArgumentException.class)
+        assertThatThrownBy(() -> document.summary("Unknown")).isInstanceOf(IllegalArgumentException.class)
             .hasMessageContaining("Unknown");
     }
 
@@ -158,8 +151,7 @@ class BpmnDocumentTest {
     void listsTheFlowNodeIdsOfAScope() {
         Scope sub = Fixtures.read("subprocesses/embedded-subprocesses").scope("Sub").orElseThrow();
 
-        assertThat(sub.flowNodeIds())
-            .isEqualTo(sub.flowNodes().stream().map(node -> node.getId()).toList())
+        assertThat(sub.flowNodeIds()).isEqualTo(sub.flowNodes().stream().map(node -> node.getId()).toList())
             .contains("Sub_A");
     }
 
@@ -205,8 +197,7 @@ class BpmnDocumentTest {
             .getBytes(StandardCharsets.UTF_8);
         BpmnDocument document = BpmnDocument.read(input);
 
-        assertThat(document.element("Task_A", UserTask.class).orElseThrow().getName())
-            .isEqualTo("Užduotis Ä — 処理");
+        assertThat(document.element("Task_A", UserTask.class).orElseThrow().getName()).isEqualTo("Užduotis Ä — 処理");
         assertThat(document.toBytes()).isEqualTo(input);
     }
 

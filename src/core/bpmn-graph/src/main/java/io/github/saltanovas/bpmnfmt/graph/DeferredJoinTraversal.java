@@ -13,33 +13,31 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Visits every node of a {@link ControlFlowGraph} once, following branches depth first but never
- * visiting a node before all of its forward predecessors.
+ * Visits every node of a {@link ControlFlowGraph} once, following branches depth first but never visiting a node before
+ * all of its forward predecessors.
  *
  * <ol>
- * <li><b>Loops.</b> A depth-first search from the start events, then from the other entries, marks
- * each sequence flow that returns to a node still on the search path as a back edge. Removing back
- * edges leaves an acyclic graph. Loops are recognised from topology only, never from the direction
- * a flow is drawn in.
- * <li><b>Deferred joins.</b> The walk pushes a node only when every forward sequence flow into it
- * has been followed (Kahn readiness), so a shared continuation, gateway or not, waits until every
- * branch leading to it is complete. Successors are pushed in reverse branch order so the first
- * branch is followed first and completely.
- * <li><b>Boundary events</b> are visited together with their host; their outgoing flows become
- * further branches of the host.
- * <li><b>Totality.</b> All start events are visited first, then the walk; then nodes without
- * forward predecessors that were not reached; then event subprocesses. That reaches every node; if
- * it ever doesn't, the traversal fails instead of guessing.
+ * <li><b>Loops.</b> A depth-first search from the start events, then from the other entries, marks each sequence flow
+ * that returns to a node still on the search path as a back edge. Removing back edges leaves an acyclic graph. Loops
+ * are recognised from topology only, never from the direction a flow is drawn in.
+ * <li><b>Deferred joins.</b> The walk pushes a node only when every forward sequence flow into it has been followed
+ * (Kahn readiness), so a shared continuation, gateway or not, waits until every branch leading to it is complete.
+ * Successors are pushed in reverse branch order so the first branch is followed first and completely.
+ * <li><b>Boundary events</b> are visited together with their host; their outgoing flows become further branches of the
+ * host.
+ * <li><b>Totality.</b> All start events are visited first, then the walk; then nodes without forward predecessors that
+ * were not reached; then event subprocesses. That reaches every node; if it ever doesn't, the traversal fails instead
+ * of guessing.
  * </ol>
  *
  * <p>
- * The result depends only on the graph, the two orders passed in and element ids, so applying a
- * traversal to a reordered document gives the same result.
+ * The result depends only on the graph, the two orders passed in and element ids, so applying a traversal to a
+ * reordered document gives the same result.
  *
  * <p>
- * The algorithm follows the earlier Python prototype {@code bpmn-formatter}, which compared it with
- * coordinate sorting, plain depth-first search and post-dominator regions; it was the only one to
- * place every shared continuation after all of its branches.
+ * The algorithm follows the earlier Python prototype {@code bpmn-formatter}, which compared it with coordinate sorting,
+ * plain depth-first search and post-dominator regions; it was the only one to place every shared continuation after all
+ * of its branches.
  */
 public final class DeferredJoinTraversal {
     /**
@@ -82,8 +80,7 @@ public final class DeferredJoinTraversal {
 
     /** Traverses with nodes and branches in declaration order. */
     public static Result traverse(ControlFlowGraph graph) {
-        Comparator<ControlFlowEdge> declared = Comparator
-            .comparingInt(ControlFlowEdge::declarationIndex);
+        Comparator<ControlFlowEdge> declared = Comparator.comparingInt(ControlFlowEdge::declarationIndex);
         return traverse(graph, graph.declarationOrder(), declared);
     }
 
@@ -91,11 +88,9 @@ public final class DeferredJoinTraversal {
      * Traverses the graph.
      *
      * @param nodePriority
-     *            which start events, entries and boundary events come first; ties fall back to
-     *            declaration order
+     *            which start events, entries and boundary events come first; ties fall back to declaration order
      * @param branchOrder
-     *            which outgoing sequence flow is followed first; ties fall back to declaration
-     *            order
+     *            which outgoing sequence flow is followed first; ties fall back to declaration order
      */
     public static Result traverse(
         ControlFlowGraph graph,
@@ -141,15 +136,11 @@ public final class DeferredJoinTraversal {
         // Every node without forward predecessors starts a walk, and back edges are excluded, so
         // every node is reached. If not, that is a bug here, not a property of the document.
         if (order.size() != byPriority.size()) {
-            throw new IllegalStateException(
-                "Traversal of scope " + graph.scope().id() + " did not reach every node"
-            );
+            throw new IllegalStateException("Traversal of scope " + graph.scope().id() + " did not reach every node");
         }
         return new Result(
             order,
-            backEdges.stream()
-                .sorted(Comparator.comparingInt(ControlFlowEdge::declarationIndex))
-                .toList()
+            backEdges.stream().sorted(Comparator.comparingInt(ControlFlowEdge::declarationIndex)).toList()
         );
     }
 
@@ -162,11 +153,7 @@ public final class DeferredJoinTraversal {
             }
         }
         for (String node : byPriority) {
-            if (
-                !roots.contains(node)
-                && !graph.isAttached(node)
-                && sequenceFlows(graph.incoming(node)).isEmpty()
-            ) {
+            if (!roots.contains(node) && !graph.isAttached(node) && sequenceFlows(graph.incoming(node)).isEmpty()) {
                 roots.add(node);
             }
         }

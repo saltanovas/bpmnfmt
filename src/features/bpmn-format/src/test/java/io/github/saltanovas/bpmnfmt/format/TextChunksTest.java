@@ -15,10 +15,8 @@ class TextChunksTest {
 
         List<Integer> boundaries = TextChunks.boundaries(text, List.of(a, b));
 
-        assertThat(text.substring(boundaries.get(0), boundaries.get(1)))
-            .isEqualTo("\n  <!-- about a -->\n  <a/>");
-        assertThat(text.substring(boundaries.get(1), boundaries.get(2)))
-            .isEqualTo("\n  <b/> <!-- about b -->");
+        assertThat(text.substring(boundaries.get(0), boundaries.get(1))).isEqualTo("\n  <!-- about a -->\n  <a/>");
+        assertThat(text.substring(boundaries.get(1), boundaries.get(2))).isEqualTo("\n  <b/> <!-- about b -->");
     }
 
     @Test
@@ -27,10 +25,7 @@ class TextChunksTest {
         String withText = "<a/>\ntext\n<b/>";
 
         assertThat(
-            TextChunks.isSeparatedOnlyByWhitespaceAndComments(
-                clean,
-                List.of(span(clean, "<a/>"), span(clean, "<b/>"))
-            )
+            TextChunks.isSeparatedOnlyByWhitespaceAndComments(clean, List.of(span(clean, "<a/>"), span(clean, "<b/>")))
         ).isTrue();
         assertThat(
             TextChunks.isSeparatedOnlyByWhitespaceAndComments(

@@ -24,8 +24,7 @@ class TextEditsTest {
 
         edits.setCoordinates(new SourceSpan(0, text.length()), Map.of("x", 10.0, "y", 20.0));
 
-        assertThat(edits.apply())
-            .isEqualTo("<dc:Bounds  y = '20' x=\"10\" width=\"3\" height=\"4\"/>");
+        assertThat(edits.apply()).isEqualTo("<dc:Bounds  y = '20' x=\"10\" width=\"3\" height=\"4\"/>");
     }
 
     @Test
@@ -44,8 +43,7 @@ class TextEditsTest {
         );
 
         assertThat(edits.apply()).isEqualTo(
-            "<e>\n  <di:waypoint x='5' y='6'/>\n  <di:waypoint x='7' y='6'/>\n"
-                + "  <di:waypoint x='7' y='8'/>\n</e>"
+            "<e>\n  <di:waypoint x='5' y='6'/>\n  <di:waypoint x='7' y='6'/>\n" + "  <di:waypoint x='7' y='8'/>\n</e>"
         );
     }
 
@@ -54,8 +52,7 @@ class TextEditsTest {
         String text = "<dc:Bounds x=\"1\"/>";
         TextEdits edits = new TextEdits(text);
 
-        assertThatThrownBy(
-            () -> edits.setCoordinates(new SourceSpan(0, text.length()), Map.of("y", 2.0))
-        ).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> edits.setCoordinates(new SourceSpan(0, text.length()), Map.of("y", 2.0)))
+            .isInstanceOf(IllegalStateException.class);
     }
 }

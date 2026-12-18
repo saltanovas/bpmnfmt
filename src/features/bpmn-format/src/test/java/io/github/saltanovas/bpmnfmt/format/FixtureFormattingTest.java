@@ -23,18 +23,14 @@ class FixtureFormattingTest {
         .compile("(<bpmndi:(BPMNShape|BPMNEdge)\\b[^>]*?(?:/>|>.*?</bpmndi:\\2>))", Pattern.DOTALL);
     private static final Pattern SHAPE_ELEMENT = Pattern
         .compile("<bpmndi:BPMN(?:Shape|Edge)\\b[^>]*?\\bbpmnElement=\"([^\"]+)\"");
-    private static final Pattern DECLARED_ID = Pattern
-        .compile("<bpmn:\\w+\\b[^>]*?\\sid=\"([^\"]+)\"");
+    private static final Pattern DECLARED_ID = Pattern.compile("<bpmn:\\w+\\b[^>]*?\\sid=\"([^\"]+)\"");
     private static final Pattern PLANE_START = Pattern.compile("<bpmndi:BPMNPlane");
-    private static final Pattern SCRIPT = Pattern.compile(
-        "<(?:bpmn|camunda):script\\b[^>]*>(.*?)</(?:bpmn|camunda):script>",
-        Pattern.DOTALL
-    );
+    private static final Pattern SCRIPT = Pattern
+        .compile("<(?:bpmn|camunda):script\\b[^>]*>(.*?)</(?:bpmn|camunda):script>", Pattern.DOTALL);
 
     static Stream<String> fixturesWithExpectedOrder() throws IOException {
-        return fixtures().filter(
-            fixture -> Files.exists(Fixtures.ROOT.resolve(fixture).resolve("expected-order.json"))
-        );
+        return fixtures()
+            .filter(fixture -> Files.exists(Fixtures.ROOT.resolve(fixture).resolve("expected-order.json")));
     }
 
     static Stream<String> fixtures() throws IOException {
@@ -60,8 +56,7 @@ class FixtureFormattingTest {
         for (Scope scope : input.scopes()) {
             Scope formatted = output.scope(scope.id()).orElseThrow();
             assertThat(ids(formatted.sequenceFlows())).isEqualTo(ids(scope.sequenceFlows()));
-            assertThat(formatted.flowElementIds())
-                .containsExactlyInAnyOrderElementsOf(scope.flowElementIds());
+            assertThat(formatted.flowElementIds()).containsExactlyInAnyOrderElementsOf(scope.flowElementIds());
         }
     }
 
@@ -70,8 +65,7 @@ class FixtureFormattingTest {
     void keepsEveryScriptByteForByte(String fixture) {
         BpmnDocument input = Fixtures.read(fixture);
 
-        assertThat(scripts(format(input).document().text()))
-            .containsExactlyInAnyOrderElementsOf(scripts(input.text()));
+        assertThat(scripts(format(input).document().text())).containsExactlyInAnyOrderElementsOf(scripts(input.text()));
     }
 
     @ParameterizedTest
@@ -79,8 +73,7 @@ class FixtureFormattingTest {
     void keepsEveryDiagramShapeAsItWas(String fixture) {
         BpmnDocument input = Fixtures.read(fixture);
 
-        assertThat(shapes(format(input).document().text()))
-            .containsExactlyInAnyOrderElementsOf(shapes(input.text()));
+        assertThat(shapes(format(input).document().text())).containsExactlyInAnyOrderElementsOf(shapes(input.text()));
     }
 
     @ParameterizedTest
@@ -91,9 +84,7 @@ class FixtureFormattingTest {
         List<String> declared = matches(DECLARED_ID, output.substring(0, diagram));
 
         for (String plane : PLANE_START.split(output.substring(diagram), -1)) {
-            assertThat(matches(SHAPE_ELEMENT, plane)).extracting(declared::indexOf)
-                .isSorted()
-                .doesNotContain(-1);
+            assertThat(matches(SHAPE_ELEMENT, plane)).extracting(declared::indexOf).isSorted().doesNotContain(-1);
         }
     }
 
@@ -102,12 +93,8 @@ class FixtureFormattingTest {
     void matchesTheExpectedFormatWhereThereIsOne(String fixture) throws IOException {
         Path expected = Fixtures.ROOT.resolve(fixture).resolve("expected-format.bpmn");
         if (Files.exists(expected)) {
-            assertThat(
-                new String(
-                    format(Fixtures.read(fixture)).document().toBytes(),
-                    StandardCharsets.UTF_8
-                )
-            ).isEqualTo(Files.readString(expected));
+            assertThat(new String(format(Fixtures.read(fixture)).document().toBytes(), StandardCharsets.UTF_8))
+                .isEqualTo(Files.readString(expected));
         }
     }
 

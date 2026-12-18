@@ -67,8 +67,7 @@ class ConfigurationFileTest {
     @ParameterizedTest(name = "{0}")
     @CsvSource(
         delimiter = '|',
-        value = {"empty file | '' | empty",
-            "no version | 'format:\n  indentation: 4\n' | \"version: 1\" is missing",
+        value = {"empty file | '' | empty", "no version | 'format:\n  indentation: 4\n' | \"version: 1\" is missing",
             "newer version | 'version: 2\n' | version 2 is not supported",
             "unknown key | 'version: 1\nformat:\n  indent: 4\n' | unknown key \"format.indent\"; known keys here: indentation",
             "unknown section | 'version: 1\nlint: {}\n' | unknown key \"lint\"",
@@ -79,11 +78,9 @@ class ConfigurationFileTest {
             "number for a section | 'version: 1\nlayout:\n  spacing: 5\n' | \"layout.spacing\" must be a section of keys",
             "text for a number | 'version: 1\nformat:\n  indentation: \"4\"\n' | \"format.indentation\" must be a whole number",
             "out of range | 'version: 1\nformat:\n  indentation: 9\n' | between 0 and 8, was 9",
-            "duplicate key | 'version: 1\nversion: 1\n' | Duplicate",
-            "not YAML | 'version: [1\n' | ''"}
+            "duplicate key | 'version: 1\nversion: 1\n' | Duplicate", "not YAML | 'version: [1\n' | ''"}
     )
-    void refusesAFileItDoesNotUnderstand(String problem, String yaml, String reason)
-        throws IOException {
+    void refusesAFileItDoesNotUnderstand(String problem, String yaml, String reason) throws IOException {
         Path file = write(root, yaml);
 
         assertThatThrownBy(() -> ConfigurationFile.read(file)).as(problem)
@@ -103,10 +100,7 @@ class ConfigurationFileTest {
         Path file = write(root, yaml);
 
         assertThatThrownBy(() -> ConfigurationFile.read(file)).as(problem)
-            .isInstanceOfSatisfying(
-                ConfigurationException.class,
-                e -> assertThat(e.line()).hasValue(line)
-            );
+            .isInstanceOfSatisfying(ConfigurationException.class, e -> assertThat(e.line()).hasValue(line));
     }
 
     @Test

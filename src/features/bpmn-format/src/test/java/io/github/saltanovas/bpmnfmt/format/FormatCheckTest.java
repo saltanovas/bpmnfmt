@@ -49,8 +49,8 @@ class FormatCheckTest {
         delimiter = '|',
         value = {
             "changed sequence flow ends | F1\" sourceRef=\"Start\" targetRef=\"A\" | F1\" sourceRef=\"A\" targetRef=\"Script\"",
-            "changed attribute | name=\"A &amp; B\" | name=\"A and B\"",
-            "changed script | x = 1 | x  =  1", "changed comment | <!-- note --> | <!-- other -->",
+            "changed attribute | name=\"A &amp; B\" | name=\"A and B\"", "changed script | x = 1 | x  =  1",
+            "changed comment | <!-- note --> | <!-- other -->",
             "changed element | bpmn:task id=\"A\" | bpmn:userTask id=\"A\"",
             "added attribute | id=\"Start\" | id=\"Start\" name=\"Begin\"",
             "changed space in text | <bpmn:script>x = 1 | <bpmn:script> x = 1"}
@@ -65,11 +65,9 @@ class FormatCheckTest {
     @Test
     void refusesReorderedSequenceFlows() {
         String f1 = "    <bpmn:sequenceFlow id=\"F1\" sourceRef=\"Start\" targetRef=\"A\" />\n";
-        String reordered = ORIGINAL.replace(f1, "")
-            .replace("  </bpmn:process>", f1 + "  </bpmn:process>");
+        String reordered = ORIGINAL.replace(f1, "").replace("  </bpmn:process>", f1 + "  </bpmn:process>");
 
-        assertThatThrownBy(() -> FormatCheck.verify(ORIGINAL, reordered))
-            .isInstanceOf(BpmnFormatException.class);
+        assertThatThrownBy(() -> FormatCheck.verify(ORIGINAL, reordered)).isInstanceOf(BpmnFormatException.class);
     }
 
     @Test
@@ -86,8 +84,7 @@ class FormatCheckTest {
                 "    <bpmn:task id=\"Outer\" />\n    <bpmn:task id=\"Inner\" />\n"
             );
 
-        assertThatThrownBy(() -> FormatCheck.verify(withSub, moved))
-            .isInstanceOf(BpmnFormatException.class);
+        assertThatThrownBy(() -> FormatCheck.verify(withSub, moved)).isInstanceOf(BpmnFormatException.class);
     }
 
     @Test
@@ -106,10 +103,8 @@ class FormatCheckTest {
             .replace("TMP", "<bpmndi:BPMNShape id=\"A_di\" bpmnElement=\"A\" />");
 
         assertThatCode(() -> FormatCheck.verify(plane, swapped)).doesNotThrowAnyException();
-        assertThatThrownBy(
-            () -> FormatCheck
-                .verify(plane, swapped.replace("bpmnElement=\"A\"", "bpmnElement=\"C\""))
-        ).isInstanceOf(BpmnFormatException.class);
+        assertThatThrownBy(() -> FormatCheck.verify(plane, swapped.replace("bpmnElement=\"A\"", "bpmnElement=\"C\"")))
+            .isInstanceOf(BpmnFormatException.class);
     }
 
     @Test
@@ -119,7 +114,6 @@ class FormatCheckTest {
         String original = "<a>\n  <b/>\u3000\n</a>";
         String result = "<a>\n  <b/>\n</a>";
 
-        assertThatThrownBy(() -> FormatCheck.verify(original, result))
-            .isInstanceOf(BpmnFormatException.class);
+        assertThatThrownBy(() -> FormatCheck.verify(original, result)).isInstanceOf(BpmnFormatException.class);
     }
 }
