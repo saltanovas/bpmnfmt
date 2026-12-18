@@ -85,7 +85,7 @@ final class DiagramOrdering {
             }
         }
         if (
-            !TextChunks.separatedOnlyByWhitespaceAndComments(
+            !TextChunks.isSeparatedOnlyByWhitespaceAndComments(
                 text,
                 plane.shapes.stream().map(Shape::span).toList()
             )

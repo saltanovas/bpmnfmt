@@ -49,11 +49,16 @@ To get the same formatting while you type, import that file into Eclipse, or int
 
 **Other checks** run during the build, and any problem fails it:
 
-- **Checkstyle** ([`config/checkstyle.xml`](config/checkstyle.xml)) checks things a formatter can't fix, such as naming and `import x.*`. Boolean variables, parameters, fields and record components must start with `is`, `has`, `can`, `should` or `must`, as in `isChanged` or `hasByteOrderMark`. Constants are exempt.
-- **Error Prone** catches common Java bugs.
-- **NullAway** catches possible null pointer errors. Every package needs `@NullMarked` in its `package-info.java` for this to work.
+- **Checkstyle** ([`config/checkstyle.xml`](config/checkstyle.xml)) checks things a formatter can't fix:
+  - **Names.** Boolean variables, parameters, fields and record components, and methods that return a boolean, must start with `is`, `has`, `can`, `should` or `must`, as in `isChanged` or `hasByteOrderMark`. Constants and overriding methods are exempt. Packages are named after what they do, not `utils` or `helpers`.
+  - **Which package may use what** ([`config/import-control.xml`](config/import-control.xml)). Operaton stays in `model` and `graph`, features don't use each other, and nothing uses the network or runs scripts. A new package or library has to be added there before main code can use it.
+  - **Safety.** Operaton never writes a file, and every XML reader is created with DTDs and external entities turned off.
+  - **Failing loudly.** No catching `Exception` or `RuntimeException`, and no silently ignored exceptions.
+  - **No silencing.** `@SuppressWarnings`, `@NullUnmarked`, `@Disabled` and `TODO` comments are refused. Fix the cause. If a rule itself is wrong, change the rule.
+- **Error Prone** catches common Java bugs. Its warnings fail the build too. We also turn on some checks it leaves off by default; they're listed, with reasons, as `errorprone.*` in the root `pom.xml`. One to know: a `switch` over an enum lists every constant and has no `default`, so a new constant doesn't compile until it's handled.
+- **NullAway** catches possible null pointer errors. Every package needs `@NullMarked` in its `package-info.java`, and the build fails without it.
 
-Don't upgrade these tools. Their newer versions need Java 21.
+These checks apply to main and test code in every module, except `import-control.xml`, which covers main code only. Modules get them from the root `pom.xml`, so a new module needs no setup.
 
 ## Rules
 

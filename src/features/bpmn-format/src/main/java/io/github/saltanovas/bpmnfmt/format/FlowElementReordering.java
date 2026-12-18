@@ -116,7 +116,7 @@ final class FlowElementReordering {
             return Optional.empty();
         }
         List<SourceSpan> spans = ids.stream().map(this::span).toList();
-        boolean isSafe = TextChunks.separatedOnlyByWhitespaceAndComments(text, spans);
+        boolean isSafe = TextChunks.isSeparatedOnlyByWhitespaceAndComments(text, spans);
         if (!isSafe) {
             warnings.add(
                 "Scope " + scope.id() + " was not reordered: it contains flow elements that"

@@ -138,7 +138,7 @@ final class DiagramSource {
             this.isVertical = isVertical;
         }
 
-        boolean is(String namespace, String name) {
+        boolean isElement(String namespace, String name) {
             return this.namespace.equals(namespace) && this.name.equals(name);
         }
     }
@@ -172,9 +172,9 @@ final class DiagramSource {
     }
 
     private void closed(Open element, int end, @Nullable Open parent) {
-        if (element.is(BPMNDI, "BPMNDiagram")) {
+        if (element.isElement(BPMNDI, "BPMNDiagram")) {
             diagrams.add(new SourceSpan(element.start, end));
-        } else if (element.is(BPMNDI, "BPMNShape")) {
+        } else if (element.isElement(BPMNDI, "BPMNShape")) {
             shapes.add(
                 new Shape(
                     element.bpmnElement,
@@ -184,17 +184,17 @@ final class DiagramSource {
                     element.isVertical
                 )
             );
-        } else if (element.is(BPMNDI, "BPMNEdge")) {
+        } else if (element.isElement(BPMNDI, "BPMNEdge")) {
             edges.add(
                 new Edge(element.bpmnElement, List.copyOf(element.waypoints), element.labelBounds)
             );
         } else if (parent == null) {
             return;
-        } else if (element.is(DC, "Bounds")) {
+        } else if (element.isElement(DC, "Bounds")) {
             parent.bounds = new SourceSpan(element.start, element.startTagEnd);
-        } else if (element.is(BPMNDI, "BPMNLabel")) {
+        } else if (element.isElement(BPMNDI, "BPMNLabel")) {
             parent.labelBounds = element.bounds;
-        } else if (element.is(DI, "waypoint")) {
+        } else if (element.isElement(DI, "waypoint")) {
             parent.waypoints.add(new SourceSpan(element.start, end));
         }
     }

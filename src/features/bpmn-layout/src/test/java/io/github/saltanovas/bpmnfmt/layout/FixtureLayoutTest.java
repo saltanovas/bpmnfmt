@@ -107,7 +107,7 @@ class FixtureLayoutTest {
                 }
                 for (String other : nodes) {
                     if (!other.equals(id) && !isAttachedTo(graph, id, other)) {
-                        assertThat(overlap(box, geometry.box(other).orElseThrow()))
+                        assertThat(hasOverlap(box, geometry.box(other).orElseThrow()))
                             .as(id + " and " + other)
                             .isFalse();
                     }
@@ -193,11 +193,11 @@ class FixtureLayoutTest {
                 Point to = points.get(i);
                 assertThat(from.x() == to.x() || from.y() == to.y()).as(flow.id()).isTrue();
             }
-            assertThat(onBorder(points.get(0), geometry.box(flow.source()).orElseThrow()))
+            assertThat(isOnBorder(points.get(0), geometry.box(flow.source()).orElseThrow()))
                 .as(flow.id() + " starts on " + flow.source())
                 .isTrue();
             assertThat(
-                onBorder(points.get(points.size() - 1), geometry.box(flow.target()).orElseThrow())
+                isOnBorder(points.get(points.size() - 1), geometry.box(flow.target()).orElseThrow())
             ).as(flow.id() + " ends on " + flow.target()).isTrue();
         }
     }
@@ -238,11 +238,11 @@ class FixtureLayoutTest {
                 Point to = points.get(i);
                 assertThat(from.x() == to.x() || from.y() == to.y()).as(flow.id()).isTrue();
             }
-            assertThat(onBorder(points.get(0), geometry.box(flow.source()).orElseThrow()))
+            assertThat(isOnBorder(points.get(0), geometry.box(flow.source()).orElseThrow()))
                 .as(flow.id() + " starts on " + flow.source())
                 .isTrue();
             assertThat(
-                onBorder(points.get(points.size() - 1), geometry.box(flow.target()).orElseThrow())
+                isOnBorder(points.get(points.size() - 1), geometry.box(flow.target()).orElseThrow())
             ).as(flow.id() + " ends on " + flow.target()).isTrue();
         }
     }
@@ -272,7 +272,7 @@ class FixtureLayoutTest {
                 }
                 Box box = geometry.box(id).orElseThrow();
                 for (int i = 1; i < points.size(); i++) {
-                    assertThat(passesThrough(points.get(i - 1), points.get(i), box))
+                    assertThat(isPassingThrough(points.get(i - 1), points.get(i), box))
                         .as(flow + " through " + id)
                         .isFalse();
                 }
@@ -398,7 +398,7 @@ class FixtureLayoutTest {
     }
 
     /** Whether a horizontal or vertical segment runs through the inside of the box. */
-    private static boolean passesThrough(Point from, Point to, Box box) {
+    private static boolean isPassingThrough(Point from, Point to, Box box) {
         if (from.x() == to.x()) {
             return box.x() < from.x()
                    && from.x() < box.x() + box.width()
@@ -411,14 +411,14 @@ class FixtureLayoutTest {
                    .min(Math.max(from.x(), to.x()), box.x() + box.width());
     }
 
-    private static boolean overlap(Box a, Box b) {
+    private static boolean hasOverlap(Box a, Box b) {
         return a.x() < b.x() + b.width()
                && b.x() < a.x() + a.width()
                && a.y() < b.y() + b.height()
                && b.y() < a.y() + a.height();
     }
 
-    private static boolean onBorder(Point point, Box box) {
+    private static boolean isOnBorder(Point point, Box box) {
         boolean isInsideX = point.x() >= box.x() && point.x() <= box.x() + box.width();
         boolean isInsideY = point.y() >= box.y() && point.y() <= box.y() + box.height();
         boolean isOnVertical = point.x() == box.x() || point.x() == box.x() + box.width();

@@ -27,13 +27,13 @@ class TextChunksTest {
         String withText = "<a/>\ntext\n<b/>";
 
         assertThat(
-            TextChunks.separatedOnlyByWhitespaceAndComments(
+            TextChunks.isSeparatedOnlyByWhitespaceAndComments(
                 clean,
                 List.of(span(clean, "<a/>"), span(clean, "<b/>"))
             )
         ).isTrue();
         assertThat(
-            TextChunks.separatedOnlyByWhitespaceAndComments(
+            TextChunks.isSeparatedOnlyByWhitespaceAndComments(
                 withText,
                 List.of(span(withText, "<a/>"), span(withText, "<b/>"))
             )

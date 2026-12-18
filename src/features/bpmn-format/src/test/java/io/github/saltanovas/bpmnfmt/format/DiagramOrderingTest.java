@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 import org.junit.jupiter.api.Test;
 
 /** Diagram shapes and edges follow the order of the elements they draw. */
@@ -85,11 +86,11 @@ class DiagramOrderingTest {
     }
 
     private static String shape(String element, int x) {
-        return """
+        return String.format(Locale.ROOT, """
                   <bpmndi:BPMNShape id="%s_di" bpmnElement="%s">
                     <dc:Bounds x="%d" y="100" width="36" height="36" />
                   </bpmndi:BPMNShape>
-            """.formatted(element, element, x);
+            """, element, element, x);
     }
 
     private static String format(String input) {

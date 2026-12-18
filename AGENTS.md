@@ -19,13 +19,13 @@ These rules apply to every change made by an AI agent. [ARCHITECTURE.md](ARCHITE
 - **Fail fast and loudly.** If something can't happen, is very rare, or isn't worth handling, don't add a default value, a fallback or a silent skip. Throw an exception that says what's wrong. Simple code matters more than graceful handling of cases that shouldn't occur. A user's BPMN file is different: problems in it are expected, so refuse the file or warn with a clear message.
 - **Few dependencies.** Prefer well-known libraries. No frameworks such as Spring.
 - **BPMN files are untrusted.** Never run scripts from them, and never send their content to outside services.
-- **Name booleans as questions.** Every boolean variable, parameter, field and record component starts with `is`, `has`, `can`, `should` or `must`. Checkstyle enforces it.
+- **Name booleans as questions.** Every boolean variable, parameter, field and record component, and every method that returns a boolean, starts with `is`, `has`, `can`, `should` or `must`. Checkstyle enforces it.
 - **Cross-platform.** Use `Path` and `Files`, pass program arguments as a list, and handle Windows line endings, byte order marks and non-English text.
 
 ## Before you finish
 
 - Add tests for every behaviour. Whole example files go in `fixtures/`. Never delete working tests to make code simpler.
-- Run `./mvnw spotless:apply`, then `./mvnw verify`. It must pass. Don't silence warnings to make it pass.
+- Run `./mvnw spotless:apply`, then `./mvnw verify`. It must pass. Don't silence warnings to make it pass: the build refuses `@SuppressWarnings` and `@Disabled`. If your change needs a new dependency between packages, add it to `config/import-control.xml` and say why.
 - Remove code you replaced, unused dependencies, debug output and failed experiments.
 - Make sure the docs describe what the code really does. Add anything bpmnfmt can't do, and any choice to revisit later, to `docs/open-questions-and-limitations.md`.
 - Commit as `feat(iteration-N): summary`.

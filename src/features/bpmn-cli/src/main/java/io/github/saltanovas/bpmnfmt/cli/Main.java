@@ -30,6 +30,8 @@ public final class Main {
     /** Something could not be done; see the messages on standard error. */
     static final int ERROR = 2;
 
+    private Main() {}
+
     public static void main(String[] args) {
         System.exit(run(args, System.in, System.out, System.err));
     }

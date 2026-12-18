@@ -31,7 +31,7 @@ final class TextChunks {
     }
 
     /** Whether only whitespace and comments separate the elements, so they can be moved. */
-    static boolean separatedOnlyByWhitespaceAndComments(String text, List<SourceSpan> elements) {
+    static boolean isSeparatedOnlyByWhitespaceAndComments(String text, List<SourceSpan> elements) {
         for (int i = 1; i < elements.size(); i++) {
             int from = elements.get(i - 1).end();
             if (skipWhitespaceAndComments(text, from) < elements.get(i).start()) {

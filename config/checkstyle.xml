@@ -5,52 +5,143 @@
 <!--
   Checks that the formatter cannot fix. Layout (indentation, wrapping, line length, import
   order) belongs to the Eclipse formatter profile in config/eclipse-formatter.xml and is
-  enforced by Spotless, so no layout rules are configured here.
+  enforced by Spotless, so no layout rules are configured here. Bugs that need type
+  information are left to Error Prone (see the root pom.xml).
+
+  There are no limits on length or complexity on purpose: ARCHITECTURE.md §6.1 puts readability
+  above line counts. There is no way to suppress a violation in the code either: if a rule is
+  wrong, change it here.
 -->
 <module name="Checker">
   <property name="charset" value="UTF-8"/>
   <property name="severity" value="error"/>
 
   <module name="TreeWalker">
+    <!-- Structure -->
     <module name="OuterTypeFilename"/>
     <module name="OneTopLevelClass"/>
     <module name="AvoidStarImport"/>
     <module name="NeedBraces"/>
     <module name="MultipleVariableDeclarations"/>
     <module name="OneStatementPerLine"/>
-    <module name="EmptyCatchBlock">
-      <property name="exceptionVariableName" value="expected|ignored"/>
-      <property name="commentFormat" value=".+"/>
-    </module>
-    <module name="MissingSwitchDefault"/>
     <module name="ModifierOrder"/>
     <module name="UpperEll"/>
     <module name="ArrayTypeStyle"/>
 
+    <!-- A variable that changes where you don't expect it -->
+    <module name="ParameterAssignment"/>
+    <module name="InnerAssignment"/>
+    <module name="ModifiedControlVariable"/>
+
+    <!-- Fail loudly: name the exceptions that can happen, and say why one is ignored. -->
+    <module name="IllegalCatch"/>
+    <module name="EmptyCatchBlock">
+      <property name="exceptionVariableName" value="expected|ignored"/>
+      <property name="commentFormat" value=".+"/>
+    </module>
+
+    <!-- Names -->
     <module name="PackageName">
-      <property name="format" value="^[a-z]+(\.[a-z][a-z0-9]*)*$"/>
+      <property name="format"
+          value="^(?!.*\.(commons?|constants|enums|helpers?|managers?|misc|models|services|utils?)(\.|$))[a-z]+(\.[a-z][a-z0-9]*)*$"/>
+      <message key="name.invalidPattern"
+          value="Package ''{0}'' must be lower case and named after what it does, not utils, helpers, services and the like."/>
     </module>
     <module name="TypeName"/>
     <module name="MethodName"/>
     <module name="MemberName"/>
+    <module name="StaticVariableName"/>
     <module name="ParameterName"/>
     <module name="LambdaParameterName"/>
+    <module name="CatchParameterName"/>
     <module name="LocalVariableName"/>
+    <module name="LocalFinalVariableName"/>
+    <module name="PatternVariableName"/>
     <module name="ConstantName"/>
     <module name="RecordComponentName"/>
     <module name="ClassTypeParameterName"/>
+    <module name="InterfaceTypeParameterName"/>
+    <module name="RecordTypeParameterName"/>
     <module name="MethodTypeParameterName"/>
 
     <!-- A boolean's name says what it asks: isChanged, hasLabel, canWrite. Constants are exempt. -->
     <module name="MatchXpath">
       <property name="id" value="BooleanNamePrefix"/>
       <property name="query"
-          value="//*[self::VARIABLE_DEF or self::PARAMETER_DEF or self::RECORD_COMPONENT_DEF]
+          value="//*[self::VARIABLE_DEF or self::PARAMETER_DEF or self::RECORD_COMPONENT_DEF
+                  or self::PATTERN_VARIABLE_DEF]
               [TYPE/LITERAL_BOOLEAN or TYPE/IDENT[@text='Boolean']]
               [not(MODIFIERS[LITERAL_STATIC and FINAL])]
               /IDENT[not(matches(@text, '^(is|has|can|should|must)[A-Z]'))]"/>
       <message key="matchxpath.match"
           value="Boolean names must start with is, has, can, should or must."/>
+    </module>
+    <!-- The same for methods. An overriding method can't choose its name. -->
+    <module name="MatchXpath">
+      <property name="id" value="BooleanMethodPrefix"/>
+      <property name="query"
+          value="//METHOD_DEF
+              [TYPE/LITERAL_BOOLEAN or TYPE/IDENT[@text='Boolean']]
+              [not(MODIFIERS/ANNOTATION/IDENT[@text='Override'])]
+              /IDENT[not(matches(@text, '^(is|has|can|should|must)[A-Z]'))]"/>
+      <message key="matchxpath.match"
+          value="Methods that return a boolean must start with is, has, can, should or must."/>
+    </module>
+
+    <!-- Architecture: which package may use what. Main code only. -->
+    <module name="ImportControl">
+      <property name="file" value="${config_loc}/import-control.xml"/>
+      <property name="path" value="^.*[\\/]src[\\/]main[\\/].*$"/>
+      <message key="import.control.disallowed"
+          value="This package may not use {0}. See config/import-control.xml."/>
+    </module>
+
+    <!-- Operaton only reads (ADR 0001). -->
+    <module name="MatchXpath">
+      <property name="id" value="OperatonOnlyReads"/>
+      <property name="query"
+          value="//IDENT[@text='writeModelToFile' or @text='writeModelToStream'
+              or @text='convertToString']"/>
+      <message key="matchxpath.match"
+          value="Operaton must not write BPMN: edit the original text instead (docs/decisions/0001-source-preserving-xml-rewriting.md)."/>
+    </module>
+
+    <!-- BPMN files are untrusted: whoever creates an XML reader turns DTDs and entities off. -->
+    <module name="MatchXpath">
+      <property name="id" value="SecureXmlReader"/>
+      <property name="query"
+          value="//LITERAL_NEW[IDENT[@text='WstxInputFactory']]
+              [not(ancestor::*[self::METHOD_DEF or self::CTOR_DEF][1][
+                  .//ELIST[.//IDENT[@text='SUPPORT_DTD']][.//LITERAL_FALSE]
+                  and .//ELIST[.//IDENT[@text='IS_SUPPORTING_EXTERNAL_ENTITIES']][.//LITERAL_FALSE]
+              ])]"/>
+      <message key="matchxpath.match"
+          value="Set SUPPORT_DTD and IS_SUPPORTING_EXTERNAL_ENTITIES to false in the method that creates the WstxInputFactory."/>
+    </module>
+
+    <!-- Everything else gets its streams from Main, so tests can pass their own. -->
+    <module name="MatchXpath">
+      <property name="id" value="StandardStreamsOnlyInMain"/>
+      <property name="query"
+          value="//DOT[IDENT[1][@text='System'] and IDENT[2][@text='in' or @text='out' or @text='err']]
+              [not(ancestor::CLASS_DEF/IDENT[@text='Main'])]"/>
+      <message key="matchxpath.match"
+          value="Only Main may use System.in, System.out and System.err. Take the streams as a parameter."/>
+    </module>
+
+    <!-- Fix the problem instead of hiding it. -->
+    <module name="MatchXpath">
+      <property name="id" value="NoSilencing"/>
+      <property name="query"
+          value="//ANNOTATION[IDENT[@text='SuppressWarnings' or @text='NullUnmarked' or @text='Disabled']
+              or DOT/IDENT[@text='SuppressWarnings' or @text='NullUnmarked' or @text='Disabled']]"/>
+      <message key="matchxpath.match"
+          value="Don''t silence warnings or switch off tests: fix the cause. If a rule is wrong, change the rule."/>
+    </module>
+    <module name="TodoComment">
+      <property name="format" value="\b(TODO|FIXME)\b"/>
+      <message key="todo.match"
+          value="Do it now, or describe it in docs/open-questions-and-limitations.md."/>
     </module>
   </module>
 </module>

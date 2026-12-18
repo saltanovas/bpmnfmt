@@ -42,7 +42,7 @@ final class Routes {
         List<Point> route = route(source, shouldLeaveVertically, target);
         for (int i = 1; i < route.size(); i++) {
             for (Box other : others) {
-                if (crosses(route.get(i - 1), route.get(i), other)) {
+                if (isCrossing(route.get(i - 1), route.get(i), other)) {
                     return Optional.empty();
                 }
             }
@@ -76,7 +76,7 @@ final class Routes {
     }
 
     /** Whether an axis-parallel segment passes through the inside of a box. */
-    static boolean crosses(Point from, Point to, Box box) {
+    static boolean isCrossing(Point from, Point to, Box box) {
         double left = Math.min(from.x(), to.x());
         double right = Math.max(from.x(), to.x());
         double top = Math.min(from.y(), to.y());

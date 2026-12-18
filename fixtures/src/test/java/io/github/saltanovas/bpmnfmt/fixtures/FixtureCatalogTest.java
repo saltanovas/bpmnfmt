@@ -123,7 +123,8 @@ class FixtureCatalogTest {
 
         assertThat(expected).isNotEmpty();
         expected.forEach((scopeId, order) -> {
-            ModelElementInstance scope = model.getModelElementById(scopeId);
+            ModelElementInstance scope = Objects
+                .requireNonNull(model.getModelElementById(scopeId), scopeId);
             assertThat(scope).as(scopeId).isInstanceOfAny(Process.class, SubProcess.class);
             List<String> flowNodes = scope.getChildElementsByType(FlowNode.class)
                 .stream()

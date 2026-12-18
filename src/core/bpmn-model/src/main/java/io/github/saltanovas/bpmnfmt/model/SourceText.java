@@ -24,12 +24,12 @@ record SourceText(String text, boolean hasByteOrderMark) {
         if (bytes.length == 0) {
             throw new BpmnDocumentException("The document is empty");
         }
-        if (looksLikeUtf16Or32(bytes)) {
+        if (isLikelyUtf16Or32(bytes)) {
             throw new BpmnDocumentException(
                 "UTF-16 and UTF-32 documents are not supported; use UTF-8"
             );
         }
-        boolean hasBom = startsWithUtf8Bom(bytes);
+        boolean hasBom = hasUtf8Bom(bytes);
         int offset = hasBom ? UTF8_BOM.length : 0;
         String text;
         try {
@@ -62,7 +62,7 @@ record SourceText(String text, boolean hasByteOrderMark) {
         return result;
     }
 
-    private static boolean startsWithUtf8Bom(byte[] bytes) {
+    private static boolean hasUtf8Bom(byte[] bytes) {
         return bytes.length >= 3
                && bytes[0] == UTF8_BOM[0]
                && bytes[1] == UTF8_BOM[1]
@@ -70,7 +70,7 @@ record SourceText(String text, boolean hasByteOrderMark) {
     }
 
     /** UTF-16 and UTF-32 byte order marks, or a zero byte in the first two positions. */
-    private static boolean looksLikeUtf16Or32(byte[] bytes) {
+    private static boolean isLikelyUtf16Or32(byte[] bytes) {
         if (bytes.length >= 2) {
             int first = bytes[0] & 0xFF;
             int second = bytes[1] & 0xFF;

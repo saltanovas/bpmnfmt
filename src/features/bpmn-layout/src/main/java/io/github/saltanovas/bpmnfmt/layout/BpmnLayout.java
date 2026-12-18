@@ -125,8 +125,8 @@ public final class BpmnLayout {
                     box,
                     Objects.requireNonNull(size.get("width")),
                     Objects.requireNonNull(size.get("height")),
-                    touches(routes.values(), box.centerX(), box.y() + box.height()),
-                    touches(routes.values(), box.centerX(), box.y())
+                    hasRouteEndAt(routes.values(), box.centerX(), box.y() + box.height()),
+                    hasRouteEndAt(routes.values(), box.centerX(), box.y())
                 );
                 edits.setCoordinates(label, Map.of("x", corner.x(), "y", corner.y()));
             } else {
@@ -312,7 +312,7 @@ public final class BpmnLayout {
     }
 
     /** Whether a route starts or ends at this point. */
-    private static boolean touches(Collection<List<Point>> routes, double x, double y) {
+    private static boolean hasRouteEndAt(Collection<List<Point>> routes, double x, double y) {
         Point point = new Point(x, y);
         return routes.stream()
             .anyMatch(

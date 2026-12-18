@@ -61,6 +61,23 @@
     <extra-enforcer-rules.version>1.13.0</extra-enforcer-rules.version>
     <maven-assembly-plugin.version>3.8.0</maven-assembly-plugin.version>
     <maven-jar-plugin.version>3.5.1</maven-jar-plugin.version>
+
+    <!--
+      Error Prone's default checks always run, and failOnWarning makes their warnings fail the
+      build. These are extra checks that Error Prone leaves off by default.
+    -->
+    <!-- NullAway checks only @NullMarked code, with full JSpecify rules (generics, arrays), which
+         need JDK 22+ to compile. RequireExplicitNullMarking makes sure no package is forgotten. -->
+    <errorprone.nullness>-Xep:NullAway:ERROR -XepOpt:NullAway:OnlyNullMarked=true -XepOpt:NullAway:JSpecifyMode=true -XepOpt:NullAway:CheckOptionalEmptiness=true -Xep:RequireExplicitNullMarking:ERROR -Xep:RedundantNullCheck:ERROR</errorprone.nullness>
+    <!-- Fail loudly: specific exceptions that keep their cause. A switch over an enum lists every
+         constant, so that a new one doesn't compile until it is handled; any other switch needs a
+         default. -->
+    <errorprone.failures>-Xep:ThrowSpecificExceptions:ERROR -Xep:UnusedException:ERROR -Xep:CheckedExceptionNotThrown:ERROR -Xep:MissingDefault:ERROR -Xep:UnnecessaryDefaultInEnumSwitch:ERROR</errorprone.failures>
+    <!-- The same result on every computer, and nothing loaded from untrusted input. -->
+    <errorprone.portability>-Xep:DefaultLocale:ERROR -Xep:IterablePathParameter:ERROR -Xep:BanSerializableRead:ERROR -Xep:BanClassLoader:ERROR</errorprone.portability>
+    <!-- No hidden global state. UnnecessarilyFullyQualified also keeps import-control.xml honest:
+         a class used by its full name has no import to check. -->
+    <errorprone.design>-Xep:NonFinalStaticField:ERROR -Xep:FieldCanBeFinal:ERROR -Xep:MethodCanBeStatic:ERROR -Xep:PrivateConstructorForUtilityClass:ERROR -Xep:SystemExitOutsideMain:ERROR -Xep:UnnecessarilyFullyQualified:ERROR</errorprone.design>
   </properties>
 
   <dependencyManagement>
@@ -167,9 +184,11 @@
               <arg>-Xlint:all,-processing,-classfile</arg>
               <arg>-XDcompilePolicy=simple</arg>
               <arg>--should-stop=ifError=FLOW</arg>
-              <!-- NullAway checks only code in @NullMarked packages, with full JSpecify rules
-                   (generics, arrays), which need JDK 22+ to compile. -->
-              <arg>-Xplugin:ErrorProne -XepDisableWarningsInGeneratedCode -Xep:NullAway:ERROR -XepOpt:NullAway:OnlyNullMarked=true -XepOpt:NullAway:JSpecifyMode=true</arg>
+              <!--
+                One argument, because javac takes a plugin's options as one; it can't contain line
+                breaks, so the checks are listed in errorprone.* properties above.
+              -->
+              <arg>-Xplugin:ErrorProne ${errorprone.nullness} ${errorprone.failures} ${errorprone.portability} ${errorprone.design}</arg>
             </compilerArgs>
             <annotationProcessorPaths>
               <path>
@@ -260,8 +279,10 @@
           </dependency>
         </dependencies>
         <configuration>
-          <!-- Naming and hygiene rules only; layout is the formatter's job. -->
+          <!-- Layout is the formatter's job. -->
           <configLocation>${bpmnfmt.config}/checkstyle.xml</configLocation>
+          <!-- Where checkstyle.xml finds import-control.xml. -->
+          <propertyExpansion>config_loc=${bpmnfmt.config}</propertyExpansion>
           <failOnViolation>true</failOnViolation>
           <consoleOutput>true</consoleOutput>
           <includeTestSourceDirectory>true</includeTestSourceDirectory>

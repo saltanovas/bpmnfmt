@@ -187,7 +187,7 @@ final class Detours {
                 continue;
             }
             for (int i = 1; i < route.size(); i++) {
-                if (Routes.crosses(route.get(i - 1), route.get(i), box)) {
+                if (Routes.isCrossing(route.get(i - 1), route.get(i), box)) {
                     return false;
                 }
             }

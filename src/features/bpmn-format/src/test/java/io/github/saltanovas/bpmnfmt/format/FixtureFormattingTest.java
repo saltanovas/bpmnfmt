@@ -15,6 +15,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.operaton.bpm.model.bpmn.instance.BaseElement;
 
 /** Formats every valid fixture and checks the invariants that hold for all of them. */
 class FixtureFormattingTest {
@@ -128,9 +129,7 @@ class FixtureFormattingTest {
         return new BpmnFormatter(FormatOptions.defaults()).format(document);
     }
 
-    private static List<String> ids(
-        List<? extends org.operaton.bpm.model.bpmn.instance.BaseElement> elements
-    ) {
+    private static List<String> ids(List<? extends BaseElement> elements) {
         return elements.stream().map(element -> element.getId()).toList();
     }
 
