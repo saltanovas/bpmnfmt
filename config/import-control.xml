@@ -76,4 +76,11 @@
     <allow pkg="io.github.saltanovas.bpmnfmt.model"/>
     <allow pkg="com.diffplug.spotless"/>
   </subpackage>
+
+  <!-- Build only: Error Prone checks for this project's own code. -->
+  <subpackage name="checks">
+    <allow pkg="com.google.errorprone"/>
+    <allow pkg="com.sun.source.tree"/>
+    <allow pkg="javax.lang.model"/>
+  </subpackage>
 </import-control>

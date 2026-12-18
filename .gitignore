@@ -1,5 +1,5 @@
 target/
 node_modules/
 .DS_Store
-build/
+/examples/*/build/
 .gradle/

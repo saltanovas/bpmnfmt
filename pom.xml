@@ -13,6 +13,8 @@
   <description>Formatting, layout, linting and diff tooling for BPMN 2.0 files.</description>
 
   <modules>
+    <!-- First, because compiling every other module uses it. -->
+    <module>src/build/error-prone-checks</module>
     <module>fixtures</module>
     <module>src/core/bpmn-model</module>
     <module>src/core/bpmn-graph</module>
@@ -70,8 +72,8 @@
          need JDK 22+ to compile. RequireExplicitNullMarking makes sure no package is forgotten. -->
     <errorprone.nullness>-Xep:NullAway:ERROR -XepOpt:NullAway:OnlyNullMarked=true -XepOpt:NullAway:JSpecifyMode=true -XepOpt:NullAway:CheckOptionalEmptiness=true -Xep:RequireExplicitNullMarking:ERROR -Xep:RedundantNullCheck:ERROR</errorprone.nullness>
     <!-- Fail loudly: specific exceptions that keep their cause. A switch statement needs
-         a default, or every constant of its enum; one that lists them all has no default, so that a
-         new constant doesn't compile until it is handled. -->
+         a default, or every constant of its enum. Over an enum of 10 constants or fewer, our own
+         check (src/build/error-prone-checks) accepts only the second. -->
     <errorprone.failures>-Xep:ThrowSpecificExceptions:ERROR -Xep:UnusedException:ERROR -Xep:CheckedExceptionNotThrown:ERROR -Xep:MissingDefault:ERROR -Xep:UnnecessaryDefaultInEnumSwitch:ERROR</errorprone.failures>
     <!-- The same result on every computer, and nothing loaded from untrusted input. -->
     <errorprone.portability>-Xep:DefaultLocale:ERROR -Xep:IterablePathParameter:ERROR -Xep:BanSerializableRead:ERROR -Xep:BanClassLoader:ERROR</errorprone.portability>
@@ -200,6 +202,12 @@
                 <groupId>com.uber.nullaway</groupId>
                 <artifactId>nullaway</artifactId>
                 <version>${nullaway.version}</version>
+              </path>
+              <!-- Our own checks. They are errors by default, so they need no -Xep option. -->
+              <path>
+                <groupId>io.github.saltanovas.bpmnfmt</groupId>
+                <artifactId>bpmnfmt-error-prone-checks</artifactId>
+                <version>${project.version}</version>
               </path>
             </annotationProcessorPaths>
           </configuration>

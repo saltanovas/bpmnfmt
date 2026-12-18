@@ -11,6 +11,7 @@
 - `src/core/`: building blocks the features share (`bpmn-model`, `bpmn-graph`).
 - `src/features/`: what users run or depend on (`bpmn-format`, `bpmn-layout`, `bpmn-config`, `bpmn-cli`, later lint).
 - `src/integrations/`: editor and build-tool integrations (`bpmn-spotless`, later VS Code and Camunda Modeler).
+- `src/build/`: checks for our own code that run while it compiles (`error-prone-checks`). Users never get them.
 - `examples/`: standalone projects that use bpmnfmt the way users would (`examples/build-tools`, for Maven and Gradle). They are not part of the main build; CI runs them.
 - At the root: the build (`pom.xml`, `mvnw`), docs, shared tool configuration in `config/`, and example BPMN files for tests in `fixtures/`.
 
@@ -19,7 +20,7 @@
 | To do this | Run |
 |---|---|
 | Build, run all checks and tests | `./mvnw verify` |
-| Build and test one module only | `./mvnw -pl fixtures verify` |
+| Build and test one module only | `./mvnw -pl src/build/error-prone-checks,fixtures verify` (the first one is needed to compile any other) |
 | Fix code formatting | `./mvnw spotless:apply` |
 
 ## Code style
@@ -40,10 +41,12 @@ public record ControlFlowEdge(
 }
 ```
 
-- Indent with four spaces, and lines are at most 100 characters.
+- Indent with four spaces, and lines are at most 120 characters.
 - If a list of arguments or parameters doesn't fit on one line, put each one on its own line, with the closing `)` on a line of its own.
 - The same goes for conditions: if `a && b && c` doesn't fit, each condition goes on its own line, starting with `&&` or `||`. In an `if` or `while`, the conditions then start on the line after `if (`, and `) {` gets a line of its own.
 - No blank line right after `{` or right before `}`.
+
+After changing that file, run `./mvnw clean spotless:apply`. Without `clean`, Spotless skips files it has already checked with the old settings.
 
 To get the same formatting while you type, import that file into Eclipse, or into IntelliJ with the "Eclipse Code Formatter" plugin.
 
@@ -55,7 +58,7 @@ To get the same formatting while you type, import that file into Eclipse, or int
   - **Safety.** Operaton never writes a file, and every XML reader is created with DTDs and external entities turned off.
   - **Failing loudly.** No catching `Exception` or `RuntimeException`, and no silently ignored exceptions.
   - **No silencing.** `@SuppressWarnings`, `@NullUnmarked`, `@Disabled` and `TODO` comments are refused. Fix the cause. If a rule itself is wrong, change the rule.
-- **Error Prone** catches common Java bugs. Its warnings fail the build too. We also turn on some checks it leaves off by default; they're listed, with reasons, as `errorprone.*` in the root `pom.xml`. One to know: a `switch` over an enum must either list every constant or have a `default`. Prefer listing them all without a `default`, because then a new constant doesn't compile until it's handled. The build doesn't insist on that.
+- **Error Prone** catches common Java bugs. Its warnings fail the build too. We also turn on some checks it leaves off by default; they're listed, with reasons, as `errorprone.*` in the root `pom.xml`. One check is our own: a `switch` over an enum with 10 constants or fewer must list them all and can't have a `default`, so a new constant doesn't compile until it's handled. Over a bigger enum, a `default` is fine.
 - **NullAway** catches possible null pointer errors. Every package needs `@NullMarked` in its `package-info.java`, and the build fails without it.
 
 These checks apply to main and test code in every module, except `import-control.xml`, which covers main code only. Modules get them from the root `pom.xml`, so a new module needs no setup.
