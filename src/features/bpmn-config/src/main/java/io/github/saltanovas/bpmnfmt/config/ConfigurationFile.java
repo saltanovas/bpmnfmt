@@ -50,12 +50,12 @@ public final class ConfigurationFile {
     private ConfigurationFile() {}
 
     /** The configuration that applies to a document: from the nearest file, or the defaults. */
-    public static Configuration forDocument(Path document) {
-        return find(document).map(ConfigurationFile::read).orElseGet(Configuration::defaults);
+    public static Configuration readConfigurationFor(Path document) {
+        return findNearestTo(document).map(ConfigurationFile::readConfiguration).orElseGet(Configuration::buildDefault);
     }
 
     /** The nearest configuration file for a document, if there is one inside its repository. */
-    public static Optional<Path> find(Path document) {
+    public static Optional<Path> findNearestTo(Path document) {
         Path directory = document.toAbsolutePath().normalize().getParent();
         while (directory != null) {
             Path candidate = directory.resolve(NAME);
@@ -71,7 +71,7 @@ public final class ConfigurationFile {
     }
 
     /** Reads a configuration file. */
-    public static Configuration read(Path file) {
+    public static Configuration readConfiguration(Path file) {
         String yaml;
         try {
             yaml = Files.readString(file);
@@ -86,7 +86,7 @@ public final class ConfigurationFile {
             content = MAPPER.readValue(yaml, Content.class);
         } catch (JacksonException e) {
             TokenStreamLocation location = e.getLocation();
-            throw new ConfigurationException(file, location == null ? -1 : location.getLineNr(), reason(e), e);
+            throw new ConfigurationException(file, location == null ? -1 : location.getLineNr(), buildReason(e), e);
         }
         if (content.version == null) {
             throw new ConfigurationException(file, -1, "\"version: " + VERSION + "\" is missing", null);
@@ -99,10 +99,10 @@ public final class ConfigurationFile {
                 null
             );
         }
-        return new Configuration(format(file, content.format), layout(file, content.layout));
+        return new Configuration(readFormatOptions(file, content.format), readLayoutOptions(file, content.layout));
     }
 
-    private static FormatOptions format(Path file, @Nullable FormatSection section) {
+    private static FormatOptions readFormatOptions(Path file, @Nullable FormatSection section) {
         FormatOptions defaults = FormatOptions.defaults();
         if (section == null || section.indentation == null) {
             return defaults;
@@ -119,7 +119,7 @@ public final class ConfigurationFile {
         return new FormatOptions(indentation);
     }
 
-    private static LayoutOptions layout(Path file, @Nullable LayoutSection section) {
+    private static LayoutOptions readLayoutOptions(Path file, @Nullable LayoutSection section) {
         LayoutOptions defaults = LayoutOptions.defaults();
         if (section == null) {
             return defaults;
@@ -131,28 +131,52 @@ public final class ConfigurationFile {
         SizeSection grid = section.grid == null ? new SizeSection() : section.grid;
         PaddingSection subprocess = section.subprocess == null ? new PaddingSection() : section.subprocess;
         return new LayoutOptions(
-            spacing(file, "layout.spacing.horizontal", spacing.horizontal, defaults.horizontalSpacing()),
-            spacing(file, "layout.spacing.vertical", spacing.vertical, defaults.verticalSpacing()),
-            size(file, "layout.activity.width", activity.width, defaults.activityWidth()),
-            size(file, "layout.activity.height", activity.height, defaults.activityHeight()),
-            size(file, "layout.gateway.size", gateway.size, defaults.gatewaySize()),
-            size(file, "layout.event.size", event.size, defaults.eventSize()),
-            inRange(file, "layout.grid.size", grid.size, defaults.gridSize(), 1, LayoutOptions.MAX_GRID),
-            spacing(file, "layout.subprocess.padding", subprocess.padding, defaults.subprocessPadding())
+            getValidSpacingOrDefault(
+                file,
+                "layout.spacing.horizontal",
+                spacing.horizontal,
+                defaults.horizontalSpacing()
+            ),
+            getValidSpacingOrDefault(file, "layout.spacing.vertical", spacing.vertical, defaults.verticalSpacing()),
+            getValidSizeOrDefault(file, "layout.activity.width", activity.width, defaults.activityWidth()),
+            getValidSizeOrDefault(file, "layout.activity.height", activity.height, defaults.activityHeight()),
+            getValidSizeOrDefault(file, "layout.gateway.size", gateway.size, defaults.gatewaySize()),
+            getValidSizeOrDefault(file, "layout.event.size", event.size, defaults.eventSize()),
+            getValidNumberOrDefault(
+                file,
+                "layout.grid.size",
+                grid.size,
+                defaults.gridSize(),
+                1,
+                LayoutOptions.MAX_GRID
+            ),
+            getValidSpacingOrDefault(
+                file,
+                "layout.subprocess.padding",
+                subprocess.padding,
+                defaults.subprocessPadding()
+            )
         );
     }
 
-    private static int spacing(Path file, String key, @Nullable Integer value, int otherwise) {
-        return inRange(file, key, value, otherwise, 0, LayoutOptions.MAX_SPACING);
+    private static int getValidSpacingOrDefault(Path file, String key, @Nullable Integer value, int defaultValue) {
+        return getValidNumberOrDefault(file, key, value, defaultValue, 0, LayoutOptions.MAX_SPACING);
     }
 
-    private static int size(Path file, String key, @Nullable Integer value, int otherwise) {
-        return inRange(file, key, value, otherwise, 1, LayoutOptions.MAX_SIZE);
+    private static int getValidSizeOrDefault(Path file, String key, @Nullable Integer value, int defaultValue) {
+        return getValidNumberOrDefault(file, key, value, defaultValue, 1, LayoutOptions.MAX_SIZE);
     }
 
-    private static int inRange(Path file, String key, @Nullable Integer value, int otherwise, int min, int max) {
+    private static int getValidNumberOrDefault(
+        Path file,
+        String key,
+        @Nullable Integer value,
+        int defaultValue,
+        int min,
+        int max
+    ) {
         if (value == null) {
-            return otherwise;
+            return defaultValue;
         }
         if (value < min || value > max) {
             throw new ConfigurationException(
@@ -166,7 +190,7 @@ public final class ConfigurationFile {
     }
 
     /** Jackson's messages name Java types; these name the keys as the user wrote them. */
-    private static String reason(JacksonException e) {
+    private static String buildReason(JacksonException e) {
         String key = e.getPath()
             .stream()
             .map(JacksonException.Reference::getPropertyName)

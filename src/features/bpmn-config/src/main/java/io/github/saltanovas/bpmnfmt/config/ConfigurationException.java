@@ -21,17 +21,17 @@ public final class ConfigurationException extends RuntimeException {
     }
 
     /** The configuration file. */
-    public Path file() {
+    public Path getFile() {
         return file;
     }
 
     /** What is wrong, without the file and position. */
-    public String reason() {
+    public String getReason() {
         return reason;
     }
 
     /** The 1-based line of the problem, if known. */
-    public OptionalInt line() {
+    public OptionalInt getLine() {
         return line > 0 ? OptionalInt.of(line) : OptionalInt.empty();
     }
 }

@@ -214,8 +214,8 @@ final class Run {
 
     /** The configuration that applies to a document, or {@code null} if it is broken. */
     private @Nullable Configuration discovered(Path document) {
-        Optional<Path> file = ConfigurationFile.find(document);
-        return file.isPresent() ? configuration(file.get()) : Configuration.defaults();
+        Optional<Path> file = ConfigurationFile.findNearestTo(document);
+        return file.isPresent() ? configuration(file.get()) : Configuration.buildDefault();
     }
 
     /** Reads a configuration file once; reports a broken one once and returns {@code null}. */
@@ -230,13 +230,13 @@ final class Run {
             return known;
         }
         try {
-            Configuration read = ConfigurationFile.read(file);
+            Configuration read = ConfigurationFile.readConfiguration(file);
             configurations.put(key, read);
             return read;
         } catch (ConfigurationException e) {
             brokenConfigurations.add(key);
             hasFailed = true;
-            reporter.error(e.file().toString(), e.line(), OptionalInt.empty(), e.reason());
+            reporter.error(e.getFile().toString(), e.getLine(), OptionalInt.empty(), e.getReason());
             return null;
         } catch (UncheckedIOException e) {
             brokenConfigurations.add(key);

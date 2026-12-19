@@ -11,7 +11,7 @@ import io.github.saltanovas.bpmnfmt.layout.LayoutOptions;
  */
 public record Configuration(FormatOptions format, LayoutOptions layout) {
     /** The settings used when there is no configuration file. */
-    public static Configuration defaults() {
+    public static Configuration buildDefault() {
         return new Configuration(FormatOptions.defaults(), LayoutOptions.defaults());
     }
 }
