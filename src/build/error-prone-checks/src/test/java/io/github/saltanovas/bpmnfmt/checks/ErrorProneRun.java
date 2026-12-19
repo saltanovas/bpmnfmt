@@ -21,15 +21,14 @@ final class ErrorProneRun {
      *
      * @param options
      *            more Error Prone options, such as the check's settings
-     * @param className
-     *            the class that {@code source} declares
+     * @param source
+     *            a class that isn't public, so that its name doesn't have to match a file name
      * @param classes
      *            the folder for the class files
      */
     static List<String> errors(
         Class<? extends BugChecker> check,
         List<String> options,
-        String className,
         String source,
         Path classes
     ) {
@@ -52,7 +51,7 @@ final class ErrorProneRun {
                     + String.join(" ", options)
             ),
             null,
-            List.of(new Source(className, source))
+            List.of(new Source(source))
         ).call();
         return diagnostics.getDiagnostics().stream().map(diagnostic -> diagnostic.getMessage(Locale.ROOT)).toList();
     }
@@ -60,8 +59,8 @@ final class ErrorProneRun {
     private static final class Source extends SimpleJavaFileObject {
         private final String text;
 
-        Source(String className, String text) {
-            super(URI.create("string:///" + className + Kind.SOURCE.extension), Kind.SOURCE);
+        Source(String text) {
+            super(URI.create("string:///source" + Kind.SOURCE.extension), Kind.SOURCE);
             this.text = text;
         }
 

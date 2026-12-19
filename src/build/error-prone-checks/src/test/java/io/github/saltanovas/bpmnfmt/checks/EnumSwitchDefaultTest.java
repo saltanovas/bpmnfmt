@@ -53,7 +53,6 @@ class EnumSwitchDefaultTest {
         return ErrorProneRun.errors(
             EnumSwitchDefault.class,
             List.of("-XepOpt:" + EnumSwitchDefault.MAX_CONSTANTS + "=" + MAX_CONSTANTS),
-            "Example",
             "class Example { enum Value { " + names + " } void example(Value value) { " + statement + " } }",
             classes
         );

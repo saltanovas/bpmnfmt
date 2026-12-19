@@ -13,7 +13,6 @@ class SettingTest {
         List<String> errors = ErrorProneRun.errors(
             ConditionPerLine.class,
             List.of(),
-            "Example",
             "class Example { boolean is(boolean a, boolean b) { return a && b; } }",
             classes
         );

@@ -51,7 +51,6 @@ class ConditionPerLineTest {
         return ErrorProneRun.errors(
             ConditionPerLine.class,
             List.of("-XepOpt:" + ConditionPerLine.MAX_ON_ONE_LINE + "=" + max),
-            "Example",
             "class Example { boolean is(boolean a, boolean b, boolean c, boolean d) { return " + condition + "; } }",
             classes
         );
