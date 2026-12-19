@@ -10,7 +10,7 @@ Decisions that are settled live elsewhere: in [ARCHITECTURE.md](../ARCHITECTURE.
 
 ## To do
 
-Both change the process file itself, not only how it looks. So far bpmnfmt only moves things, so each needs a decision record before it is built. Neither has an iteration yet. The complete formatting pipeline in Iteration 11 is a natural place, because both have to run before layout and XML formatting.
+The first two change the process file itself, not only how it looks. So far bpmnfmt only moves things, so each needs a decision record before it is built. None of the three has an iteration yet. For the first two, the complete formatting pipeline in Iteration 11 is a natural place, because both have to run before layout and XML formatting.
 
 ### Add a closing gateway where branches meet
 
@@ -32,6 +32,15 @@ Give elements ids made from their type and name, such as `UserTask_CheckOrder` i
 - To decide: whether it is a setting that is off by default, as that risk suggests; what to do with elements without a name, with two elements of the same type and name, and with names that have characters an id can't have; and whether process ids, which start processes, are left alone.
 
 *Agreed 18 December 2026.*
+
+### A VS Code extension that runs NullAway while you type
+
+A separate project, not part of bpmnfmt. Today VS Code shows null warnings from Eclipse's checker, which doesn't always agree with the NullAway check in our build:
+
+- It says nothing about a method that [no-npe](https://github.com/vegardit/no-npe) doesn't list.
+- It warns about some correct code, such as `map.get(key)` after `containsKey(key)`, or calling `element.name()` again after checking it for null.
+
+We found no existing extension that runs NullAway or Error Prone. A quick test looked promising: a compiler kept running in the background checked one unsaved file with NullAway in about 0.3 seconds. The extension would check the open file after a pause in typing and recheck the module on save. Start with NullAway and Maven only. The harder parts are reading library paths and NullAway options from Maven, and staying correct when several files change at once. Once it works, remove the `editor-null-annotations` profile and the Eclipse settings.
 
 ## Open questions
 

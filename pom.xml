@@ -52,6 +52,7 @@
     <!-- Build tooling. It runs on JDK 25; the code it builds runs on Java 17. -->
     <errorprone.version>2.53.0</errorprone.version>
     <nullaway.version>0.14.4</nullaway.version>
+    <no-npe.version>2.0.2</no-npe.version>
     <checkstyle.version>14.5.0</checkstyle.version>
     <maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
     <spotless.version>3.12.0</spotless.version>
@@ -359,4 +360,37 @@
       </plugin>
     </plugins>
   </build>
+
+  <profiles>
+    <!--
+      Only for null warnings in VS Code, whose Maven support sets m2e.version. A build on the command
+      line never uses it. The jars hold no code, only lists of what the JDK accepts and returns as null.
+    -->
+    <profile>
+      <id>editor-null-annotations</id>
+      <activation>
+        <property>
+          <name>m2e.version</name>
+        </property>
+      </activation>
+      <dependencies>
+        <!-- Ours comes first, because Eclipse reads only the first file it finds for a class.
+             With no-npe's file for java.lang.Record, every record in a @NullMarked package gets a
+             false warning about equals. -->
+        <dependency>
+          <groupId>io.github.saltanovas.bpmnfmt</groupId>
+          <artifactId>record-null-annotations</artifactId>
+          <version>${project.version}</version>
+          <scope>system</scope>
+          <systemPath>${maven.multiModuleProjectDirectory}/config/record-null-annotations.jar</systemPath>
+        </dependency>
+        <dependency>
+          <groupId>com.vegardit.no-npe</groupId>
+          <artifactId>no-npe-eea-java-17</artifactId>
+          <version>${no-npe.version}</version>
+          <scope>provided</scope>
+        </dependency>
+      </dependencies>
+    </profile>
+  </profiles>
 </project>

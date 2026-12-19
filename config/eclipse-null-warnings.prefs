@@ -1,0 +1,7 @@
+# Null warnings in VS Code (see "NullAway" in CONTRIBUTING.md). The build doesn't use this file.
+# Code without null annotations: say nothing, instead of warning about every call to it.
+org.eclipse.jdt.core.compiler.problem.nullUncheckedConversion=ignore
+org.eclipse.jdt.core.compiler.problem.annotatedTypeArgumentToUnannotated=ignore
+org.eclipse.jdt.core.compiler.problem.pessimisticNullAnalysisForFreeTypeVariables=ignore
+# Read what the JDK can return as null from the jars in the editor-null-annotations profile (pom.xml).
+org.eclipse.jdt.core.builder.annotationPath.allLocations=enabled
