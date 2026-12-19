@@ -40,6 +40,16 @@
       <property name="commentFormat" value=".+"/>
     </module>
 
+    <!-- What PMD calls PreserveStackTrace: the cause itself, not only its message. -->
+    <module name="MatchXpath">
+      <property name="id" value="KeepCause"/>
+      <property name="query"
+          value="//LITERAL_THROW/EXPR/LITERAL_NEW[ancestor::LITERAL_CATCH]
+              [not(ELIST/EXPR/IDENT/@text = ancestor::LITERAL_CATCH[1]/PARAMETER_DEF/IDENT/@text)]"/>
+      <message key="matchxpath.match"
+          value="Pass the caught exception to the new one as its cause, or its stack trace is lost."/>
+    </module>
+
     <!-- Names -->
     <module name="PackageName">
       <property name="format"
@@ -88,12 +98,12 @@
           value="Methods that return a boolean must start with is, has, can, should or must."/>
     </module>
 
-    <!-- Architecture: which package may use what. Main code only. -->
+    <!-- Parts of the JDK that main code may not use. -->
     <module name="ImportControl">
       <property name="file" value="${config_loc}/import-control.xml"/>
       <property name="path" value="^.*[\\/]src[\\/]main[\\/].*$"/>
       <message key="import.control.disallowed"
-          value="This package may not use {0}. See config/import-control.xml."/>
+          value="Main code may not use {0}. See config/import-control.xml."/>
     </module>
 
     <!-- Operaton only reads (ADR 0001). -->

@@ -120,8 +120,9 @@ class ConfigurationFileTest {
         Files.createDirectories(repository.resolve(".git"));
 
         assertThat(ConfigurationFile.find(repository.resolve("process.bpmn"))).isEmpty();
-        assertThat(ConfigurationFile.forDocument(repository.resolve("process.bpmn")))
-            .isEqualTo(Configuration.defaults());
+        assertThat(ConfigurationFile.forDocument(repository.resolve("process.bpmn"))).isEqualTo(
+            Configuration.defaults()
+        );
     }
 
     private static Path write(Path directory, String yaml) throws IOException {

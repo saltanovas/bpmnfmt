@@ -76,6 +76,9 @@ final class Routes {
         double right = Math.max(from.x(), to.x());
         double top = Math.min(from.y(), to.y());
         double bottom = Math.max(from.y(), to.y());
-        return left < box.x() + box.width() && right > box.x() && top < box.y() + box.height() && bottom > box.y();
+        return left < box.x() + box.width()
+               && right > box.x()
+               && top < box.y() + box.height()
+               && bottom > box.y();
     }
 }

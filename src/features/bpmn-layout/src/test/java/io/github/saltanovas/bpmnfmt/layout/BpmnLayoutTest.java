@@ -132,19 +132,17 @@ class BpmnLayoutTest {
     void refusesADocumentWithoutADiagram() {
         String withoutDiagram = LINEAR.replaceAll("(?s)<bpmndi:BPMNDiagram.*</bpmndi:BPMNDiagram>", "");
 
-        assertThatThrownBy(() -> layout(withoutDiagram, LayoutOptions.defaults()))
-            .isInstanceOf(BpmnLayoutException.class)
-            .hasMessage("The document has no diagram to lay out");
+        assertThatThrownBy(() -> layout(withoutDiagram, LayoutOptions.defaults())).isInstanceOf(
+            BpmnLayoutException.class
+        ).hasMessage("The document has no diagram to lay out");
     }
 
     @Test
     void refusesATextAnnotation() {
-        String annotated = LINEAR
-            .replace(
-                "  </bpmn:process>",
-                "  <bpmn:textAnnotation id=\"Note\"><bpmn:text>Hi</bpmn:text></bpmn:textAnnotation>\n"
-                    + "  </bpmn:process>"
-            )
+        String annotated = LINEAR.replace(
+            "  </bpmn:process>",
+            "  <bpmn:textAnnotation id=\"Note\"><bpmn:text>Hi</bpmn:text></bpmn:textAnnotation>\n" + "  </bpmn:process>"
+        )
             .replace(
                 "    </bpmndi:BPMNPlane>",
                 "  <bpmndi:BPMNShape id=\"Note_di\" bpmnElement=\"Note\">"
@@ -158,9 +156,10 @@ class BpmnLayoutTest {
 
     @Test
     void refusesACollapsedSubprocess() throws IOException {
-        String collapsed = Files
-            .readString(Fixtures.ROOT.resolve("subprocesses/embedded-subprocesses/input.bpmn"), StandardCharsets.UTF_8)
-            .replace("bpmnElement=\"Sub\" isExpanded=\"true\"", "bpmnElement=\"Sub\"");
+        String collapsed = Files.readString(
+            Fixtures.ROOT.resolve("subprocesses/embedded-subprocesses/input.bpmn"),
+            StandardCharsets.UTF_8
+        ).replace("bpmnElement=\"Sub\" isExpanded=\"true\"", "bpmnElement=\"Sub\"");
 
         assertThatThrownBy(() -> layout(collapsed, LayoutOptions.defaults())).isInstanceOf(BpmnLayoutException.class)
             .hasMessageStartingWith("Laying out collapsed subprocesses isn't supported yet: ");
@@ -178,9 +177,10 @@ class BpmnLayoutTest {
             """
     )
     void refusesPoolsAndLanesItCannotLayOut(String from, String to, String message) throws IOException {
-        String changed = Files
-            .readString(Fixtures.ROOT.resolve("collaborations/lanes/input.bpmn"), StandardCharsets.UTF_8)
-            .replace(from, to);
+        String changed = Files.readString(
+            Fixtures.ROOT.resolve("collaborations/lanes/input.bpmn"),
+            StandardCharsets.UTF_8
+        ).replace(from, to);
 
         assertThatThrownBy(() -> layout(changed, LayoutOptions.defaults())).isInstanceOf(BpmnLayoutException.class)
             .hasMessage(message);
@@ -188,12 +188,12 @@ class BpmnLayoutTest {
 
     @Test
     void rejectsSettingsOutOfRange() {
-        assertThatThrownBy(() -> new LayoutOptions(-1, 40, 100, 80, 50, 36, 10, 30))
-            .isInstanceOf(IllegalArgumentException.class)
-            .hasMessage("horizontalSpacing must be between 0 and 1000, was -1");
-        assertThatThrownBy(() -> new LayoutOptions(50, 40, 100, 80, 0, 36, 10, 30))
-            .isInstanceOf(IllegalArgumentException.class)
-            .hasMessage("gatewaySize must be between 1 and 1000, was 0");
+        assertThatThrownBy(() -> new LayoutOptions(-1, 40, 100, 80, 50, 36, 10, 30)).isInstanceOf(
+            IllegalArgumentException.class
+        ).hasMessage("horizontalSpacing must be between 0 and 1000, was -1");
+        assertThatThrownBy(() -> new LayoutOptions(50, 40, 100, 80, 0, 36, 10, 30)).isInstanceOf(
+            IllegalArgumentException.class
+        ).hasMessage("gatewaySize must be between 1 and 1000, was 0");
     }
 
     private static BpmnDocument layout(String xml, LayoutOptions options) {

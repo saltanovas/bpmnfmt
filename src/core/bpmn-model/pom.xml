@@ -19,10 +19,12 @@
     <dependency>
       <groupId>org.operaton.bpm.model</groupId>
       <artifactId>operaton-bpmn-model</artifactId>
+      <scope>compile</scope>
     </dependency>
     <dependency>
       <groupId>com.fasterxml.woodstox</groupId>
       <artifactId>woodstox-core</artifactId>
+      <scope>compile</scope>
     </dependency>
     <dependency>
       <groupId>org.jspecify</groupId>

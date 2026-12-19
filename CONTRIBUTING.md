@@ -43,7 +43,8 @@ public record ControlFlowEdge(
 
 - Indent with four spaces, and lines are at most 120 characters.
 - If a list of arguments or parameters doesn't fit on one line, put each one on its own line, with the closing `)` on a line of its own.
-- The same goes for conditions: if `a && b && c` doesn't fit, each condition goes on its own line, starting with `&&` or `||`. In an `if` or `while`, the conditions then start on the line after `if (`, and `) {` gets a line of its own.
+- The same goes for conditions: if there are three or more, or they don't fit, each condition goes on its own line, starting with `&&` or `||`. In an `if` or `while`, the conditions then start on the line after `if (`, and `) {` gets a line of its own.
+- The formatter never joins lines that you split. If a call is wrapped in an odd place, put it on one line and run `spotless:apply` again.
 - No blank line right after `{` or right before `}`.
 
 After changing that file, run `./mvnw clean spotless:apply`. Without `clean`, Spotless skips files it has already checked with the old settings.
@@ -54,12 +55,14 @@ To get the same formatting while you type, import that file into Eclipse, or int
 
 - **Checkstyle** ([`config/checkstyle.xml`](config/checkstyle.xml)) checks things a formatter can't fix:
   - **Names.** Boolean variables, parameters, fields and record components, and methods that return a boolean, must start with `is`, `has`, `can`, `should` or `must`, as in `isChanged` or `hasByteOrderMark`. Constants and overriding methods are exempt. Packages are named after what they do, not `utils` or `helpers`.
-  - **Which package may use what** ([`config/import-control.xml`](config/import-control.xml)). Operaton stays in `model` and `graph`, features don't use each other, and nothing uses the network or runs scripts. A new package or library has to be added there before main code can use it.
+  - **Parts of the JDK main code may not use** ([`config/import-control.xml`](config/import-control.xml)): the network, scripts and `java.io.File`.
   - **Safety.** Operaton never writes a file, and every XML reader is created with DTDs and external entities turned off.
-  - **Failing loudly.** No catching `Exception` or `RuntimeException`, and no silently ignored exceptions.
+  - **Failing loudly.** No catching `Exception` or `RuntimeException`, and no silently ignored exceptions, and an exception thrown from a `catch` block gets the caught one as its cause.
   - **No silencing.** `@SuppressWarnings`, `@NullUnmarked`, `@Disabled` and `TODO` comments are refused. Fix the cause. If a rule itself is wrong, change the rule.
-- **Error Prone** catches common Java bugs. Its warnings fail the build too. We also turn on some checks it leaves off by default; they're listed, with reasons, as `errorprone.*` in the root `pom.xml`. One check is our own: a `switch` over an enum with 10 constants or fewer must list them all and can't have a `default`, so a new constant doesn't compile until it's handled. Over a bigger enum, a `default` is fine.
+- **Error Prone** catches common Java bugs. Its warnings fail the build too. We also turn on some checks it leaves off by default; they're listed, with reasons, as `errorprone.*` in the root `pom.xml`. Two checks are our own (`src/build/error-prone-checks`). Three or more conditions joined by `&&` or `||` go on a line each. And a `switch` over an enum with 10 constants or fewer must list them all and can't have a `default`, so a new constant doesn't compile until it's handled. Over a bigger enum, a `default` is fine.
 - **NullAway** catches possible null pointer errors. Every package needs `@NullMarked` in its `package-info.java`, and the build fails without it.
+
+**What a module may use** is decided by its own `pom.xml`. What isn't listed there doesn't compile in main code, even if another module brings it along. To use another module or library, add it with `<scope>compile</scope>`. For a new library, also add it to `<dependencyManagement>` in the root `pom.xml` with `<scope>runtime</scope>`. Tests may use everything that's on the classpath.
 
 These checks apply to main and test code in every module, except `import-control.xml`, which covers main code only. Modules get them from the root `pom.xml`, so a new module needs no setup.
 

@@ -133,8 +133,11 @@ public final class BpmnLayout {
             SourceSpan label = edge.labelBounds();
             if (label != null) {
                 Map<String, Double> size = TextEdits.coordinates(text, label);
-                Point corner = Labels
-                    .flow(route, Objects.requireNonNull(size.get("width")), Objects.requireNonNull(size.get("height")));
+                Point corner = Labels.flow(
+                    route,
+                    Objects.requireNonNull(size.get("width")),
+                    Objects.requireNonNull(size.get("height"))
+                );
                 edits.setCoordinates(label, Map.of("x", corner.x(), "y", corner.y()));
             }
         });
@@ -149,8 +152,9 @@ public final class BpmnLayout {
             throw BpmnLayoutException.unsupported("The document has no diagram to lay out");
         }
         if (source.diagrams().size() > 1) {
-            throw BpmnLayoutException
-                .unsupported("Laying out a document with more than one diagram isn't supported yet");
+            throw BpmnLayoutException.unsupported(
+                "Laying out a document with more than one diagram isn't supported yet"
+            );
         }
         List<Scope> processes = document.scopes().stream().filter(scope -> scope.parentId() == null).toList();
         List<Collaboration.Pool> pools = document.collaboration().pools();
@@ -185,8 +189,9 @@ public final class BpmnLayout {
                 }
                 for (Collaboration.Lane lane : document.lanes(process.id())) {
                     if (!lane.lanes().isEmpty()) {
-                        throw BpmnLayoutException
-                            .unsupported("Laying out lanes inside lanes isn't supported yet: lane " + lane.id());
+                        throw BpmnLayoutException.unsupported(
+                            "Laying out lanes inside lanes isn't supported yet: lane " + lane.id()
+                        );
                     }
                 }
             }
@@ -218,8 +223,9 @@ public final class BpmnLayout {
             }
             if (shape.isVertical()) {
                 throw BpmnLayoutException.unsupported(
-                    "Laying out pools and lanes drawn top to bottom isn't supported yet: "
-                        + describe(document.summary(id))
+                    "Laying out pools and lanes drawn top to bottom isn't supported yet: " + describe(
+                        document.summary(id)
+                    )
                 );
             }
         });
@@ -299,26 +305,33 @@ public final class BpmnLayout {
         try {
             result = original.withText(text);
         } catch (BpmnDocumentException e) {
-            throw BpmnLayoutException
-                .failedCheck("Layout was refused because the result is not valid BPMN: " + e.getMessage(), e);
+            throw BpmnLayoutException.failedCheck(
+                "Layout was refused because the result is not valid BPMN: " + e.getMessage(),
+                e
+            );
         }
         if (
-            !withoutDiagrams(original.text(), source.diagrams())
-                .equals(withoutDiagrams(text, DiagramSource.read(text).diagrams()))
+            !withoutDiagrams(original.text(), source.diagrams()).equals(
+                withoutDiagrams(text, DiagramSource.read(text).diagrams())
+            )
         ) {
             throw BpmnLayoutException.failedCheck("Layout was refused because it changed more than the diagram", null);
         }
         DiagramGeometry geometry = result.geometry();
         boxes.forEach((id, box) -> {
             if (!geometry.box(id).orElseThrow().equals(box)) {
-                throw BpmnLayoutException
-                    .failedCheck("Layout was refused because the shape of " + id + " is wrong", null);
+                throw BpmnLayoutException.failedCheck(
+                    "Layout was refused because the shape of " + id + " is wrong",
+                    null
+                );
             }
         });
         routes.forEach((id, route) -> {
             if (!geometry.waypoints(id).equals(route)) {
-                throw BpmnLayoutException
-                    .failedCheck("Layout was refused because the edge of " + id + " is wrong", null);
+                throw BpmnLayoutException.failedCheck(
+                    "Layout was refused because the edge of " + id + " is wrong",
+                    null
+                );
             }
         });
         return result;
@@ -335,8 +348,9 @@ public final class BpmnLayout {
     }
 
     private static BpmnLayoutException unsupported(ElementSummary element) {
-        return BpmnLayoutException
-            .unsupported("Laying out " + plural(element.type()) + " isn't supported yet: " + describe(element));
+        return BpmnLayoutException.unsupported(
+            "Laying out " + plural(element.type()) + " isn't supported yet: " + describe(element)
+        );
     }
 
     /** "the user task "Review order" (Task_1)". */

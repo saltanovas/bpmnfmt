@@ -76,8 +76,8 @@ class BpmnDocumentRefusalTest {
         assertThat(refusal.column()).isPresent();
         assertThat(refusal.reason()).startsWith("The document is not well-formed XML");
         assertThat(refusal.getMessage()).isEqualTo(
-            "line " + refusal.line().orElseThrow() + ", column " + refusal.column().orElseThrow() + ": "
-                + refusal.reason()
+            "line " + refusal.line().orElseThrow() + ", column " + refusal.column().orElseThrow() + ": " + refusal
+                .reason()
         );
     }
 

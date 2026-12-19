@@ -19,22 +19,27 @@
     <dependency>
       <groupId>io.github.saltanovas.bpmnfmt</groupId>
       <artifactId>bpmn-config</artifactId>
+      <scope>compile</scope>
     </dependency>
     <dependency>
       <groupId>io.github.saltanovas.bpmnfmt</groupId>
       <artifactId>bpmn-format</artifactId>
+      <scope>compile</scope>
     </dependency>
     <dependency>
       <groupId>io.github.saltanovas.bpmnfmt</groupId>
       <artifactId>bpmn-layout</artifactId>
+      <scope>compile</scope>
     </dependency>
     <dependency>
       <groupId>io.github.saltanovas.bpmnfmt</groupId>
       <artifactId>bpmn-model</artifactId>
+      <scope>compile</scope>
     </dependency>
     <dependency>
       <groupId>info.picocli</groupId>
       <artifactId>picocli</artifactId>
+      <scope>compile</scope>
     </dependency>
     <dependency>
       <groupId>tools.jackson.core</groupId>

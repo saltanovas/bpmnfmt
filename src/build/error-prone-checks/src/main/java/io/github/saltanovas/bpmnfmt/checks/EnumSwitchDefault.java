@@ -61,13 +61,11 @@ public final class EnumSwitchDefault extends BugChecker
         for (CaseTree branch : cases) {
             // Also finds "case null, default".
             if (branch.getLabels().stream().anyMatch(DefaultCaseLabelTree.class::isInstance)) {
-                return buildDescription(branch)
-                    .setMessage(
-                        element.getSimpleName() + " has only " + constants
-                            + " constants: list them all instead of using default, "
-                            + "so that a new one doesn't compile until it is handled"
-                    )
-                    .build();
+                return buildDescription(branch).setMessage(
+                    element.getSimpleName() + " has only " + constants
+                        + " constants: list them all instead of using default, "
+                        + "so that a new one doesn't compile until it is handled"
+                ).build();
             }
         }
         return Description.NO_MATCH;

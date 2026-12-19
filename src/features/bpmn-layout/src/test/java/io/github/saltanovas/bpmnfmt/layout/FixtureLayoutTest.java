@@ -37,8 +37,10 @@ class FixtureLayoutTest {
         Map.entry("linear/disconnected-nodes", "isn't drawn in the diagram")
     );
 
-    private static final Pattern DIAGRAM = Pattern
-        .compile("<bpmndi:BPMNDiagram\\b.*?</bpmndi:BPMNDiagram>", Pattern.DOTALL);
+    private static final Pattern DIAGRAM = Pattern.compile(
+        "<bpmndi:BPMNDiagram\\b.*?</bpmndi:BPMNDiagram>",
+        Pattern.DOTALL
+    );
 
     private static final LayoutOptions OPTIONS = LayoutOptions.defaults();
 
@@ -60,9 +62,10 @@ class FixtureLayoutTest {
     void refusesWhatIsNotSupportedYet(String fixture) {
         BpmnDocument input = Fixtures.read(fixture);
 
-        assertThatThrownBy(() -> layout(input))
-            .isInstanceOfSatisfying(BpmnLayoutException.class, e -> assertThat(e.isUnsupported()).isTrue())
-            .hasMessageContaining(REFUSED.get(fixture));
+        assertThatThrownBy(() -> layout(input)).isInstanceOfSatisfying(
+            BpmnLayoutException.class,
+            e -> assertThat(e.isUnsupported()).isTrue()
+        ).hasMessageContaining(REFUSED.get(fixture));
     }
 
     @ParameterizedTest
@@ -81,8 +84,9 @@ class FixtureLayoutTest {
         BpmnDocument input = Fixtures.read(fixture);
         BpmnDocument output = layout(input).document();
 
-        assertThat(DIAGRAM.matcher(output.text()).replaceAll(""))
-            .isEqualTo(DIAGRAM.matcher(input.text()).replaceAll(""));
+        assertThat(DIAGRAM.matcher(output.text()).replaceAll("")).isEqualTo(
+            DIAGRAM.matcher(input.text()).replaceAll("")
+        );
     }
 
     @ParameterizedTest
@@ -183,12 +187,12 @@ class FixtureLayoutTest {
                 Point to = points.get(i);
                 assertThat(from.x() == to.x() || from.y() == to.y()).as(flow.id()).isTrue();
             }
-            assertThat(isOnBorder(points.get(0), geometry.box(flow.source()).orElseThrow()))
-                .as(flow.id() + " starts on " + flow.source())
-                .isTrue();
-            assertThat(isOnBorder(points.get(points.size() - 1), geometry.box(flow.target()).orElseThrow()))
-                .as(flow.id() + " ends on " + flow.target())
-                .isTrue();
+            assertThat(isOnBorder(points.get(0), geometry.box(flow.source()).orElseThrow())).as(
+                flow.id() + " starts on " + flow.source()
+            ).isTrue();
+            assertThat(isOnBorder(points.get(points.size() - 1), geometry.box(flow.target()).orElseThrow())).as(
+                flow.id() + " ends on " + flow.target()
+            ).isTrue();
         }
     }
 
@@ -228,12 +232,12 @@ class FixtureLayoutTest {
                 Point to = points.get(i);
                 assertThat(from.x() == to.x() || from.y() == to.y()).as(flow.id()).isTrue();
             }
-            assertThat(isOnBorder(points.get(0), geometry.box(flow.source()).orElseThrow()))
-                .as(flow.id() + " starts on " + flow.source())
-                .isTrue();
-            assertThat(isOnBorder(points.get(points.size() - 1), geometry.box(flow.target()).orElseThrow()))
-                .as(flow.id() + " ends on " + flow.target())
-                .isTrue();
+            assertThat(isOnBorder(points.get(0), geometry.box(flow.source()).orElseThrow())).as(
+                flow.id() + " starts on " + flow.source()
+            ).isTrue();
+            assertThat(isOnBorder(points.get(points.size() - 1), geometry.box(flow.target()).orElseThrow())).as(
+                flow.id() + " ends on " + flow.target()
+            ).isTrue();
         }
     }
 
@@ -316,8 +320,9 @@ class FixtureLayoutTest {
     @MethodSource("supported")
     void matchesTheExpectedLayout(String fixture) {
         if (Files.exists(Fixtures.ROOT.resolve(fixture).resolve("expected-layout.bpmn"))) {
-            assertThat(layout(Fixtures.read(fixture)).document().text())
-                .isEqualTo(Fixtures.read(fixture, "expected-layout.bpmn").text());
+            assertThat(layout(Fixtures.read(fixture)).document().text()).isEqualTo(
+                Fixtures.read(fixture, "expected-layout.bpmn").text()
+            );
         }
     }
 
@@ -355,7 +360,13 @@ class FixtureLayoutTest {
     /** Whether one of the two is a boundary event attached to the other. */
     private static boolean isAttachedTo(ControlFlowGraph graph, String one, String other) {
         return graph.outgoing(one).stream().anyMatch(edge -> !edge.isSequenceFlow() && edge.target().equals(other))
-               || graph.outgoing(other).stream().anyMatch(edge -> !edge.isSequenceFlow() && edge.target().equals(one));
+
+               || graph.outgoing(other)
+                   .stream()
+                   .anyMatch(
+                       edge -> !edge.isSequenceFlow()
+                               && edge.target().equals(one)
+                   );
     }
 
     @ParameterizedTest
@@ -378,13 +389,17 @@ class FixtureLayoutTest {
         if (from.x() == to.x()) {
             return box.x() < from.x()
                    && from.x() < box.x() + box.width()
-                   && Math.max(Math.min(from.y(), to.y()), box.y()) < Math
-                       .min(Math.max(from.y(), to.y()), box.y() + box.height());
+                   && Math.max(Math.min(from.y(), to.y()), box.y()) < Math.min(
+                       Math.max(from.y(), to.y()),
+                       box.y() + box.height()
+                   );
         }
         return box.y() < from.y()
                && from.y() < box.y() + box.height()
-               && Math.max(Math.min(from.x(), to.x()), box.x()) < Math
-                   .min(Math.max(from.x(), to.x()), box.x() + box.width());
+               && Math.max(Math.min(from.x(), to.x()), box.x()) < Math.min(
+                   Math.max(from.x(), to.x()),
+                   box.x() + box.width()
+               );
     }
 
     private static boolean hasOverlap(Box a, Box b) {
@@ -399,7 +414,9 @@ class FixtureLayoutTest {
         boolean isInsideY = point.y() >= box.y() && point.y() <= box.y() + box.height();
         boolean isOnVertical = point.x() == box.x() || point.x() == box.x() + box.width();
         boolean isOnHorizontal = point.y() == box.y() || point.y() == box.y() + box.height();
-        return isInsideX && isInsideY && (isOnVertical || isOnHorizontal);
+        return isInsideX
+               && isInsideY
+               && (isOnVertical || isOnHorizontal);
     }
 
     private static Point corner(BpmnDocument document, List<String> nodes) {

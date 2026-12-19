@@ -55,8 +55,13 @@ class LabelsTest {
 
     @Test
     void usesTheMiddleSegmentOfLongerRoutes() {
-        List<Point> route = List
-            .of(new Point(0, 0), new Point(10, 0), new Point(10, 100), new Point(50, 100), new Point(50, 0));
+        List<Point> route = List.of(
+            new Point(0, 0),
+            new Point(10, 0),
+            new Point(10, 100),
+            new Point(50, 100),
+            new Point(50, 0)
+        );
 
         // Five points: the segment from the second to the third.
         assertThat(Labels.flow(route, 20, 14)).isEqualTo(new Point(17, 43));

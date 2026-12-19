@@ -156,8 +156,9 @@ class BpmnFormatterTest {
 
     @Test
     void reportsWhetherAnythingChanged() {
-        FormatResult first = DEFAULT
-            .format(BpmnDocument.read(bytes(process("<bpmn:task id=\"A\" />\n<bpmn:startEvent id=\"Start\" />\n"))));
+        FormatResult first = DEFAULT.format(
+            BpmnDocument.read(bytes(process("<bpmn:task id=\"A\" />\n<bpmn:startEvent id=\"Start\" />\n")))
+        );
         FormatResult second = DEFAULT.format(first.document());
 
         assertThat(first.isChanged()).isTrue();

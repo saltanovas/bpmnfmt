@@ -67,8 +67,12 @@ final class DiagramPlacement {
         for (Pool pool : pools) {
             String processId = pool.processId();
             if (processId != null) {
-                ScopePlacement.Laid content = ScopePlacement
-                    .place(document, document.scope(processId).orElseThrow(), document.lanes(processId), options);
+                ScopePlacement.Laid content = ScopePlacement.place(
+                    document,
+                    document.scope(processId).orElseThrow(),
+                    document.lanes(processId),
+                    options
+                );
                 laid.put(pool.id(), content);
                 double contentWidth = content.boxes().isEmpty()
                     ? options.activityWidth()
@@ -168,8 +172,9 @@ final class DiagramPlacement {
         String sourcePool = Objects.requireNonNull(poolOf.get(flow.source()));
         String targetPool = Objects.requireNonNull(poolOf.get(flow.target()));
         if (sourcePool.equals(targetPool)) {
-            throw BpmnLayoutException
-                .unsupported("Message flow " + flow.id() + " connects two shapes in the same pool");
+            throw BpmnLayoutException.unsupported(
+                "Message flow " + flow.id() + " connects two shapes in the same pool"
+            );
         }
         Box source = Objects.requireNonNull(boxes.get(flow.source()));
         Box target = Objects.requireNonNull(boxes.get(flow.target()));
@@ -241,8 +246,10 @@ final class DiagramPlacement {
             .forEach((id, box) -> boxes.put(id, new Box(box.x() + dx, box.y() + dy, box.width(), box.height())));
         laid.routes()
             .forEach(
-                (id, route) -> routes
-                    .put(id, route.stream().map(point -> new Point(point.x() + dx, point.y() + dy)).toList())
+                (id, route) -> routes.put(
+                    id,
+                    route.stream().map(point -> new Point(point.x() + dx, point.y() + dy)).toList()
+                )
             );
     }
 

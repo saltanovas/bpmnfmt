@@ -35,11 +35,9 @@ class EmbeddedScriptPreservationTest {
         String listeners = document.span("Task_Listeners").orElseThrow().of(document.text());
         String invalid = document.span("Task_Invalid").orElseThrow().of(document.text());
 
-        assertThat(listeners)
-            .contains(
-                "<![CDATA[if (task.priority > 50 && task.assignee == null) " + "{ task.setAssignee(\"lead\") }]]>"
-            )
-            .contains("if(\"Activate\".equals(execution.getVariable(\"itemAction\"))){");
+        assertThat(listeners).contains(
+            "<![CDATA[if (task.priority > 50 && task.assignee == null) " + "{ task.setAssignee(\"lead\") }]]>"
+        ).contains("if(\"Activate\".equals(execution.getVariable(\"itemAction\"))){");
         assertThat(invalid).contains("<bpmn:script>if (x { println \"unbalanced\"</bpmn:script>");
     }
 }

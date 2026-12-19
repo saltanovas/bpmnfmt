@@ -139,7 +139,11 @@ final class Run {
             if (result != null && mode == Mode.EXPLAIN) {
                 explain(file.toString(), result);
             }
-            if (result == null || !result.isChanged() || mode == Mode.EXPLAIN) {
+            if (
+                result == null
+                || !result.isChanged()
+                || mode == Mode.EXPLAIN
+            ) {
                 return;
             }
             if (mode == Mode.FORMAT || mode == Mode.LAYOUT) {

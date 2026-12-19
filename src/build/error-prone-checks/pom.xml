@@ -97,6 +97,9 @@
         <configuration>
           <!-- Always the JDK of the build, even when -Djvm runs the other tests on Java 17. -->
           <jvm>${java.home}/bin/java</jvm>
+          <systemPropertyVariables>
+            <bpmnfmt.root>${maven.multiModuleProjectDirectory}</bpmnfmt.root>
+          </systemPropertyVariables>
           <!-- What Error Prone needs inside the compiler; the same list as .mvn/jvm.config. -->
           <argLine>@${maven.multiModuleProjectDirectory}/.mvn/jvm.config</argLine>
         </configuration>

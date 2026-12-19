@@ -45,8 +45,10 @@ final class SourceIndex {
                 int event = reader.next();
                 LocationInfo location = reader.getLocationInfo();
                 switch (event) {
-                    case XMLStreamConstants.DTD ->
-                        throw refusal("DOCTYPE declarations are not supported", reader.getLocation());
+                    case XMLStreamConstants.DTD -> throw refusal(
+                        "DOCTYPE declarations are not supported",
+                        reader.getLocation()
+                    );
                     case XMLStreamConstants.START_ELEMENT -> {
                         String id = BPMN_NAMESPACE.equals(reader.getNamespaceURI())
                             ? reader.getAttributeValue(null, "id")

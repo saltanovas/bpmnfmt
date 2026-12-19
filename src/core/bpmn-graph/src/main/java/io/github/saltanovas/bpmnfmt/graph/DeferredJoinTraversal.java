@@ -153,7 +153,11 @@ public final class DeferredJoinTraversal {
             }
         }
         for (String node : byPriority) {
-            if (!roots.contains(node) && !graph.isAttached(node) && sequenceFlows(graph.incoming(node)).isEmpty()) {
+            if (
+                !roots.contains(node)
+                && !graph.isAttached(node)
+                && sequenceFlows(graph.incoming(node)).isEmpty()
+            ) {
                 roots.add(node);
             }
         }
@@ -242,7 +246,11 @@ public final class DeferredJoinTraversal {
         List<String> ready = new ArrayList<>();
         for (ControlFlowEdge flow : flows) {
             int left = remaining.merge(flow.target(), -1, Integer::sum);
-            if (left == 0 && !emitted.contains(flow.target()) && !ready.contains(flow.target())) {
+            if (
+                left == 0
+                && !emitted.contains(flow.target())
+                && !ready.contains(flow.target())
+            ) {
                 ready.add(flow.target());
             }
         }

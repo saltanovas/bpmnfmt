@@ -16,27 +16,48 @@ class DeferredJoinTraversalTest {
     @Test
     void followsEachBranchCompletelyBeforeTheSharedContinuation() {
         // The specification's example: D is shared by both branches, so it follows both.
-        ControlFlowGraph graph = new TestProcess()
-            .flows("Start->Gateway", "Gateway->A", "Gateway->C", "A->B", "B->D", "C->D", "D->End")
-            .graph();
+        ControlFlowGraph graph = new TestProcess().flows(
+            "Start->Gateway",
+            "Gateway->A",
+            "Gateway->C",
+            "A->B",
+            "B->D",
+            "C->D",
+            "D->End"
+        ).graph();
 
         assertThat(order(graph)).containsExactly("Start", "Gateway", "A", "B", "C", "D", "End");
     }
 
     @Test
     void waitsForEveryBranchWhenBranchesMergeIntoAnOrdinaryTask() {
-        ControlFlowGraph graph = new TestProcess()
-            .flows("Start->G", "G->A", "G->B1", "B1->B2", "B2->B3", "A->D", "B3->D", "D->End")
-            .graph();
+        ControlFlowGraph graph = new TestProcess().flows(
+            "Start->G",
+            "G->A",
+            "G->B1",
+            "B1->B2",
+            "B2->B3",
+            "A->D",
+            "B3->D",
+            "D->End"
+        ).graph();
 
         assertThat(order(graph)).containsExactly("Start", "G", "A", "B1", "B2", "B3", "D", "End");
     }
 
     @Test
     void continuesAfterPartialMergeBeforeTheRemainingBranch() {
-        ControlFlowGraph graph = new TestProcess()
-            .flows("Start->G", "G->A", "G->B", "G->C", "A->J", "B->J", "J->D", "D->End", "C->End")
-            .graph();
+        ControlFlowGraph graph = new TestProcess().flows(
+            "Start->G",
+            "G->A",
+            "G->B",
+            "G->C",
+            "A->J",
+            "B->J",
+            "J->D",
+            "D->End",
+            "C->End"
+        ).graph();
 
         assertThat(order(graph)).containsExactly("Start", "G", "A", "B", "J", "D", "C", "End");
     }
@@ -74,8 +95,15 @@ class DeferredJoinTraversalTest {
             .flows("BoundaryTimeout->Escalate", "Escalate->EndLate")
             .graph();
 
-        assertThat(order(graph))
-            .containsExactly("Start", "Work", "BoundaryTimeout", "Next", "End", "Escalate", "EndLate");
+        assertThat(order(graph)).containsExactly(
+            "Start",
+            "Work",
+            "BoundaryTimeout",
+            "Next",
+            "End",
+            "Escalate",
+            "EndLate"
+        );
     }
 
     @Test
@@ -93,11 +121,17 @@ class DeferredJoinTraversalTest {
     @Test
     void usesTheGivenBranchOrder() {
         ControlFlowGraph graph = new TestProcess().flows("Start->G", "G->Low", "G->High", "Low->J", "High->J").graph();
-        Comparator<ControlFlowEdge> highFirst = Comparator
-            .comparing((ControlFlowEdge edge) -> !edge.target().equals("High"));
+        Comparator<ControlFlowEdge> highFirst = Comparator.comparing(
+            (ControlFlowEdge edge) -> !edge.target().equals("High")
+        );
 
-        assertThat(DeferredJoinTraversal.traverse(graph, graph.declarationOrder(), highFirst).order())
-            .containsExactly("Start", "G", "High", "Low", "J");
+        assertThat(DeferredJoinTraversal.traverse(graph, graph.declarationOrder(), highFirst).order()).containsExactly(
+            "Start",
+            "G",
+            "High",
+            "Low",
+            "J"
+        );
     }
 
     static List<String> validFixtures() throws Exception {
@@ -173,8 +207,11 @@ class DeferredJoinTraversalTest {
     }
 
     private static DeferredJoinTraversal.Result byId(ControlFlowGraph graph) {
-        return DeferredJoinTraversal
-            .traverse(graph, Comparator.naturalOrder(), Comparator.comparing(ControlFlowEdge::id));
+        return DeferredJoinTraversal.traverse(
+            graph,
+            Comparator.naturalOrder(),
+            Comparator.comparing(ControlFlowEdge::id)
+        );
     }
 
     private static List<String> order(ControlFlowGraph graph) {

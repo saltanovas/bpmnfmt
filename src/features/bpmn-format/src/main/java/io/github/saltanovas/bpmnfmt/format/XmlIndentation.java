@@ -64,7 +64,11 @@ final class XmlIndentation {
                     case XMLStreamConstants.END_ELEMENT -> {
                         Frame closed = open.pop();
                         closed.close(open.size());
-                        if (closed.hasMarkup && !closed.hasText && !closed.shouldPreserve) {
+                        if (
+                            closed.hasMarkup
+                            && !closed.hasText
+                            && !closed.shouldPreserve
+                        ) {
                             runs.addAll(closed.runs);
                         }
                     }

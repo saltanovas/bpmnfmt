@@ -17,8 +17,9 @@ import java.util.regex.Pattern;
  */
 record SourceText(String text, boolean hasByteOrderMark) {
     private static final byte[] UTF8_BOM = {(byte) 0xEF, (byte) 0xBB, (byte) 0xBF};
-    private static final Pattern DECLARED_ENCODING = Pattern
-        .compile("\\A<\\?xml[^>]*?\\sencoding\\s*=\\s*[\"']([^\"']+)[\"']");
+    private static final Pattern DECLARED_ENCODING = Pattern.compile(
+        "\\A<\\?xml[^>]*?\\sencoding\\s*=\\s*[\"']([^\"']+)[\"']"
+    );
 
     static SourceText decode(byte[] bytes) {
         if (bytes.length == 0) {
@@ -60,7 +61,10 @@ record SourceText(String text, boolean hasByteOrderMark) {
     }
 
     private static boolean hasUtf8Bom(byte[] bytes) {
-        return bytes.length >= 3 && bytes[0] == UTF8_BOM[0] && bytes[1] == UTF8_BOM[1] && bytes[2] == UTF8_BOM[2];
+        return bytes.length >= 3
+               && bytes[0] == UTF8_BOM[0]
+               && bytes[1] == UTF8_BOM[1]
+               && bytes[2] == UTF8_BOM[2];
     }
 
     /** UTF-16 and UTF-32 byte order marks, or a zero byte in the first two positions. */
@@ -68,7 +72,10 @@ record SourceText(String text, boolean hasByteOrderMark) {
         if (bytes.length >= 2) {
             int first = bytes[0] & 0xFF;
             int second = bytes[1] & 0xFF;
-            return (first == 0xFE && second == 0xFF) || (first == 0xFF && second == 0xFE) || first == 0 || second == 0;
+            return (first == 0xFE && second == 0xFF)
+                   || (first == 0xFF && second == 0xFE)
+                   || first == 0
+                   || second == 0;
         }
         return false;
     }

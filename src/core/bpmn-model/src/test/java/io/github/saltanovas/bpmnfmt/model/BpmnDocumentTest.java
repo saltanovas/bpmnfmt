@@ -58,9 +58,9 @@ class BpmnDocumentTest {
         Map<String, List<String>> expected = Fixtures.expectedOrder(fixture);
 
         expected.forEach(
-            (scopeId, order) -> assertThat(document.scope(scopeId).orElseThrow().flowNodes())
-                .extracting(FlowNode::getId)
-                .containsExactlyInAnyOrderElementsOf(order)
+            (scopeId, order) -> assertThat(document.scope(scopeId).orElseThrow().flowNodes()).extracting(
+                FlowNode::getId
+            ).containsExactlyInAnyOrderElementsOf(order)
         );
     }
 
@@ -123,8 +123,9 @@ class BpmnDocumentTest {
             new Collaboration.Pool("Pool_Customer", "Process_Customer"),
             new Collaboration.Pool("Pool_Shop", "Process_Shop")
         );
-        assertThat(document.collaboration().messageFlows())
-            .containsExactly(new Collaboration.MessageFlow("MsgFlow_Order", "Task_Order", "Start_Shop"));
+        assertThat(document.collaboration().messageFlows()).containsExactly(
+            new Collaboration.MessageFlow("MsgFlow_Order", "Task_Order", "Start_Shop")
+        );
         assertThat(document.lanes("Process_Shop")).containsExactly(
             new Collaboration.Lane("Lane_Sales", List.of("Start_Shop", "Task_Check"), List.of()),
             new Collaboration.Lane("Lane_Warehouse", List.of("Task_Ship", "End_Shop"), List.of())
@@ -140,8 +141,9 @@ class BpmnDocumentTest {
         BpmnDocument document = Fixtures.read("subprocesses/embedded-subprocesses");
 
         assertThat(document.summary("Sub")).isEqualTo(new ElementSummary("Sub", "subProcess", "Sub process"));
-        assertThat(document.summary("Event_Sub"))
-            .isEqualTo(new ElementSummary("Event_Sub", "eventSubProcess", "On error"));
+        assertThat(document.summary("Event_Sub")).isEqualTo(
+            new ElementSummary("Event_Sub", "eventSubProcess", "On error")
+        );
         assertThat(document.summary("Sub_A")).isEqualTo(new ElementSummary("Sub_A", "task", null));
         assertThatThrownBy(() -> document.summary("Unknown")).isInstanceOf(IllegalArgumentException.class)
             .hasMessageContaining("Unknown");
@@ -202,11 +204,9 @@ class BpmnDocumentTest {
     }
 
     private static List<FlowElement> flowElements(Scope scope) {
-        return Stream
-            .concat(
-                scope.flowNodes().stream().map(FlowElement.class::cast),
-                scope.sequenceFlows().stream().map(FlowElement.class::cast)
-            )
-            .toList();
+        return Stream.concat(
+            scope.flowNodes().stream().map(FlowElement.class::cast),
+            scope.sequenceFlows().stream().map(FlowElement.class::cast)
+        ).toList();
     }
 }

@@ -19,14 +19,17 @@
     <dependency>
       <groupId>io.github.saltanovas.bpmnfmt</groupId>
       <artifactId>bpmn-model</artifactId>
+      <scope>compile</scope>
     </dependency>
     <dependency>
       <groupId>io.github.saltanovas.bpmnfmt</groupId>
       <artifactId>bpmn-graph</artifactId>
+      <scope>compile</scope>
     </dependency>
     <dependency>
       <groupId>com.fasterxml.woodstox</groupId>
       <artifactId>woodstox-core</artifactId>
+      <scope>compile</scope>
     </dependency>
     <dependency>
       <groupId>org.jspecify</groupId>

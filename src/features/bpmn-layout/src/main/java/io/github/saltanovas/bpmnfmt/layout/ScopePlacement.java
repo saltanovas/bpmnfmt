@@ -321,8 +321,9 @@ final class ScopePlacement {
                     );
                 }
                 if (!hosts.containsKey(id) && laneOf.put(id, lane.id()) != null) {
-                    throw BpmnLayoutException
-                        .unsupported(BpmnLayout.describe(document.summary(id)) + " is in more than one lane");
+                    throw BpmnLayoutException.unsupported(
+                        BpmnLayout.describe(document.summary(id)) + " is in more than one lane"
+                    );
                 }
             }
         }
@@ -564,8 +565,10 @@ final class ScopePlacement {
         Map<String, List<Point>> routes = new LinkedHashMap<>();
         local.routes()
             .forEach(
-                (id, route) -> routes
-                    .put(id, route.stream().map(point -> new Point(point.x() + dx, point.y() + dy)).toList())
+                (id, route) -> routes.put(
+                    id,
+                    route.stream().map(point -> new Point(point.x() + dx, point.y() + dy)).toList()
+                )
             );
         return new Local(boxes, routes);
     }

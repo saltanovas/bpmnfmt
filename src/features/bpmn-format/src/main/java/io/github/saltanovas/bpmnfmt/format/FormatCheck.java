@@ -220,11 +220,13 @@ final class FormatCheck {
                         }
                     }
                     case XMLStreamConstants.CDATA -> parent.text(reader.getText(), true);
-                    case XMLStreamConstants.ENTITY_REFERENCE ->
-                        parent.children.add(new Text("&" + reader.getLocalName() + ";", false));
+                    case XMLStreamConstants.ENTITY_REFERENCE -> parent.children.add(
+                        new Text("&" + reader.getLocalName() + ";", false)
+                    );
                     case XMLStreamConstants.COMMENT -> parent.children.add(new Comment(reader.getText()));
-                    case XMLStreamConstants.PROCESSING_INSTRUCTION ->
-                        parent.children.add(new Instruction(reader.getPITarget(), reader.getPIData()));
+                    case XMLStreamConstants.PROCESSING_INSTRUCTION -> parent.children.add(
+                        new Instruction(reader.getPITarget(), reader.getPIData())
+                    );
                     default -> {
                         // Nothing else can occur in a document without a DOCTYPE.
                     }
@@ -252,12 +254,13 @@ final class FormatCheck {
         List<String> attributes = new ArrayList<>();
         for (int i = 0; i < reader.getAttributeCount(); i++) {
             attributes.add(
-                orEmpty(reader.getAttributePrefix(i)) + ":" + reader.getAttributeLocalName(i) + "{"
-                    + orEmpty(reader.getAttributeNamespace(i)) + "}=" + reader.getAttributeValue(i)
+                orEmpty(reader.getAttributePrefix(i)) + ":" + reader.getAttributeLocalName(i) + "{" + orEmpty(
+                    reader.getAttributeNamespace(i)
+                ) + "}=" + reader.getAttributeValue(i)
             );
         }
-        String name = "{" + orEmpty(reader.getNamespaceURI()) + "}" + orEmpty(reader.getPrefix()) + ":"
-            + reader.getLocalName();
+        String name = "{" + orEmpty(reader.getNamespaceURI()) + "}" + orEmpty(reader.getPrefix()) + ":" + reader
+            .getLocalName();
         return new Element(name, namespaces, attributes);
     }
 
@@ -305,7 +308,11 @@ final class FormatCheck {
         /** Appends text, merging it with directly preceding text of the same kind. */
         void text(String value, boolean isCdata) {
             int last = children.size() - 1;
-            if (last >= 0 && children.get(last) instanceof Text previous && previous.isCdata() == isCdata) {
+            if (
+                last >= 0
+                && children.get(last) instanceof Text previous
+                && previous.isCdata() == isCdata
+            ) {
                 children.set(last, new Text(previous.text() + value, isCdata));
             } else {
                 children.add(new Text(value, isCdata));

@@ -52,7 +52,8 @@ class TextEditsTest {
         String text = "<dc:Bounds x=\"1\"/>";
         TextEdits edits = new TextEdits(text);
 
-        assertThatThrownBy(() -> edits.setCoordinates(new SourceSpan(0, text.length()), Map.of("y", 2.0)))
-            .isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> edits.setCoordinates(new SourceSpan(0, text.length()), Map.of("y", 2.0))).isInstanceOf(
+            IllegalStateException.class
+        );
     }
 }

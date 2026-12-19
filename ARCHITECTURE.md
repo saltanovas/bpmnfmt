@@ -908,8 +908,8 @@ Such limitations were found in Iteration 7. Gradle now uses a Spotless step of o
 | JUnit 5 | Unit and integration testing |
 | AssertJ | Readable test assertions |
 | Spotless with the Eclipse formatter | Repository Java code formatting (`config/eclipse-formatter.xml`, Kotlin-like layout) and consumer integration (formatting BPMN files in other projects) |
-| Checkstyle | Naming, safety and hygiene checks that a formatter cannot fix (`config/checkstyle.xml`), and the dependency rules of §4.2 (`config/import-control.xml`) |
-| Error Prone with NullAway | Bug and null-safety checks while compiling (root `pom.xml`), and one check of our own (`src/build/error-prone-checks`) |
+| Checkstyle | Naming, safety and hygiene checks that a formatter cannot fix (`config/checkstyle.xml`) |
+| Error Prone with NullAway | Bug and null-safety checks while compiling (root `pom.xml`), and two checks of our own (`src/build/error-prone-checks`) |
 
 Use dependency versions compatible with Java 17.
 
@@ -1120,7 +1120,7 @@ Semantic comparison and geometry inspection may be shared when genuinely reusabl
 
 The orchestration layer composes independently selected operations.
 
-The build enforces these rules for Java main code (`config/import-control.xml`).
+Each module's `pom.xml` lists what it may use, and main code that uses anything else doesn't compile.
 
 ## 4.3 Public API direction
 

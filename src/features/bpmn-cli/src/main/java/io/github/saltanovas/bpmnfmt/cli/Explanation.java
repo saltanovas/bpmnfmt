@@ -60,8 +60,9 @@ final class Explanation {
         for (int i = 0; i < ids.size(); i++) {
             ElementSummary node = document.summary(ids.get(i));
             rows.add(
-                new String[]{String.valueOf(i + 1), name(node).orElse(NO_NAME),
-                    words(node.type()).toLowerCase(Locale.ROOT), node.id()}
+                new String[]{String.valueOf(i + 1), name(node).orElse(NO_NAME), words(node.type()).toLowerCase(
+                    Locale.ROOT
+                ), node.id()}
             );
         }
         int[] widths = new int[4];

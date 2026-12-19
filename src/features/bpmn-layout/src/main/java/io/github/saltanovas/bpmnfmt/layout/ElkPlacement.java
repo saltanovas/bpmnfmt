@@ -118,8 +118,9 @@ final class ElkPlacement {
         new RecursiveGraphLayoutEngine().layout(root, new BasicProgressMonitor());
 
         Map<String, Box> boxes = new LinkedHashMap<>();
-        elkNodes
-            .forEach((id, node) -> boxes.put(id, new Box(node.getX(), node.getY(), node.getWidth(), node.getHeight())));
+        elkNodes.forEach(
+            (id, node) -> boxes.put(id, new Box(node.getX(), node.getY(), node.getWidth(), node.getHeight()))
+        );
         Map<String, List<Point>> routes = new LinkedHashMap<>();
         elkEdges.forEach((id, edge) -> routes.put(id, route(edge)));
         return new Placement(boxes, routes);

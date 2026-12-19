@@ -28,8 +28,9 @@ class ControlFlowGraphTest {
             .containsExactlyElementsOf(document.scopes().stream().map(Scope::id).toList());
         for (ControlFlowGraph graph : graphs) {
             Scope scope = graph.scope();
-            assertThat(graph.nodes())
-                .containsExactlyElementsOf(scope.flowNodes().stream().map(FlowNode::getId).toList());
+            assertThat(graph.nodes()).containsExactlyElementsOf(
+                scope.flowNodes().stream().map(FlowNode::getId).toList()
+            );
             assertThat(graph.edges().stream().filter(ControlFlowEdge::isSequenceFlow)).extracting(ControlFlowEdge::id)
                 .containsExactlyElementsOf(scope.sequenceFlows().stream().map(SequenceFlow::getId).toList());
             assertThat(graph.warnings()).isEmpty();

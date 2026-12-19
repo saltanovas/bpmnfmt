@@ -155,8 +155,8 @@ class MainTest {
 
         assertThat(result.code()).isEqualTo(Main.ERROR);
         assertThat(result.err()).isEqualTo(
-            "Error: " + config + ":2: unknown key \"indent\"; known keys here: format, layout, version"
-                + System.lineSeparator()
+            "Error: " + config + ":2: unknown key \"indent\"; known keys here: format, layout, version" + System
+                .lineSeparator()
         );
         assertThat(first).hasBinaryContent(before);
         assertThat(second).hasBinaryContent(before);
@@ -346,8 +346,9 @@ class MainTest {
 
         assertThat(run("format").err()).contains("Nothing to do");
         assertThat(run("format", "--stdin", file.toString()).err()).contains("not both");
-        assertThat(run("format", "--stdin-filepath", "x.bpmn", file.toString()).err())
-            .contains("only applies together with --stdin");
+        assertThat(run("format", "--stdin-filepath", "x.bpmn", file.toString()).err()).contains(
+            "only applies together with --stdin"
+        );
         assertThat(run("format", root.resolve("missing.bpmn").toString()).err()).contains("No such file or folder");
         assertThat(run("format", "--indent", "4").err()).contains("Unknown option");
         Stream.of(run("format"), run("format", "--stdin", file.toString()), run("format", "--indent", "4"), run())
@@ -399,9 +400,9 @@ class MainTest {
         Result result = run("layout", refused.toString(), laidOut.toString());
 
         assertThat(result.code()).isEqualTo(Main.ERROR);
-        assertThat(result.err())
-            .contains("Error: " + refused + ": Laying out a document with more than one diagram isn't supported yet")
-            .contains("Laid out " + laidOut);
+        assertThat(result.err()).contains(
+            "Error: " + refused + ": Laying out a document with more than one diagram isn't supported yet"
+        ).contains("Laid out " + laidOut);
         assertThat(Files.readAllBytes(refused)).isEqualTo(before);
     }
 

@@ -19,18 +19,22 @@
     <dependency>
       <groupId>io.github.saltanovas.bpmnfmt</groupId>
       <artifactId>bpmn-model</artifactId>
+      <scope>compile</scope>
     </dependency>
     <dependency>
       <groupId>io.github.saltanovas.bpmnfmt</groupId>
       <artifactId>bpmn-graph</artifactId>
+      <scope>compile</scope>
     </dependency>
     <dependency>
       <groupId>com.fasterxml.woodstox</groupId>
       <artifactId>woodstox-core</artifactId>
+      <scope>compile</scope>
     </dependency>
     <dependency>
       <groupId>org.eclipse.elk</groupId>
       <artifactId>org.eclipse.elk.alg.layered</artifactId>
+      <scope>compile</scope>
     </dependency>
     <dependency>
       <groupId>org.eclipse.xtext</groupId>

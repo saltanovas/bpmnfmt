@@ -93,8 +93,9 @@ public final class ControlFlowGraph {
     private void attach(BoundaryEvent boundary) {
         Activity host = boundary.getAttachedTo();
         if (host == null || !nodes.containsKey(host.getId())) {
-            warnings
-                .add("Boundary event " + boundary.getId() + " is not attached to an activity of scope " + scope.id());
+            warnings.add(
+                "Boundary event " + boundary.getId() + " is not attached to an activity of scope " + scope.id()
+            );
             return;
         }
         graph.addEdge(

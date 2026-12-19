@@ -19,14 +19,17 @@
     <dependency>
       <groupId>io.github.saltanovas.bpmnfmt</groupId>
       <artifactId>bpmn-config</artifactId>
+      <scope>compile</scope>
     </dependency>
     <dependency>
       <groupId>io.github.saltanovas.bpmnfmt</groupId>
       <artifactId>bpmn-format</artifactId>
+      <scope>compile</scope>
     </dependency>
     <dependency>
       <groupId>io.github.saltanovas.bpmnfmt</groupId>
       <artifactId>bpmn-model</artifactId>
+      <scope>compile</scope>
     </dependency>
     <!-- Provided by the Spotless plugin that loads the step. -->
     <dependency>

@@ -19,18 +19,24 @@ import org.operaton.bpm.model.bpmn.instance.BaseElement;
 
 /** Formats every valid fixture and checks the invariants that hold for all of them. */
 class FixtureFormattingTest {
-    private static final Pattern SHAPE = Pattern
-        .compile("(<bpmndi:(BPMNShape|BPMNEdge)\\b[^>]*?(?:/>|>.*?</bpmndi:\\2>))", Pattern.DOTALL);
-    private static final Pattern SHAPE_ELEMENT = Pattern
-        .compile("<bpmndi:BPMN(?:Shape|Edge)\\b[^>]*?\\bbpmnElement=\"([^\"]+)\"");
+    private static final Pattern SHAPE = Pattern.compile(
+        "(<bpmndi:(BPMNShape|BPMNEdge)\\b[^>]*?(?:/>|>.*?</bpmndi:\\2>))",
+        Pattern.DOTALL
+    );
+    private static final Pattern SHAPE_ELEMENT = Pattern.compile(
+        "<bpmndi:BPMN(?:Shape|Edge)\\b[^>]*?\\bbpmnElement=\"([^\"]+)\""
+    );
     private static final Pattern DECLARED_ID = Pattern.compile("<bpmn:\\w+\\b[^>]*?\\sid=\"([^\"]+)\"");
     private static final Pattern PLANE_START = Pattern.compile("<bpmndi:BPMNPlane");
-    private static final Pattern SCRIPT = Pattern
-        .compile("<(?:bpmn|camunda):script\\b[^>]*>(.*?)</(?:bpmn|camunda):script>", Pattern.DOTALL);
+    private static final Pattern SCRIPT = Pattern.compile(
+        "<(?:bpmn|camunda):script\\b[^>]*>(.*?)</(?:bpmn|camunda):script>",
+        Pattern.DOTALL
+    );
 
     static Stream<String> fixturesWithExpectedOrder() throws IOException {
-        return fixtures()
-            .filter(fixture -> Files.exists(Fixtures.ROOT.resolve(fixture).resolve("expected-order.json")));
+        return fixtures().filter(
+            fixture -> Files.exists(Fixtures.ROOT.resolve(fixture).resolve("expected-order.json"))
+        );
     }
 
     static Stream<String> fixtures() throws IOException {
@@ -106,9 +112,9 @@ class FixtureFormattingTest {
 
         Fixtures.expectedOrder(fixture)
             .forEach(
-                (scope, order) -> assertThat(output.scope(scope).orElseThrow().flowNodes())
-                    .extracting(node -> node.getId())
-                    .containsExactlyElementsOf(order)
+                (scope, order) -> assertThat(output.scope(scope).orElseThrow().flowNodes()).extracting(
+                    node -> node.getId()
+                ).containsExactlyElementsOf(order)
             );
     }
 

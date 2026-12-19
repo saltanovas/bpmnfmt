@@ -76,8 +76,9 @@ public record Collaboration(List<Pool> pools, List<MessageFlow> messageFlows) {
             }
             collaboration.getMessageFlows()
                 .forEach(
-                    flow -> messageFlows
-                        .add(new MessageFlow(flow.getId(), flow.getSource().getId(), flow.getTarget().getId()))
+                    flow -> messageFlows.add(
+                        new MessageFlow(flow.getId(), flow.getSource().getId(), flow.getTarget().getId())
+                    )
                 );
         }
         return new Collaboration(pools, messageFlows);

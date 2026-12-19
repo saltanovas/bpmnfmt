@@ -11,7 +11,10 @@ final class XmlText {
     private XmlText() {}
 
     static boolean isWhitespace(char c) {
-        return c == ' ' || c == '\t' || c == '\n' || c == '\r';
+        return c == ' '
+               || c == '\t'
+               || c == '\n'
+               || c == '\r';
     }
 
     static boolean isWhitespace(String value) {

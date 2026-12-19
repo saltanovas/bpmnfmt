@@ -55,10 +55,9 @@ class BpmnfmtStepTest {
     void reportsARefusedFileWithBpmnfmtsReasonAndLine() throws IOException {
         FormatterStep step = BpmnfmtStep.create(config("version: 1\n"));
 
-        assertThatThrownBy(() -> step.format("<x", root.resolve("broken.bpmn").toFile()))
-            .hasMessageContaining("bpmnfmt")
-            .hasMessageContaining("not well-formed XML")
-            .hasMessageNotContaining("arguments");
+        assertThatThrownBy(() -> step.format("<x", root.resolve("broken.bpmn").toFile())).hasMessageContaining(
+            "bpmnfmt"
+        ).hasMessageContaining("not well-formed XML").hasMessageNotContaining("arguments");
     }
 
     @Test
@@ -66,9 +65,9 @@ class BpmnfmtStepTest {
         File config = config("version: 1\nindent: 4\n");
         FormatterStep step = BpmnfmtStep.create(config);
 
-        assertThatThrownBy(() -> step.format("<x", root.resolve("p.bpmn").toFile()))
-            .hasMessageContaining(config.toString())
-            .hasMessageContaining("unknown key \"indent\"");
+        assertThatThrownBy(() -> step.format("<x", root.resolve("p.bpmn").toFile())).hasMessageContaining(
+            config.toString()
+        ).hasMessageContaining("unknown key \"indent\"");
     }
 
     @Test

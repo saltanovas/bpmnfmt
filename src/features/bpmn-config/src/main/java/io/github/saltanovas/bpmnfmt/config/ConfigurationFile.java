@@ -172,12 +172,11 @@ public final class ConfigurationFile {
             .filter(Objects::nonNull)
             .collect(Collectors.joining("."));
         if (e instanceof UnrecognizedPropertyException unknown) {
-            return "unknown key \"" + key + "\"; known keys here: "
-                + unknown.getKnownPropertyIds()
-                    .stream()
-                    .map(String::valueOf)
-                    .sorted()
-                    .collect(Collectors.joining(", "));
+            return "unknown key \"" + key + "\"; known keys here: " + unknown.getKnownPropertyIds()
+                .stream()
+                .map(String::valueOf)
+                .sorted()
+                .collect(Collectors.joining(", "));
         }
         if (e instanceof MismatchedInputException mismatch && !key.isEmpty()) {
             Class<?> type = mismatch.getTargetType();

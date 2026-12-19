@@ -142,7 +142,11 @@ final class Detours {
             }
         }
         for (Placed other : placed) {
-            if (other.isBelow() == isBelow && other.left() < right && other.right() > left) {
+            if (
+                other.isBelow() == isBelow
+                && other.left() < right
+                && other.right() > left
+            ) {
                 level = isBelow
                     ? Math.max(level, other.level() + clearance / 2.0)
                     : Math.min(level, other.level() - clearance / 2.0);
