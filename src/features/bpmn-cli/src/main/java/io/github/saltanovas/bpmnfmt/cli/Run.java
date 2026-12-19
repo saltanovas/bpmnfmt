@@ -215,7 +215,7 @@ final class Run {
     /** The configuration that applies to a document, or {@code null} if it is broken. */
     private @Nullable Configuration discovered(Path document) {
         Optional<Path> file = ConfigurationFile.findNearestTo(document);
-        return file.isPresent() ? configuration(file.get()) : Configuration.buildDefault();
+        return file.isPresent() ? configuration(file.get()) : Configuration.buildWithDefaults();
     }
 
     /** Reads a configuration file once; reports a broken one once and returns {@code null}. */
@@ -230,7 +230,7 @@ final class Run {
             return known;
         }
         try {
-            Configuration read = ConfigurationFile.readConfiguration(file);
+            Configuration read = ConfigurationFile.readConfigurationFrom(file);
             configurations.put(key, read);
             return read;
         } catch (ConfigurationException e) {

@@ -22,15 +22,15 @@ class ConfigurationFileTest {
     void readsTheIndentation() throws IOException {
         Path file = write(root, "version: 1\nformat:\n  indentation: 4\n");
 
-        assertThat(ConfigurationFile.readConfiguration(file).format()).isEqualTo(new FormatOptions(4));
-        assertThat(ConfigurationFile.readConfiguration(file).layout()).isEqualTo(LayoutOptions.defaults());
+        assertThat(ConfigurationFile.readConfigurationFrom(file).format()).isEqualTo(new FormatOptions(4));
+        assertThat(ConfigurationFile.readConfigurationFrom(file).layout()).isEqualTo(LayoutOptions.defaults());
     }
 
     @Test
     void usesDefaultsForWhatTheFileLeavesOut() throws IOException {
         Path file = write(root, "version: 1\n");
 
-        assertThat(ConfigurationFile.readConfiguration(file)).isEqualTo(Configuration.buildDefault());
+        assertThat(ConfigurationFile.readConfigurationFrom(file)).isEqualTo(Configuration.buildWithDefaults());
     }
 
     @Test
@@ -51,7 +51,7 @@ class ConfigurationFileTest {
             """);
 
         LayoutOptions defaults = LayoutOptions.defaults();
-        assertThat(ConfigurationFile.readConfiguration(file).layout()).isEqualTo(
+        assertThat(ConfigurationFile.readConfigurationFrom(file).layout()).isEqualTo(
             new LayoutOptions(
                 70,
                 defaults.verticalSpacing(),
@@ -84,7 +84,7 @@ class ConfigurationFileTest {
     void refusesAFileItDoesNotUnderstand(String problem, String yaml, String reason) throws IOException {
         Path file = write(root, yaml);
 
-        assertThatThrownBy(() -> ConfigurationFile.readConfiguration(file)).as(problem)
+        assertThatThrownBy(() -> ConfigurationFile.readConfigurationFrom(file)).as(problem)
             .isInstanceOf(ConfigurationException.class)
             .hasMessageStartingWith(file.toString())
             .hasMessageContaining(reason);
@@ -100,7 +100,7 @@ class ConfigurationFileTest {
     void reportsTheLineOfTheProblem(String problem, String yaml, int line) throws IOException {
         Path file = write(root, yaml);
 
-        assertThatThrownBy(() -> ConfigurationFile.readConfiguration(file)).as(problem)
+        assertThatThrownBy(() -> ConfigurationFile.readConfigurationFrom(file)).as(problem)
             .isInstanceOfSatisfying(ConfigurationException.class, e -> assertThat(e.getLine()).hasValue(line));
     }
 
@@ -122,7 +122,7 @@ class ConfigurationFileTest {
 
         assertThat(ConfigurationFile.findNearestTo(repository.resolve("process.bpmn"))).isEmpty();
         assertThat(ConfigurationFile.readConfigurationFor(repository.resolve("process.bpmn"))).isEqualTo(
-            Configuration.buildDefault()
+            Configuration.buildWithDefaults()
         );
     }
 

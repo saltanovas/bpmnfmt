@@ -68,7 +68,7 @@ public final class BpmnfmtStep {
             File file = configuration.getOnlyFile();
             BpmnFormatter formatter;
             try {
-                formatter = new BpmnFormatter(ConfigurationFile.readConfiguration(file.toPath()).format());
+                formatter = new BpmnFormatter(ConfigurationFile.readConfigurationFrom(file.toPath()).format());
             } catch (ConfigurationException e) {
                 throw lint(e.getLine(), Objects.requireNonNull(e.getMessage()));
             }

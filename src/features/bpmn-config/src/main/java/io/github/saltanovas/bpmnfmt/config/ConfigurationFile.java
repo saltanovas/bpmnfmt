@@ -51,7 +51,8 @@ public final class ConfigurationFile {
 
     /** The configuration that applies to a document: from the nearest file, or the defaults. */
     public static Configuration readConfigurationFor(Path document) {
-        return findNearestTo(document).map(ConfigurationFile::readConfiguration).orElseGet(Configuration::buildDefault);
+        return findNearestTo(document).map(ConfigurationFile::readConfigurationFrom)
+            .orElseGet(Configuration::buildWithDefaults);
     }
 
     /** The nearest configuration file for a document, if there is one inside its repository. */
@@ -71,7 +72,7 @@ public final class ConfigurationFile {
     }
 
     /** Reads a configuration file. */
-    public static Configuration readConfiguration(Path file) {
+    public static Configuration readConfigurationFrom(Path file) {
         String yaml;
         try {
             yaml = Files.readString(file);
@@ -86,7 +87,7 @@ public final class ConfigurationFile {
             content = MAPPER.readValue(yaml, Content.class);
         } catch (JacksonException e) {
             TokenStreamLocation location = e.getLocation();
-            throw new ConfigurationException(file, location == null ? -1 : location.getLineNr(), buildReason(e), e);
+            throw new ConfigurationException(file, location == null ? -1 : location.getLineNr(), buildReasonFrom(e), e);
         }
         if (content.version == null) {
             throw new ConfigurationException(file, -1, "\"version: " + VERSION + "\" is missing", null);
@@ -99,10 +100,13 @@ public final class ConfigurationFile {
                 null
             );
         }
-        return new Configuration(readFormatOptions(file, content.format), readLayoutOptions(file, content.layout));
+        return new Configuration(
+            readFormatOptionsFrom(file, content.format),
+            readLayoutOptionsFrom(file, content.layout)
+        );
     }
 
-    private static FormatOptions readFormatOptions(Path file, @Nullable FormatSection section) {
+    private static FormatOptions readFormatOptionsFrom(Path file, @Nullable FormatSection section) {
         FormatOptions defaults = FormatOptions.defaults();
         if (section == null || section.indentation == null) {
             return defaults;
@@ -119,7 +123,7 @@ public final class ConfigurationFile {
         return new FormatOptions(indentation);
     }
 
-    private static LayoutOptions readLayoutOptions(Path file, @Nullable LayoutSection section) {
+    private static LayoutOptions readLayoutOptionsFrom(Path file, @Nullable LayoutSection section) {
         LayoutOptions defaults = LayoutOptions.defaults();
         if (section == null) {
             return defaults;
@@ -190,7 +194,7 @@ public final class ConfigurationFile {
     }
 
     /** Jackson's messages name Java types; these name the keys as the user wrote them. */
-    private static String buildReason(JacksonException e) {
+    private static String buildReasonFrom(JacksonException e) {
         String key = e.getPath()
             .stream()
             .map(JacksonException.Reference::getPropertyName)
