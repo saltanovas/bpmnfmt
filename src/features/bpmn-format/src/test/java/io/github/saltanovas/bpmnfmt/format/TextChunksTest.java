@@ -2,8 +2,9 @@ package io.github.saltanovas.bpmnfmt.format;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import io.github.saltanovas.bpmnfmt.model.SourceSpan;
 import java.util.List;
+
+import io.github.saltanovas.bpmnfmt.model.SourceSpan;
 import org.junit.jupiter.api.Test;
 
 class TextChunksTest {

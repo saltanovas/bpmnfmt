@@ -3,11 +3,12 @@ package io.github.saltanovas.bpmnfmt.config;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import io.github.saltanovas.bpmnfmt.format.FormatOptions;
-import io.github.saltanovas.bpmnfmt.layout.LayoutOptions;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+
+import io.github.saltanovas.bpmnfmt.format.FormatOptions;
+import io.github.saltanovas.bpmnfmt.layout.LayoutOptions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;

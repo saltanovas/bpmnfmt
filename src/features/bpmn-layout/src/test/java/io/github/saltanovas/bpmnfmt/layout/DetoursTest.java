@@ -2,12 +2,13 @@ package io.github.saltanovas.bpmnfmt.layout;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Box;
-import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Point;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+
+import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Box;
+import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Point;
 import org.junit.jupiter.api.Test;
 
 class DetoursTest {

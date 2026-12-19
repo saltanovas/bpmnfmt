@@ -1,10 +1,11 @@
 package io.github.saltanovas.bpmnfmt.format;
 
-import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
-import io.github.saltanovas.bpmnfmt.model.BpmnDocumentException;
 import java.util.Arrays;
 import java.util.Objects;
 import java.util.stream.Stream;
+
+import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
+import io.github.saltanovas.bpmnfmt.model.BpmnDocumentException;
 
 /**
  * Formats the XML of a BPMN document.

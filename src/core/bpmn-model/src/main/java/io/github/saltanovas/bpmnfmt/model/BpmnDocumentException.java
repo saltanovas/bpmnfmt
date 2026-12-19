@@ -1,6 +1,7 @@
 package io.github.saltanovas.bpmnfmt.model;
 
 import java.util.OptionalInt;
+
 import org.jspecify.annotations.Nullable;
 
 /**

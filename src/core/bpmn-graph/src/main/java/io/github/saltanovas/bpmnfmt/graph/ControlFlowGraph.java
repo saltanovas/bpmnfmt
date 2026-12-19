@@ -1,8 +1,5 @@
 package io.github.saltanovas.bpmnfmt.graph;
 
-import io.github.saltanovas.bpmnfmt.graph.ControlFlowEdge.Kind;
-import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
-import io.github.saltanovas.bpmnfmt.model.Scope;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -13,6 +10,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
+
+import io.github.saltanovas.bpmnfmt.graph.ControlFlowEdge.Kind;
+import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
+import io.github.saltanovas.bpmnfmt.model.Scope;
 import org.jgrapht.Graph;
 import org.jgrapht.alg.connectivity.KosarajuStrongConnectivityInspector;
 import org.jgrapht.graph.builder.GraphTypeBuilder;

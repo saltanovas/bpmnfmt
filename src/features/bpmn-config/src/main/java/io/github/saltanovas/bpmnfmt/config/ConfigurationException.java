@@ -2,6 +2,7 @@ package io.github.saltanovas.bpmnfmt.config;
 
 import java.nio.file.Path;
 import java.util.OptionalInt;
+
 import org.jspecify.annotations.Nullable;
 
 /** A configuration file that cannot be used, and why. */

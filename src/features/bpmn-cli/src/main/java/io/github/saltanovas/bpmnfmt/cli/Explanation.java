@@ -1,12 +1,13 @@
 package io.github.saltanovas.bpmnfmt.cli;
 
-import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
-import io.github.saltanovas.bpmnfmt.model.ElementSummary;
-import io.github.saltanovas.bpmnfmt.model.Scope;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+
+import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
+import io.github.saltanovas.bpmnfmt.model.ElementSummary;
+import io.github.saltanovas.bpmnfmt.model.Scope;
 
 /**
  * The flow nodes of a document as one table per scope (process or subprocess), in declaration order, so a person can

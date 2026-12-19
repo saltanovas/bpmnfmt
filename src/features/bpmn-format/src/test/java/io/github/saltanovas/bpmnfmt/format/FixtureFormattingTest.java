@@ -2,8 +2,6 @@ package io.github.saltanovas.bpmnfmt.format;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
-import io.github.saltanovas.bpmnfmt.model.Scope;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -13,6 +11,9 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
+
+import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
+import io.github.saltanovas.bpmnfmt.model.Scope;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.operaton.bpm.model.bpmn.instance.BaseElement;

@@ -2,9 +2,10 @@ package io.github.saltanovas.bpmnfmt.layout;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.List;
+
 import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Box;
 import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Point;
-import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class GridSnapTest {

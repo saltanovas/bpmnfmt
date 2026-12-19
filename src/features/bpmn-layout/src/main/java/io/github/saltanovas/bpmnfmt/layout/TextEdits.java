@@ -1,7 +1,5 @@
 package io.github.saltanovas.bpmnfmt.layout;
 
-import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Point;
-import io.github.saltanovas.bpmnfmt.model.SourceSpan;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -10,6 +8,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
+import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Point;
+import io.github.saltanovas.bpmnfmt.model.SourceSpan;
 
 /**
  * Replacements of ranges of a document's text, applied together.

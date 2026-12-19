@@ -1,12 +1,13 @@
 package io.github.saltanovas.bpmnfmt.layout;
 
-import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Objects;
 import java.util.stream.Stream;
+
+import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
 
 /** Access to the shared fixture collection in {@code fixtures/}. */
 final class Fixtures {

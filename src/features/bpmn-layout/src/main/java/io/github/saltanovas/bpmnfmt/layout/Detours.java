@@ -1,7 +1,5 @@
 package io.github.saltanovas.bpmnfmt.layout;
 
-import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Box;
-import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Point;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -12,6 +10,9 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+
+import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Box;
+import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Point;
 
 /**
  * Draws connections that can't go straight to the right, the way people draw them in Camunda Modeler: loops that go

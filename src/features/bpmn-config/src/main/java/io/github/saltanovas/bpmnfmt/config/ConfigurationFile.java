@@ -1,8 +1,5 @@
 package io.github.saltanovas.bpmnfmt.config;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-import io.github.saltanovas.bpmnfmt.format.FormatOptions;
-import io.github.saltanovas.bpmnfmt.layout.LayoutOptions;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -10,6 +7,10 @@ import java.nio.file.Path;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+import io.github.saltanovas.bpmnfmt.format.FormatOptions;
+import io.github.saltanovas.bpmnfmt.layout.LayoutOptions;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.StreamReadFeature;

@@ -3,10 +3,11 @@ package io.github.saltanovas.bpmnfmt.layout;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Point;
-import io.github.saltanovas.bpmnfmt.model.SourceSpan;
 import java.util.List;
 import java.util.Map;
+
+import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Point;
+import io.github.saltanovas.bpmnfmt.model.SourceSpan;
 import org.junit.jupiter.api.Test;
 
 class TextEditsTest {

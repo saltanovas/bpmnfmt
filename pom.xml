@@ -345,7 +345,7 @@
               <file>${bpmnfmt.config}/eclipse-formatter.xml</file>
             </eclipse>
             <importOrder>
-              <order>\#,</order>
+              <order>\#,java|javax,</order>
             </importOrder>
             <removeUnusedImports/>
           </java>

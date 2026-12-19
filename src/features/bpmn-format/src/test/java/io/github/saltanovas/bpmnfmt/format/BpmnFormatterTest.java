@@ -3,12 +3,13 @@ package io.github.saltanovas.bpmnfmt.format;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
+import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
 import org.junit.jupiter.api.Test;
 
 class BpmnFormatterTest {

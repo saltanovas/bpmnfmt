@@ -1,8 +1,9 @@
 package io.github.saltanovas.bpmnfmt.layout;
 
+import java.util.List;
+
 import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Box;
 import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Point;
-import java.util.List;
 
 /**
  * Where labels go. A label keeps its size, which the editor worked out from its text; only its position changes.

@@ -1,12 +1,13 @@
 package io.github.saltanovas.bpmnfmt.layout;
 
-import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Box;
-import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Point;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+
+import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Box;
+import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Point;
 import org.eclipse.elk.alg.layered.options.CycleBreakingStrategy;
 import org.eclipse.elk.alg.layered.options.LayeredOptions;
 import org.eclipse.elk.alg.layered.options.LayeringStrategy;

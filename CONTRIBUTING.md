@@ -46,6 +46,7 @@ public record ControlFlowEdge(
 - The same goes for conditions: if there are three or more, or they don't fit, each condition goes on its own line, starting with `&&` or `||`. In an `if` or `while`, the conditions then start on the line after `if (`, and `) {` gets a line of its own.
 - The formatter never joins lines that you split. If a call is wrapped in an odd place, put it on one line and run `spotless:apply` again.
 - A Javadoc `@param` description starts on the same line as the name.
+- Imports come in three groups with a blank line between them: static imports, `java` and `javax`, and everything else.
 - No blank line right after `{` or right before `}`.
 
 After changing that file, run `./mvnw clean spotless:apply`. Without `clean`, Spotless skips files it has already checked with the old settings.

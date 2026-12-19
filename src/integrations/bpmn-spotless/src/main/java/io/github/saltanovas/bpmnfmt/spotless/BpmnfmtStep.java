@@ -1,14 +1,5 @@
 package io.github.saltanovas.bpmnfmt.spotless;
 
-import com.diffplug.spotless.FileSignature;
-import com.diffplug.spotless.FormatterFunc;
-import com.diffplug.spotless.FormatterStep;
-import com.diffplug.spotless.Lint;
-import io.github.saltanovas.bpmnfmt.config.ConfigurationException;
-import io.github.saltanovas.bpmnfmt.config.ConfigurationFile;
-import io.github.saltanovas.bpmnfmt.format.BpmnFormatter;
-import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
-import io.github.saltanovas.bpmnfmt.model.BpmnDocumentException;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -18,6 +9,16 @@ import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 import java.util.OptionalInt;
 import java.util.Properties;
+
+import com.diffplug.spotless.FileSignature;
+import com.diffplug.spotless.FormatterFunc;
+import com.diffplug.spotless.FormatterStep;
+import com.diffplug.spotless.Lint;
+import io.github.saltanovas.bpmnfmt.config.ConfigurationException;
+import io.github.saltanovas.bpmnfmt.config.ConfigurationFile;
+import io.github.saltanovas.bpmnfmt.format.BpmnFormatter;
+import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
+import io.github.saltanovas.bpmnfmt.model.BpmnDocumentException;
 
 /**
  * A Spotless step that formats BPMN files with bpmnfmt, inside the build.

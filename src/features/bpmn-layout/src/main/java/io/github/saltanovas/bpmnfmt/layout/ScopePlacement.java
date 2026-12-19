@@ -1,15 +1,5 @@
 package io.github.saltanovas.bpmnfmt.layout;
 
-import io.github.saltanovas.bpmnfmt.graph.ControlFlowEdge;
-import io.github.saltanovas.bpmnfmt.graph.ControlFlowGraph;
-import io.github.saltanovas.bpmnfmt.graph.DeferredJoinTraversal;
-import io.github.saltanovas.bpmnfmt.graph.VisualOrder;
-import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
-import io.github.saltanovas.bpmnfmt.model.Collaboration.Lane;
-import io.github.saltanovas.bpmnfmt.model.DiagramGeometry;
-import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Box;
-import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Point;
-import io.github.saltanovas.bpmnfmt.model.Scope;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -20,6 +10,17 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.ToDoubleFunction;
+
+import io.github.saltanovas.bpmnfmt.graph.ControlFlowEdge;
+import io.github.saltanovas.bpmnfmt.graph.ControlFlowGraph;
+import io.github.saltanovas.bpmnfmt.graph.DeferredJoinTraversal;
+import io.github.saltanovas.bpmnfmt.graph.VisualOrder;
+import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
+import io.github.saltanovas.bpmnfmt.model.Collaboration.Lane;
+import io.github.saltanovas.bpmnfmt.model.DiagramGeometry;
+import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Box;
+import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Point;
+import io.github.saltanovas.bpmnfmt.model.Scope;
 
 /**
  * Places the shapes and connections of a process, and of the subprocesses in it.

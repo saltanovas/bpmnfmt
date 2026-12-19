@@ -2,11 +2,12 @@ package io.github.saltanovas.bpmnfmt.graph;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+
 import io.github.saltanovas.bpmnfmt.graph.ControlFlowEdge.Kind;
 import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
 import io.github.saltanovas.bpmnfmt.model.Scope;
-import java.nio.charset.StandardCharsets;
-import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;

@@ -1,5 +1,13 @@
 package io.github.saltanovas.bpmnfmt.layout;
 
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.ToDoubleFunction;
+import java.util.stream.DoubleStream;
+
 import io.github.saltanovas.bpmnfmt.graph.ControlFlowGraph;
 import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
 import io.github.saltanovas.bpmnfmt.model.Collaboration;
@@ -9,13 +17,6 @@ import io.github.saltanovas.bpmnfmt.model.DiagramGeometry;
 import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Box;
 import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Point;
 import io.github.saltanovas.bpmnfmt.model.Scope;
-import java.util.Comparator;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.function.ToDoubleFunction;
-import java.util.stream.DoubleStream;
 
 /**
  * Places a whole diagram: its one process, or the pools of its collaboration with their lanes and the message flows

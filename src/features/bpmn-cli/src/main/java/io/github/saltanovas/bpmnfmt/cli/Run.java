@@ -1,16 +1,5 @@
 package io.github.saltanovas.bpmnfmt.cli;
 
-import io.github.saltanovas.bpmnfmt.config.Configuration;
-import io.github.saltanovas.bpmnfmt.config.ConfigurationException;
-import io.github.saltanovas.bpmnfmt.config.ConfigurationFile;
-import io.github.saltanovas.bpmnfmt.format.BpmnFormatException;
-import io.github.saltanovas.bpmnfmt.format.BpmnFormatter;
-import io.github.saltanovas.bpmnfmt.format.FormatResult;
-import io.github.saltanovas.bpmnfmt.layout.BpmnLayout;
-import io.github.saltanovas.bpmnfmt.layout.BpmnLayoutException;
-import io.github.saltanovas.bpmnfmt.layout.LayoutResult;
-import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
-import io.github.saltanovas.bpmnfmt.model.BpmnDocumentException;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -22,6 +11,18 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
+
+import io.github.saltanovas.bpmnfmt.config.Configuration;
+import io.github.saltanovas.bpmnfmt.config.ConfigurationException;
+import io.github.saltanovas.bpmnfmt.config.ConfigurationFile;
+import io.github.saltanovas.bpmnfmt.format.BpmnFormatException;
+import io.github.saltanovas.bpmnfmt.format.BpmnFormatter;
+import io.github.saltanovas.bpmnfmt.format.FormatResult;
+import io.github.saltanovas.bpmnfmt.layout.BpmnLayout;
+import io.github.saltanovas.bpmnfmt.layout.BpmnLayoutException;
+import io.github.saltanovas.bpmnfmt.layout.LayoutResult;
+import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
+import io.github.saltanovas.bpmnfmt.model.BpmnDocumentException;
 import org.jspecify.annotations.Nullable;
 
 /** One run of a command over files or standard input. */

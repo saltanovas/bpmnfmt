@@ -2,8 +2,9 @@ package io.github.saltanovas.bpmnfmt.graph;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
 import java.util.List;
+
+import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
 import org.junit.jupiter.api.Test;
 
 /** Ties the control flow leaves open are broken by the drawing: top to bottom. */

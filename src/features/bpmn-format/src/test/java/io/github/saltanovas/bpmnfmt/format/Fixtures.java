@@ -1,6 +1,5 @@
 package io.github.saltanovas.bpmnfmt.format;
 
-import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -9,6 +8,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Stream;
+
+import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 

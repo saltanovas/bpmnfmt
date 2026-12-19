@@ -1,7 +1,8 @@
 package io.github.saltanovas.bpmnfmt.format;
 
-import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
 import java.util.List;
+
+import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
 
 /**
  * The outcome of {@link BpmnFormatter#format(io.github.saltanovas.bpmnfmt.model.BpmnDocument)}.

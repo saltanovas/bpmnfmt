@@ -1,9 +1,5 @@
 package io.github.saltanovas.bpmnfmt.format;
 
-import io.github.saltanovas.bpmnfmt.graph.ControlFlowGraph;
-import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
-import io.github.saltanovas.bpmnfmt.model.Scope;
-import io.github.saltanovas.bpmnfmt.model.SourceSpan;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -12,6 +8,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+
+import io.github.saltanovas.bpmnfmt.graph.ControlFlowGraph;
+import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
+import io.github.saltanovas.bpmnfmt.model.Scope;
+import io.github.saltanovas.bpmnfmt.model.SourceSpan;
 
 /**
  * Moves the flow elements of every scope into declaration order by cutting and pasting their original text.

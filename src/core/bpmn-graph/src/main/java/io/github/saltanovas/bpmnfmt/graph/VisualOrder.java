@@ -1,12 +1,13 @@
 package io.github.saltanovas.bpmnfmt.graph;
 
-import io.github.saltanovas.bpmnfmt.model.DiagramGeometry;
-import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Box;
-import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Point;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalDouble;
+
+import io.github.saltanovas.bpmnfmt.model.DiagramGeometry;
+import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Box;
+import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Point;
 
 /**
  * Orders nodes and branches the way they are drawn: top to bottom, then left to right.

@@ -1,6 +1,5 @@
 package io.github.saltanovas.bpmnfmt.checks;
 
-import com.google.errorprone.bugpatterns.BugChecker;
 import java.net.URI;
 import java.nio.file.Path;
 import java.util.List;
@@ -11,6 +10,8 @@ import javax.tools.JavaCompiler;
 import javax.tools.JavaFileObject;
 import javax.tools.SimpleJavaFileObject;
 import javax.tools.ToolProvider;
+
+import com.google.errorprone.bugpatterns.BugChecker;
 
 /** Compiles source code with one of our checks. */
 final class ErrorProneRun {

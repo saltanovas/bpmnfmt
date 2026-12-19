@@ -1,12 +1,13 @@
 package io.github.saltanovas.bpmnfmt.format;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+
 import io.github.saltanovas.bpmnfmt.graph.ControlFlowGraph;
 import io.github.saltanovas.bpmnfmt.graph.DeferredJoinTraversal;
 import io.github.saltanovas.bpmnfmt.graph.VisualOrder;
 import io.github.saltanovas.bpmnfmt.model.DiagramGeometry;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
 
 /** The order in which the flow nodes of one scope are declared after formatting. */
 final class DeclarationOrder {

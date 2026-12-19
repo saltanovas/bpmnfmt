@@ -1,16 +1,5 @@
 package io.github.saltanovas.bpmnfmt.layout;
 
-import io.github.saltanovas.bpmnfmt.graph.ControlFlowEdge;
-import io.github.saltanovas.bpmnfmt.graph.ControlFlowGraph;
-import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
-import io.github.saltanovas.bpmnfmt.model.BpmnDocumentException;
-import io.github.saltanovas.bpmnfmt.model.Collaboration;
-import io.github.saltanovas.bpmnfmt.model.DiagramGeometry;
-import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Box;
-import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Point;
-import io.github.saltanovas.bpmnfmt.model.ElementSummary;
-import io.github.saltanovas.bpmnfmt.model.Scope;
-import io.github.saltanovas.bpmnfmt.model.SourceSpan;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -22,6 +11,18 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
+
+import io.github.saltanovas.bpmnfmt.graph.ControlFlowEdge;
+import io.github.saltanovas.bpmnfmt.graph.ControlFlowGraph;
+import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
+import io.github.saltanovas.bpmnfmt.model.BpmnDocumentException;
+import io.github.saltanovas.bpmnfmt.model.Collaboration;
+import io.github.saltanovas.bpmnfmt.model.DiagramGeometry;
+import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Box;
+import io.github.saltanovas.bpmnfmt.model.DiagramGeometry.Point;
+import io.github.saltanovas.bpmnfmt.model.ElementSummary;
+import io.github.saltanovas.bpmnfmt.model.Scope;
+import io.github.saltanovas.bpmnfmt.model.SourceSpan;
 import org.jspecify.annotations.Nullable;
 
 /**

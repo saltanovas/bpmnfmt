@@ -1,8 +1,9 @@
 package io.github.saltanovas.bpmnfmt.format;
 
-import io.github.saltanovas.bpmnfmt.model.SourceSpan;
 import java.util.ArrayList;
 import java.util.List;
+
+import io.github.saltanovas.bpmnfmt.model.SourceSpan;
 
 /**
  * Cuts a run of sibling elements into chunks that can be moved around without changing a character.

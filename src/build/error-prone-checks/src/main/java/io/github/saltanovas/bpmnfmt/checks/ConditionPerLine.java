@@ -1,5 +1,8 @@
 package io.github.saltanovas.bpmnfmt.checks;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.google.errorprone.BugPattern;
 import com.google.errorprone.BugPattern.SeverityLevel;
 import com.google.errorprone.VisitorState;
@@ -10,8 +13,6 @@ import com.sun.source.tree.BinaryTree;
 import com.sun.source.tree.ExpressionTree;
 import com.sun.source.tree.LineMap;
 import com.sun.source.tree.Tree.Kind;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Wants every condition on its own line once {@code &&} or {@code ||} joins more than a few. The formatter can't count
