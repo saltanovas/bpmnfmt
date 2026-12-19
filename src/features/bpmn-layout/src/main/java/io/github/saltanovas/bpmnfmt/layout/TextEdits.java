@@ -69,7 +69,7 @@ final class TextEdits {
         String separator = waypoints.size() > 1 ? text.substring(first.end(), waypoints.get(1).start()) : "";
         StringBuilder result = new StringBuilder();
         for (Point point : points) {
-            if (result.length() > 0) {
+            if (!result.isEmpty()) {
                 result.append(separator);
             }
             Matcher matcher = COORDINATE.matcher(first.of(text));

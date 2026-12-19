@@ -37,6 +37,29 @@
     <!-- A condition is already true or false. -->
     <module name="SimplifyBooleanExpression"/>
     <module name="SimplifyBooleanReturn"/>
+    <module name="MatchXpath">
+      <property name="id" value="NegatedComparison"/>
+      <property name="query"
+          value="//LNOT[EQUAL or NOT_EQUAL]"/>
+      <message key="matchxpath.match"
+          value="Write a != b instead of !(a == b), and a == b instead of !(a != b)."/>
+    </module>
+    <module name="MatchXpath">
+      <property name="id" value="CollapsibleIf"/>
+      <property name="query"
+          value="//LITERAL_IF[not(LITERAL_ELSE)]/SLIST[count(*) = 2]/LITERAL_IF[not(LITERAL_ELSE)]"/>
+      <message key="matchxpath.match"
+          value="Join this if with the one around it, using &amp;&amp;."/>
+    </module>
+    <module name="MatchXpath">
+      <property name="id" value="UseIsEmpty"/>
+      <property name="query"
+          value="//LNOT/METHOD_CALL/DOT/IDENT[@text='isPresent']
+              | //*[self::EQUAL or self::NOT_EQUAL or self::GT]
+                  [METHOD_CALL/DOT/IDENT[@text='size' or @text='length'] and NUM_INT[@text='0']]"/>
+      <message key="matchxpath.match"
+          value="Use isEmpty()."/>
+    </module>
 
     <!-- Fail loudly: name the exceptions that can happen, and say why one is ignored. -->
     <module name="IllegalCatch"/>
@@ -102,6 +125,31 @@
               /IDENT[not(matches(@text, '^(is|has|can|should|must)[A-Z]'))]"/>
       <message key="matchxpath.match"
           value="Methods that return a boolean must start with is, has, can, should or must."/>
+    </module>
+
+    <module name="MatchXpath">
+      <property name="id" value="ExceptionSuffix"/>
+      <property name="query"
+          value="//CLASS_DEF[EXTENDS_CLAUSE/IDENT[ends-with(@text, 'Exception')]]
+              /IDENT[not(ends-with(@text, 'Exception'))]"/>
+      <message key="matchxpath.match"
+          value="The name of an exception must end in Exception."/>
+    </module>
+    <module name="MatchXpath">
+      <property name="id" value="NoNamePrefix"/>
+      <property name="query"
+          value="//*[self::VARIABLE_DEF or self::PARAMETER_DEF or self::RECORD_COMPONENT_DEF
+                  or self::PATTERN_VARIABLE_DEF]
+              /IDENT[matches(@text, '^[ms][A-Z]') or starts-with(@text, '_')]"/>
+      <message key="matchxpath.match"
+          value="No prefixes such as mName, sName or _name."/>
+    </module>
+    <module name="MatchXpath">
+      <property name="id" value="LongNumber"/>
+      <property name="query"
+          value="//*[self::NUM_INT or self::NUM_LONG][matches(@text, '^[0-9]{6,}[lL]?$')]"/>
+      <message key="matchxpath.match"
+          value="Separate the thousands with underscores: 1_000_000."/>
     </module>
 
     <!-- Parts of the JDK that main code may not use. -->
@@ -207,6 +255,17 @@
               or DOT/IDENT[@text='SuppressWarnings' or @text='NullUnmarked' or @text='Disabled']]"/>
       <message key="matchxpath.match"
           value="Don''t silence warnings or switch off tests: fix the cause. If a rule is wrong, change the rule."/>
+    </module>
+    <!-- Git knows the old code, who wrote what, and when. -->
+    <module name="RegexpSinglelineJava">
+      <property name="id" value="CommentedOutCode"/>
+      <property name="format" value="^\s*//(.*[;{]|\s*\})\s*$"/>
+      <property name="message" value="Delete this code instead of commenting it out."/>
+    </module>
+    <module name="RegexpSinglelineJava">
+      <property name="id" value="NoAuthorOrVersion"/>
+      <property name="format" value="^\s*(/\*)?\*+\s*@(author|version|since)\b"/>
+      <property name="message" value="No @author, @version or @since: git knows."/>
     </module>
     <module name="TodoComment">
       <property name="format" value="\b(TODO|FIXME)\b"/>
