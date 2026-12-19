@@ -33,8 +33,7 @@ public final class BpmnFormatter {
     /**
      * Formats a document. Nothing is written anywhere; the caller decides what to do with the result.
      *
-     * @throws BpmnFormatException
-     *             if the result fails the safety check; the input is unaffected
+     * @throws BpmnFormatException if the result fails the safety check; the input is unaffected
      */
     public FormatResult format(BpmnDocument document) {
         FlowElementReordering.Result reordered = FlowElementReordering.apply(document);

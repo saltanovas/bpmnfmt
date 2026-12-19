@@ -43,10 +43,8 @@ public final class DeferredJoinTraversal {
     /**
      * The outcome of a traversal.
      *
-     * @param order
-     *            every node exactly once
-     * @param backEdges
-     *            sequence flows that close a loop, in declaration order
+     * @param order every node exactly once
+     * @param backEdges sequence flows that close a loop, in declaration order
      */
     public record Result(List<String> order, List<ControlFlowEdge> backEdges) {
         /** Copies the lists so the result stays immutable. */
@@ -87,10 +85,9 @@ public final class DeferredJoinTraversal {
     /**
      * Traverses the graph.
      *
-     * @param nodePriority
-     *            which start events, entries and boundary events come first; ties fall back to declaration order
-     * @param branchOrder
-     *            which outgoing sequence flow is followed first; ties fall back to declaration order
+     * @param nodePriority which start events, entries and boundary events come first; ties fall back to declaration
+     *            order
+     * @param branchOrder which outgoing sequence flow is followed first; ties fall back to declaration order
      */
     public static Result traverse(
         ControlFlowGraph graph,

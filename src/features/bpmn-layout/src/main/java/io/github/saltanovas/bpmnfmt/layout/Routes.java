@@ -25,8 +25,7 @@ final class Routes {
      * The route Camunda Modeler would draw, if the target is to the right of the source and the route crosses no other
      * shape.
      *
-     * @param others
-     *            every shape except the source and the target
+     * @param others every shape except the source and the target
      */
     static Optional<List<Point>> modelerStyle(
         Box source,

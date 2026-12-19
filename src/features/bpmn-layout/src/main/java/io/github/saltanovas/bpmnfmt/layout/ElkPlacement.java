@@ -42,27 +42,23 @@ final class ElkPlacement {
     /**
      * A shape to place.
      *
-     * @param bottomPorts
-     *            how many ports to spread along the bottom
+     * @param bottomPorts how many ports to spread along the bottom
      */
     record Node(String id, int width, int height, int bottomPorts) {}
 
     /**
      * A connection between two shapes.
      *
-     * @param sourcePort
-     *            0 to leave the source on the right; 1 or more to leave through that port along its bottom, counted
-     *            from the left
+     * @param sourcePort 0 to leave the source on the right; 1 or more to leave through that port along its bottom,
+     *            counted from the left
      */
     record Edge(String id, String source, String target, int sourcePort) {}
 
     /**
      * Where ELK put everything, in its own coordinates.
      *
-     * @param boxes
-     *            the shape of each node
-     * @param routes
-     *            the points of each edge, from source to target
+     * @param boxes the shape of each node
+     * @param routes the points of each edge, from source to target
      */
     record Placement(Map<String, Box> boxes, Map<String, List<Point>> routes) {}
 
@@ -71,8 +67,7 @@ final class ElkPlacement {
     /**
      * Lays out the nodes and edges, both given in reading order.
      *
-     * @param options
-     *            supplies the spacing
+     * @param options supplies the spacing
      */
     static Placement place(List<Node> nodes, List<Edge> edges, LayoutOptions options) {
         ElkNode root = ElkGraphUtil.createGraph();

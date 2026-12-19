@@ -13,10 +13,8 @@ import org.operaton.bpm.model.bpmn.instance.Process;
  * The pools of a document and the messages between them, from all its collaborations, in declaration order. A document
  * without a collaboration has none.
  *
- * @param pools
- *            the participants
- * @param messageFlows
- *            the message flows between them
+ * @param pools the participants
+ * @param messageFlows the message flows between them
  */
 public record Collaboration(List<Pool> pools, List<MessageFlow> messageFlows) {
     /** Copies the lists so the collaboration stays immutable. */
@@ -28,22 +26,17 @@ public record Collaboration(List<Pool> pools, List<MessageFlow> messageFlows) {
     /**
      * A participant.
      *
-     * @param id
-     *            the participant's id
-     * @param processId
-     *            the process it runs, or {@code null} for a pool drawn as a black box
+     * @param id the participant's id
+     * @param processId the process it runs, or {@code null} for a pool drawn as a black box
      */
     public record Pool(String id, @Nullable String processId) {}
 
     /**
      * A lane of a process.
      *
-     * @param id
-     *            the lane's id
-     * @param flowNodeIds
-     *            the flow nodes it lists, in declaration order
-     * @param lanes
-     *            the lanes nested in it
+     * @param id the lane's id
+     * @param flowNodeIds the flow nodes it lists, in declaration order
+     * @param lanes the lanes nested in it
      */
     public record Lane(String id, List<String> flowNodeIds, List<Lane> lanes) {
         /** Copies the lists so the lane stays immutable. */
@@ -56,12 +49,9 @@ public record Collaboration(List<Pool> pools, List<MessageFlow> messageFlows) {
     /**
      * A message flow.
      *
-     * @param id
-     *            the message flow's id
-     * @param source
-     *            the id of the participant or flow node it comes from
-     * @param target
-     *            the id of the participant or flow node it goes to
+     * @param id the message flow's id
+     * @param source the id of the participant or flow node it comes from
+     * @param target the id of the participant or flow node it goes to
      */
     public record MessageFlow(String id, String source, String target) {}
 

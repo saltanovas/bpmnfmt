@@ -32,9 +32,15 @@
     <module name="ParameterAssignment"/>
     <module name="InnerAssignment"/>
     <module name="ModifiedControlVariable"/>
+    <module name="PatternVariableAssignment"/>
+
+    <!-- A condition is already true or false. -->
+    <module name="SimplifyBooleanExpression"/>
+    <module name="SimplifyBooleanReturn"/>
 
     <!-- Fail loudly: name the exceptions that can happen, and say why one is ignored. -->
     <module name="IllegalCatch"/>
+    <module name="IllegalThrows"/>
     <module name="EmptyCatchBlock">
       <property name="exceptionVariableName" value="expected|ignored"/>
       <property name="commentFormat" value=".+"/>
@@ -129,6 +135,28 @@
           value="Set SUPPORT_DTD and IS_SUPPORTING_EXTERNAL_ENTITIES to false in the method that creates the WstxInputFactory."/>
     </module>
 
+    <module name="MatchXpath">
+      <property name="id" value="OnlyWoodstox"/>
+      <property name="query"
+          value="//DOT[IDENT[1][@text='XMLInputFactory' or @text='DocumentBuilderFactory'
+                  or @text='SAXParserFactory' or @text='TransformerFactory'
+                  or @text='SchemaFactory' or @text='XPathFactory']
+              and IDENT[2][starts-with(@text, 'new')]]"/>
+      <message key="matchxpath.match"
+          value="Read XML with a WstxInputFactory: SecureXmlReader checks that it is safe, but can''t check other readers."/>
+    </module>
+
+    <!-- Nothing from a BPMN file is ever run. These classes need no import, so import-control.xml can't see them. -->
+    <module name="MatchXpath">
+      <property name="id" value="NoPrograms"/>
+      <property name="query"
+          value="//LITERAL_NEW[IDENT[@text='ProcessBuilder']]
+              | //DOT[IDENT[1][@text='Runtime'] and IDENT[2][@text='getRuntime']]
+              | //DOT[IDENT[1][@text='Class'] and IDENT[2][@text='forName']]"/>
+      <message key="matchxpath.match"
+          value="Don''t run programs or load classes by name: BPMN files are untrusted."/>
+    </module>
+
     <!-- Everything else gets its streams from Main, so tests can pass their own. -->
     <module name="MatchXpath">
       <property name="id" value="StandardStreamsOnlyInMain"/>
@@ -137,6 +165,38 @@
               [not(ancestor::CLASS_DEF/IDENT[@text='Main'])]"/>
       <message key="matchxpath.match"
           value="Only Main may use System.in, System.out and System.err. Take the streams as a parameter."/>
+    </module>
+
+    <module name="MatchXpath">
+      <property name="id" value="NoPrintStackTrace"/>
+      <property name="query"
+          value="//METHOD_CALL[DOT/IDENT[last()][@text='printStackTrace']]"/>
+      <message key="matchxpath.match"
+          value="Don''t print the stack trace to System.err: throw an exception with this one as its cause."/>
+    </module>
+
+    <!-- Tests -->
+    <module name="IllegalImport">
+      <property name="id" value="AssertJOnly"/>
+      <property name="regexp" value="true"/>
+      <property name="illegalClasses"
+          value="^org\.junit\.jupiter\.api\.Assertions(\..+)?$, ^org\.hamcrest\..+"/>
+      <message key="import.illegal" value="Use AssertJ''s assertions instead of {0}."/>
+    </module>
+    <module name="MatchXpath">
+      <property name="id" value="NoTryFail"/>
+      <property name="query"
+          value="//LITERAL_TRY/SLIST//METHOD_CALL[IDENT[@text='fail'] or DOT/IDENT[last()][@text='fail']]
+              [ancestor::METHOD_DEF/MODIFIERS/ANNOTATION/IDENT[ends-with(@text, 'Test')]]"/>
+      <message key="matchxpath.match"
+          value="Use assertThatThrownBy instead of fail() in a try block."/>
+    </module>
+    <module name="MatchXpath">
+      <property name="id" value="NoSleep"/>
+      <property name="query"
+          value="//METHOD_CALL/DOT[IDENT[1][@text='Thread'] and IDENT[2][@text='sleep']]"/>
+      <message key="matchxpath.match"
+          value="Don''t sleep: wait for the thing itself, or the code is slow and sometimes fails."/>
     </module>
 
     <!-- Fix the problem instead of hiding it. -->

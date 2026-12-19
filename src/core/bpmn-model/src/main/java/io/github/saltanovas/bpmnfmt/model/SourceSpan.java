@@ -4,10 +4,8 @@ package io.github.saltanovas.bpmnfmt.model;
  * A range of characters in a document's decoded text, from the {@code <} of an element's start tag to just after the
  * {@code >} of its end tag.
  *
- * @param start
- *            index of the first character
- * @param end
- *            index after the last character
+ * @param start index of the first character
+ * @param end index after the last character
  */
 public record SourceSpan(int start, int end) {
     /** Rejects negative or reversed ranges. */

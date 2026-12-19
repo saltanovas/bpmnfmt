@@ -31,16 +31,11 @@ final class DiagramSource {
     /**
      * A {@code BPMNShape}.
      *
-     * @param element
-     *            the id of the BPMN element it draws, or {@code null} if it names none
-     * @param bounds
-     *            the start tag of its {@code dc:Bounds}
-     * @param labelBounds
-     *            the start tag of its label's {@code dc:Bounds}, if it has a label with bounds
-     * @param isExpanded
-     *            whether it says {@code isExpanded="true"}: a subprocess drawn with its content
-     * @param isVertical
-     *            whether it says {@code isHorizontal="false"}: a pool or lane drawn top to bottom
+     * @param element the id of the BPMN element it draws, or {@code null} if it names none
+     * @param bounds the start tag of its {@code dc:Bounds}
+     * @param labelBounds the start tag of its label's {@code dc:Bounds}, if it has a label with bounds
+     * @param isExpanded whether it says {@code isExpanded="true"}: a subprocess drawn with its content
+     * @param isVertical whether it says {@code isHorizontal="false"}: a pool or lane drawn top to bottom
      */
     record Shape(
         @Nullable String element,
@@ -53,12 +48,9 @@ final class DiagramSource {
     /**
      * A {@code BPMNEdge}.
      *
-     * @param element
-     *            the id of the BPMN element it draws, or {@code null} if it names none
-     * @param waypoints
-     *            its {@code di:waypoint} elements, in order
-     * @param labelBounds
-     *            the start tag of its label's {@code dc:Bounds}, if it has a label with bounds
+     * @param element the id of the BPMN element it draws, or {@code null} if it names none
+     * @param waypoints its {@code di:waypoint} elements, in order
+     * @param labelBounds the start tag of its label's {@code dc:Bounds}, if it has a label with bounds
      */
     record Edge(@Nullable String element, List<SourceSpan> waypoints, @Nullable SourceSpan labelBounds) {}
 

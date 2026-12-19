@@ -21,17 +21,12 @@ import org.operaton.bpm.model.xml.instance.DomElement;
  * Transactions and event subprocesses are subprocesses. Ad-hoc subprocesses are not: the Operaton model has no type for
  * them (see {@code docs/open-questions-and-limitations.md}).
  *
- * @param element
- *            the {@code process} or {@code subProcess} element (Operaton has no common container type for the two)
- * @param parentId
- *            id of the enclosing scope, or {@code null} for a process
- * @param flowNodes
- *            flow nodes declared directly in this scope
- * @param sequenceFlows
- *            sequence flows declared directly in this scope
- * @param flowElementIds
- *            ids of all flow elements declared directly in this scope (flow nodes, sequence flows, data objects and the
- *            like), in declaration order
+ * @param element the {@code process} or {@code subProcess} element (Operaton has no common container type for the two)
+ * @param parentId id of the enclosing scope, or {@code null} for a process
+ * @param flowNodes flow nodes declared directly in this scope
+ * @param sequenceFlows sequence flows declared directly in this scope
+ * @param flowElementIds ids of all flow elements declared directly in this scope (flow nodes, sequence flows, data
+ *            objects and the like), in declaration order
  */
 public record Scope(
     BaseElement element,

@@ -39,12 +39,9 @@ final class Detours {
     /**
      * The routes of the detours that can be drawn this way.
      *
-     * @param boxes
-     *            every shape
-     * @param taken
-     *            the routes already drawn; detours don't start or end where they start or end
-     * @param spacing
-     *            the vertical spacing
+     * @param boxes every shape
+     * @param taken the routes already drawn; detours don't start or end where they start or end
+     * @param spacing the vertical spacing
      */
     static Map<String, List<Point>> route(
         List<Detour> detours,

@@ -26,10 +26,8 @@ final class Labels {
     /**
      * The top-left corner of an event's or gateway's label.
      *
-     * @param isBottomTaken
-     *            whether a connection leaves or enters through the middle of the shape's bottom
-     * @param isTopTaken
-     *            the same for the top
+     * @param isBottomTaken whether a connection leaves or enters through the middle of the shape's bottom
+     * @param isTopTaken the same for the top
      */
     static Point outside(Box shape, double width, double height, boolean isBottomTaken, boolean isTopTaken) {
         double centred = shape.centerX() - width / 2;

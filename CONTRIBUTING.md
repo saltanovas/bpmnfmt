@@ -45,6 +45,7 @@ public record ControlFlowEdge(
 - If a list of arguments or parameters doesn't fit on one line, put each one on its own line, with the closing `)` on a line of its own.
 - The same goes for conditions: if there are three or more, or they don't fit, each condition goes on its own line, starting with `&&` or `||`. In an `if` or `while`, the conditions then start on the line after `if (`, and `) {` gets a line of its own.
 - The formatter never joins lines that you split. If a call is wrapped in an odd place, put it on one line and run `spotless:apply` again.
+- A Javadoc `@param` description starts on the same line as the name.
 - No blank line right after `{` or right before `}`.
 
 After changing that file, run `./mvnw clean spotless:apply`. Without `clean`, Spotless skips files it has already checked with the old settings.
@@ -56,8 +57,10 @@ To get the same formatting while you type, import that file into Eclipse, or int
 - **Checkstyle** ([`config/checkstyle.xml`](config/checkstyle.xml)) checks things a formatter can't fix:
   - **Names.** Boolean variables, parameters, fields and record components, and methods that return a boolean, must start with `is`, `has`, `can`, `should` or `must`, as in `isChanged` or `hasByteOrderMark`. Constants and overriding methods are exempt. Packages are named after what they do, not `utils` or `helpers`.
   - **Parts of the JDK main code may not use** ([`config/import-control.xml`](config/import-control.xml)): the network, scripts and `java.io.File`.
-  - **Safety.** Operaton never writes a file, and every XML reader is created with DTDs and external entities turned off.
-  - **Failing loudly.** No catching `Exception` or `RuntimeException`, and no silently ignored exceptions, and an exception thrown from a `catch` block gets the caught one as its cause.
+  - **Safety.** Operaton never writes a file, and every XML reader is a `WstxInputFactory` created with DTDs and external entities turned off. No running programs or loading classes by name.
+  - **Failing loudly.** No catching `Exception` or `RuntimeException`, no `throws RuntimeException`, `Error` or `Throwable`, no `printStackTrace()` and no silently ignored exceptions. An exception thrown from a `catch` block gets the caught one as its cause.
+  - **Clear conditions.** No `if (isDone == true)`, and no `if (isDone) return true; else return false;`. A pattern variable, such as `s` in `instanceof String s`, can't be assigned a new value.
+  - **Tests.** Only AssertJ's assertions. `assertThatThrownBy` instead of `fail()` in a `try` block, and no `Thread.sleep`.
   - **No silencing.** `@SuppressWarnings`, `@NullUnmarked`, `@Disabled` and `TODO` comments are refused. Fix the cause. If a rule itself is wrong, change the rule.
 - **Error Prone** catches common Java bugs. Its warnings fail the build too. We also turn on some checks it leaves off by default; they're listed, with reasons, as `errorprone.*` in the root `pom.xml`. Two checks are our own (`src/build/error-prone-checks`), and their limits are set in `errorprone.own`. Three or more conditions joined by `&&` or `||` go on a line each. And a `switch` over an enum with 10 constants or fewer must list them all and can't have a `default`, so a new constant doesn't compile until it's handled. Over a bigger enum, a `default` is fine.
 - **NullAway** catches possible null pointer errors. Every package needs `@NullMarked` in its `package-info.java`, and the build fails without it.

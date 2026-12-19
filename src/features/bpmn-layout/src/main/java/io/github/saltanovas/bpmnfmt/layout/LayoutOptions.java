@@ -3,22 +3,14 @@ package io.github.saltanovas.bpmnfmt.layout;
 /**
  * Settings for {@link BpmnLayout}. Every value is in diagram units (pixels in Camunda Modeler).
  *
- * @param horizontalSpacing
- *            the gap between shapes that follow each other, left to right
- * @param verticalSpacing
- *            the gap between shapes above each other, such as the branches of a gateway
- * @param activityWidth
- *            the width of tasks and other activities
- * @param activityHeight
- *            the height of tasks and other activities
- * @param gatewaySize
- *            the width and height of gateways
- * @param eventSize
- *            the width and height of events
- * @param gridSize
- *            the grid that the centres of shapes are snapped to; 1 means no grid
- * @param subprocessPadding
- *            the space between the edge of a subprocess and its content
+ * @param horizontalSpacing the gap between shapes that follow each other, left to right
+ * @param verticalSpacing the gap between shapes above each other, such as the branches of a gateway
+ * @param activityWidth the width of tasks and other activities
+ * @param activityHeight the height of tasks and other activities
+ * @param gatewaySize the width and height of gateways
+ * @param eventSize the width and height of events
+ * @param gridSize the grid that the centres of shapes are snapped to; 1 means no grid
+ * @param subprocessPadding the space between the edge of a subprocess and its content
  */
 public record LayoutOptions(
     int horizontalSpacing,

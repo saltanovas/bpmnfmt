@@ -19,12 +19,9 @@ final class ErrorProneRun {
     /**
      * Everything the compiler reports.
      *
-     * @param options
-     *            more Error Prone options, such as the check's settings
-     * @param source
-     *            a class that isn't public, so that its name doesn't have to match a file name
-     * @param classes
-     *            the folder for the class files
+     * @param options more Error Prone options, such as the check's settings
+     * @param source a class that isn't public, so that its name doesn't have to match a file name
+     * @param classes the folder for the class files
      */
     static List<String> errors(
         Class<? extends BugChecker> check,

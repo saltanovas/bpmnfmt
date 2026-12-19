@@ -3,8 +3,7 @@ package io.github.saltanovas.bpmnfmt.format;
 /**
  * Settings for {@link BpmnFormatter}.
  *
- * @param indentSize
- *            spaces per nesting level; Camunda Modeler uses 2
+ * @param indentSize spaces per nesting level; Camunda Modeler uses 2
  */
 public record FormatOptions(int indentSize) {
     /** The largest indentation accepted. */

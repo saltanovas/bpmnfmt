@@ -54,9 +54,8 @@ public final class BpmnLayout {
     /**
      * Lays out a document. Nothing is written anywhere; the caller decides what to do with the result.
      *
-     * @throws BpmnLayoutException
-     *             if the document uses something layout doesn't support yet, or the result failed the safety check; the
-     *             input is unaffected either way
+     * @throws BpmnLayoutException if the document uses something layout doesn't support yet, or the result failed the
+     *             safety check; the input is unaffected either way
      */
     public LayoutResult layout(BpmnDocument document) {
         String text = document.text();

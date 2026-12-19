@@ -51,8 +51,7 @@ public final class BpmnDocument {
     /**
      * Reads a document from its bytes.
      *
-     * @throws BpmnDocumentException
-     *             if the document cannot be processed safely
+     * @throws BpmnDocumentException if the document cannot be processed safely
      */
     public static BpmnDocument read(byte[] bytes) {
         SourceText source = SourceText.decode(bytes);
@@ -64,8 +63,7 @@ public final class BpmnDocument {
      * Reads a changed version of this document: the given text, encoded like this document (UTF-8, with a byte order
      * mark if this one had one).
      *
-     * @throws BpmnDocumentException
-     *             if the text cannot be processed safely
+     * @throws BpmnDocumentException if the text cannot be processed safely
      */
     public BpmnDocument withText(String text) {
         return read(new SourceText(text, source.hasByteOrderMark()).encode());
@@ -107,8 +105,7 @@ public final class BpmnDocument {
     /**
      * The type and label of the element with this id.
      *
-     * @throws IllegalArgumentException
-     *             if the document has no element with this id
+     * @throws IllegalArgumentException if the document has no element with this id
      */
     public ElementSummary summary(String id) {
         ModelElementInstance element = model.getModelElementById(id);
@@ -129,8 +126,7 @@ public final class BpmnDocument {
     /**
      * The lanes of a process, in declaration order.
      *
-     * @throws IllegalArgumentException
-     *             if the document has no process with this id
+     * @throws IllegalArgumentException if the document has no process with this id
      */
     public List<Collaboration.Lane> lanes(String processId) {
         return element(processId, Process.class).map(Collaboration::lanes)
