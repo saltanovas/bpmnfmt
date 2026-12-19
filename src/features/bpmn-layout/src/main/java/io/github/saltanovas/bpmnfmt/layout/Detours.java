@@ -10,6 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -33,6 +34,8 @@ final class Detours {
     record Detour(String id, String source, String target) {}
 
     private record Placed(double left, double right, double level, boolean isBelow) {}
+
+    private record Free(List<Point> route, boolean isBelow) {}
 
     private Detours() {}
 
@@ -65,38 +68,54 @@ final class Detours {
         for (Detour detour : shortestFirst) {
             Box source = Objects.requireNonNull(boxes.get(detour.source()));
             Box target = Objects.requireNonNull(boxes.get(detour.target()));
-            boolean isSelfLoop = detour.source().equals(detour.target());
-            double exit = isSelfLoop ? along(source, 0.75, grid) : source.centerX();
-            List<Double> entries = isSelfLoop
-                ? List.of(along(target, 0.25, grid))
-                : List.of(target.centerX(), along(target, 0.25, grid));
-            int clearance = isSelfLoop ? spacing / 2 : spacing;
-            search : for (boolean isBelow : List.of(true, false)) {
-                for (double entry : entries) {
-                    List<Point> route = route(source, exit, target, entry, isBelow, boxes, placed, clearance, grid);
-                    if (!isFree(route, ends, boxes, source, target)) {
-                        continue;
-                    }
-                    routes.put(detour.id(), route);
-                    ends.add(route.get(0));
-                    ends.add(route.get(route.size() - 1));
-                    placed.add(
-                        new Placed(
-                            Math.min(source.x(), target.x()),
-                            Math.max(source.x() + source.width(), target.x() + target.width()),
-                            route.get(1).y(),
-                            isBelow
-                        )
-                    );
-                    break search;
-                }
-            }
+            firstFree(detour, boxes, ends, placed, spacing, grid).ifPresent(free -> {
+                List<Point> route = free.route();
+                routes.put(detour.id(), route);
+                ends.add(route.get(0));
+                ends.add(route.get(route.size() - 1));
+                placed.add(
+                    new Placed(
+                        Math.min(source.x(), target.x()),
+                        Math.max(source.x() + source.width(), target.x() + target.width()),
+                        route.get(1).y(),
+                        free.isBelow()
+                    )
+                );
+            });
         }
         Map<String, List<Point>> inOrder = new LinkedHashMap<>();
         detours.stream()
             .filter(detour -> routes.containsKey(detour.id()))
             .forEach(detour -> inOrder.put(detour.id(), routes.get(detour.id())));
         return inOrder;
+    }
+
+    /** The first way around that nothing blocks: below before above, the middle of the target before its quarter. */
+    private static Optional<Free> firstFree(
+        Detour detour,
+        Map<String, Box> boxes,
+        Set<Point> ends,
+        List<Placed> placed,
+        int spacing,
+        int grid
+    ) {
+        Box source = Objects.requireNonNull(boxes.get(detour.source()));
+        Box target = Objects.requireNonNull(boxes.get(detour.target()));
+        boolean isSelfLoop = detour.source().equals(detour.target());
+        double exit = isSelfLoop ? along(source, 0.75, grid) : source.centerX();
+        List<Double> entries = isSelfLoop
+            ? List.of(along(target, 0.25, grid))
+            : List.of(target.centerX(), along(target, 0.25, grid));
+        int clearance = isSelfLoop ? spacing / 2 : spacing;
+        for (boolean isBelow : List.of(true, false)) {
+            for (double entry : entries) {
+                List<Point> route = route(source, exit, target, entry, isBelow, boxes, placed, clearance, grid);
+                if (isFree(route, ends, boxes, source, target)) {
+                    return Optional.of(new Free(route, isBelow));
+                }
+            }
+        }
+        return Optional.empty();
     }
 
     private static boolean isBack(Detour detour, Map<String, Box> boxes) {

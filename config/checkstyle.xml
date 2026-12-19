@@ -61,6 +61,12 @@
           value="Use isEmpty()."/>
     </module>
 
+    <!-- Return from a method of its own instead of jumping out of nested loops. -->
+    <module name="IllegalToken">
+      <property name="tokens" value="LABELED_STAT"/>
+      <message key="illegal.token" value="No labels: move the loops to a method of their own and return from it."/>
+    </module>
+
     <!-- Fail loudly: name the exceptions that can happen, and say why one is ignored. -->
     <module name="IllegalCatch"/>
     <module name="IllegalThrows"/>
