@@ -13,6 +13,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 /** Compiles small classes with Error Prone and looks at what it reports. */
 class EnumSwitchDefaultTest {
+    private static final int MAX_CONSTANTS = 3;
+
     @TempDir
     private Path classes;
 
@@ -23,16 +25,16 @@ class EnumSwitchDefaultTest {
             "int i = switch (value) { case C1 -> 1; case null, default -> 2; };",}
     )
     void refusesDefaultForASmallEnum(String statement) {
-        assertThat(compile(EnumSwitchDefault.MAX_CONSTANTS, statement)).singleElement()
+        assertThat(compile(MAX_CONSTANTS, statement)).singleElement()
             .asString()
-            .contains("[EnumSwitchDefault] Value has only 10 constants: list them all");
+            .contains("[EnumSwitchDefault] Value has only 3 constants: list them all");
     }
 
     @Test
     void allowsDefaultForABigEnum() {
         String statement = "int i = switch (value) { case C1 -> 1; default -> 2; };";
 
-        assertThat(compile(EnumSwitchDefault.MAX_CONSTANTS + 1, statement)).isEmpty();
+        assertThat(compile(MAX_CONSTANTS + 1, statement)).isEmpty();
     }
 
     @ParameterizedTest
@@ -50,6 +52,8 @@ class EnumSwitchDefaultTest {
         String names = IntStream.rangeClosed(1, constants).mapToObj(i -> "C" + i).collect(Collectors.joining(", "));
         return ErrorProneRun.errors(
             EnumSwitchDefault.class,
+            List.of("-XepOpt:" + EnumSwitchDefault.MAX_CONSTANTS + "=" + MAX_CONSTANTS),
+            "Example",
             "class Example { enum Value { " + names + " } void example(Value value) { " + statement + " } }",
             classes
         );

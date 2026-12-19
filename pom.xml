@@ -79,6 +79,10 @@
     <errorprone.portability>-Xep:DefaultLocale:ERROR -Xep:IterablePathParameter:ERROR -Xep:BanSerializableRead:ERROR -Xep:BanClassLoader:ERROR</errorprone.portability>
     <!-- Nothing that isn't used. -->
     <errorprone.unused>-Xep:UnusedMethod:ERROR -Xep:UnusedVariable:ERROR -Xep:UnusedNestedClass:ERROR -Xep:UnusedTypeParameter:ERROR -Xep:UnusedLabel:ERROR</errorprone.unused>
+    <!-- The limits of our own checks (src/build/error-prone-checks): an enum with up to MaxConstants
+         constants can't have a default in its switches, and up to MaxOnOneLine conditions may share
+         a line. -->
+    <errorprone.own>-XepOpt:EnumSwitchDefault:MaxConstants=10 -XepOpt:ConditionPerLine:MaxOnOneLine=2</errorprone.own>
     <!-- No hidden global state. UnnecessarilyFullyQualified also keeps import-control.xml honest:
          a class used by its full name has no import to check. -->
     <errorprone.design>-Xep:NonFinalStaticField:ERROR -Xep:FieldCanBeFinal:ERROR -Xep:MethodCanBeStatic:ERROR -Xep:PrivateConstructorForUtilityClass:ERROR -Xep:SystemExitOutsideMain:ERROR -Xep:UnnecessarilyFullyQualified:ERROR</errorprone.design>
@@ -214,7 +218,7 @@
                 One argument, because javac takes a plugin's options as one; it can't contain line
                 breaks, so the checks are listed in errorprone.* properties above.
               -->
-              <arg>-Xplugin:ErrorProne ${errorprone.nullness} ${errorprone.failures} ${errorprone.portability} ${errorprone.unused} ${errorprone.design}</arg>
+              <arg>-Xplugin:ErrorProne ${errorprone.nullness} ${errorprone.failures} ${errorprone.portability} ${errorprone.unused} ${errorprone.own} ${errorprone.design}</arg>
             </compilerArgs>
             <annotationProcessorPaths>
               <path>

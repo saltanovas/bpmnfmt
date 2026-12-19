@@ -31,19 +31,19 @@ public final class EnumSwitchDefault extends BugChecker
     private static final long serialVersionUID = 1L;
 
     /** The most constants an enum can have for its switches to have to list them all. */
-    static final int MAX_CONSTANTS = 10;
+    static final String MAX_CONSTANTS = "EnumSwitchDefault:MaxConstants";
 
     @Override
     public Description matchSwitch(SwitchTree tree, VisitorState state) {
-        return check(tree.getExpression(), tree.getCases());
+        return check(tree.getExpression(), tree.getCases(), state);
     }
 
     @Override
     public Description matchSwitchExpression(SwitchExpressionTree tree, VisitorState state) {
-        return check(tree.getExpression(), tree.getCases());
+        return check(tree.getExpression(), tree.getCases(), state);
     }
 
-    private Description check(ExpressionTree selector, List<? extends CaseTree> cases) {
+    private Description check(ExpressionTree selector, List<? extends CaseTree> cases, VisitorState state) {
         if (!(ASTHelpers.getType(selector) instanceof DeclaredType type)) {
             return Description.NO_MATCH;
         }
@@ -55,7 +55,7 @@ public final class EnumSwitchDefault extends BugChecker
             .stream()
             .filter(member -> member.getKind() == ElementKind.ENUM_CONSTANT)
             .count();
-        if (constants > MAX_CONSTANTS) {
+        if (constants > Setting.integer(state, MAX_CONSTANTS)) {
             return Description.NO_MATCH;
         }
         for (CaseTree branch : cases) {

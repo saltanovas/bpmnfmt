@@ -25,7 +25,7 @@ public final class ConditionPerLine extends BugChecker implements BugChecker.Bin
     private static final long serialVersionUID = 1L;
 
     /** The most conditions that may share a line. */
-    static final int MAX_ON_ONE_LINE = 2;
+    static final String MAX_ON_ONE_LINE = "ConditionPerLine:MaxOnOneLine";
 
     @Override
     public Description matchBinary(BinaryTree tree, VisitorState state) {
@@ -37,7 +37,7 @@ public final class ConditionPerLine extends BugChecker implements BugChecker.Bin
         }
         List<ExpressionTree> conditions = new ArrayList<>();
         collect(tree, operator, conditions);
-        if (conditions.size() <= MAX_ON_ONE_LINE) {
+        if (conditions.size() <= Setting.integer(state, MAX_ON_ONE_LINE)) {
             return Description.NO_MATCH;
         }
         LineMap lines = state.getPath().getCompilationUnit().getLineMap();
