@@ -5,9 +5,10 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import org.jspecify.annotations.Nullable;
+
 import io.github.saltanovas.bpmnfmt.format.FormatOptions;
 import io.github.saltanovas.bpmnfmt.layout.LayoutOptions;
-import org.jspecify.annotations.Nullable;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.JsonParser;
 import tools.jackson.core.JsonPointer;
@@ -46,16 +47,11 @@ final class ConfigurationParser {
     }
 
     private Configuration parseConfiguration(String yaml) {
-        Content content = parseContent(yaml);
-        validateVersion(content.version());
-        return new Configuration(resolveFormatOptions(content.format()), resolveLayoutOptions(content.layout()));
-    }
-
-    private Content parseContent(String yaml) {
         if (yaml.isBlank()) {
             throw new ConfigurationException(file, "the file is empty", null);
         }
-        Content content;
+
+        @Nullable Content content;
         try {
             content = MAPPER.readerFor(Content.class).readValue(yaml);
         } catch (JacksonException e) {
@@ -64,16 +60,18 @@ final class ConfigurationParser {
         if (content == null) {
             throw new ConfigurationException(file, "the file is empty", null);
         }
-        return content;
-    }
 
-    private void validateVersion(@Nullable Integer version) {
-        if (version == null) {
+        if (content.version() == null) {
             throw new ConfigurationException(file, "\"version: " + SUPPORTED_VERSION + "\" is missing", null);
         }
-        if (version != SUPPORTED_VERSION) {
-            throw new ConfigurationException(file, "version " + version + " is not supported", null);
+        if (content.version() != SUPPORTED_VERSION) {
+            throw new ConfigurationException(file, "version " + content.version() + " is not supported", null);
         }
+
+        return new Configuration(
+            resolveFormatOptions(content.format()),
+            resolveLayoutOptions(content.layout())
+        );
     }
 
     private FormatOptions resolveFormatOptions(Content.@Nullable FormatSection section) {
