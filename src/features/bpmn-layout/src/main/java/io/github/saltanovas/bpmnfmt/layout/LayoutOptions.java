@@ -22,18 +22,16 @@ public record LayoutOptions(
     int gridSize,
     int subprocessPadding
 ) {
-    /** The largest spacing accepted. */
+    public static final int MIN_SPACING = 0;
     public static final int MAX_SPACING = 1000;
-
-    /** The largest width or height accepted. */
+    public static final int MIN_SIZE = 1;
     public static final int MAX_SIZE = 1000;
-
-    /** The largest grid accepted. */
+    public static final int MIN_GRID = 1;
     public static final int MAX_GRID = 100;
 
     /**
-     * Rejects spacing and padding outside 0 to {@link #MAX_SPACING}, sizes outside 1 to {@link #MAX_SIZE} and a grid
-     * outside 1 to {@link #MAX_GRID}.
+     * Rejects spacing and padding outside {@link #MIN_SPACING} to {@link #MAX_SPACING}, sizes outside {@link #MIN_SIZE}
+     * to {@link #MAX_SIZE} and a grid outside {@link #MIN_GRID} to {@link #MAX_GRID}.
      */
     public LayoutOptions {
         spacing("horizontalSpacing", horizontalSpacing);
@@ -43,20 +41,26 @@ public record LayoutOptions(
         size("gatewaySize", gatewaySize);
         size("eventSize", eventSize);
         spacing("subprocessPadding", subprocessPadding);
-        if (gridSize < 1 || gridSize > MAX_GRID) {
-            throw new IllegalArgumentException("gridSize must be between 1 and " + MAX_GRID + ", was " + gridSize);
+        if (gridSize < MIN_GRID || gridSize > MAX_GRID) {
+            throw new IllegalArgumentException(
+                "gridSize must be between " + MIN_GRID + " and " + MAX_GRID + ", was " + gridSize
+            );
         }
     }
 
     private static void spacing(String name, int value) {
-        if (value < 0 || value > MAX_SPACING) {
-            throw new IllegalArgumentException(name + " must be between 0 and " + MAX_SPACING + ", was " + value);
+        if (value < MIN_SPACING || value > MAX_SPACING) {
+            throw new IllegalArgumentException(
+                name + " must be between " + MIN_SPACING + " and " + MAX_SPACING + ", was " + value
+            );
         }
     }
 
     private static void size(String name, int value) {
-        if (value < 1 || value > MAX_SIZE) {
-            throw new IllegalArgumentException(name + " must be between 1 and " + MAX_SIZE + ", was " + value);
+        if (value < MIN_SIZE || value > MAX_SIZE) {
+            throw new IllegalArgumentException(
+                name + " must be between " + MIN_SIZE + " and " + MAX_SIZE + ", was " + value
+            );
         }
     }
 }

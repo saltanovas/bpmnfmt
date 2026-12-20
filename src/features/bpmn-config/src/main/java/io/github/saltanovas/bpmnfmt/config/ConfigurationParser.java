@@ -69,7 +69,7 @@ final class ConfigurationParser {
     }
 
     private FormatOptions resolveFormatOptions(Content.@Nullable FormatSection section) {
-        var defaults = Configuration.defaults().format();
+        FormatOptions defaults = Configuration.defaults().format();
         if (section == null) {
             return defaults;
         }
@@ -78,14 +78,14 @@ final class ConfigurationParser {
                 "format.indentation",
                 section.indentation(),
                 defaults.indentSize(),
-                0,
+                FormatOptions.MIN_INDENT_SIZE,
                 FormatOptions.MAX_INDENT_SIZE
             )
         );
     }
 
     private LayoutOptions resolveLayoutOptions(Content.@Nullable LayoutSection section) {
-        var defaults = Configuration.defaults().layout();
+        LayoutOptions defaults = Configuration.defaults().layout();
         if (section == null) {
             return defaults;
         }
@@ -126,7 +126,7 @@ final class ConfigurationParser {
                 "layout.grid.size",
                 readProperty(section.grid(), g -> g.size()),
                 defaults.gridSize(),
-                1,
+                LayoutOptions.MIN_GRID,
                 LayoutOptions.MAX_GRID
             ),
             resolveSpacing(
@@ -142,11 +142,11 @@ final class ConfigurationParser {
     }
 
     private int resolveSpacing(String key, @Nullable Integer value, int defaultValue) {
-        return resolveNumber(key, value, defaultValue, 0, LayoutOptions.MAX_SPACING);
+        return resolveNumber(key, value, defaultValue, LayoutOptions.MIN_SPACING, LayoutOptions.MAX_SPACING);
     }
 
     private int resolveSize(String key, @Nullable Integer value, int defaultValue) {
-        return resolveNumber(key, value, defaultValue, 1, LayoutOptions.MAX_SIZE);
+        return resolveNumber(key, value, defaultValue, LayoutOptions.MIN_SIZE, LayoutOptions.MAX_SIZE);
     }
 
     private int resolveNumber(String key, @Nullable Integer value, int defaultValue, int min, int max) {
