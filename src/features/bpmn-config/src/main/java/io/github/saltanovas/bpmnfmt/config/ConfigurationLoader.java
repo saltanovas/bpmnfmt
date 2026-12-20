@@ -8,16 +8,12 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility;
 import com.fasterxml.jackson.annotation.Nulls;
 import io.github.saltanovas.bpmnfmt.format.FormatOptions;
 import io.github.saltanovas.bpmnfmt.layout.LayoutOptions;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.core.JacksonException;
-import tools.jackson.core.JsonParser;
-import tools.jackson.core.JsonPointer;
-import tools.jackson.core.JsonToken;
 import tools.jackson.core.StreamReadFeature;
 import tools.jackson.core.TokenStreamLocation;
 import tools.jackson.databind.DeserializationFeature;
@@ -43,6 +39,8 @@ public final class ConfigurationLoader {
     private static final int SUPPORTED_VERSION = 1;
 
     private static final YAMLMapper MAPPER = YAMLMapper.builder()
+        .changeDefaultVisibility(visibility -> visibility.withFieldVisibility(Visibility.ANY))
+        .changeDefaultNullHandling(nulls -> nulls.withValueNulls(Nulls.SKIP))
         .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
         .enable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
         .disable(MapperFeature.ALLOW_COERCION_OF_SCALARS)
@@ -84,11 +82,7 @@ public final class ConfigurationLoader {
             content = MAPPER.readValue(yaml, Content.class);
         } catch (JacksonException e) {
             TokenStreamLocation location = e.getLocation();
-            int line = location == null ? -1 : location.getLineNr();
-            if (line < 1 && e instanceof UnrecognizedPropertyException unknown) {
-                line = findUnknownPropertyLine(yaml, unknown);
-            }
-            throw new ConfigurationException(file, line, buildReasonFrom(e), e);
+            throw new ConfigurationException(file, location == null ? -1 : location.getLineNr(), buildReasonFrom(e), e);
         }
         if (content.version == null) {
             throw new ConfigurationException(file, -1, "\"version: " + SUPPORTED_VERSION + "\" is missing", null);
@@ -101,40 +95,52 @@ public final class ConfigurationLoader {
                 null
             );
         }
+        validateBetween(file, "format.indentation", content.format.indentation, 0, FormatOptions.MAX_INDENT_SIZE);
+        validateLayout(file, content.layout);
+        return buildConfigurationFrom(content);
+    }
+
+    public static Configuration loadDefaults() {
+        return buildConfigurationFrom(new Content());
+    }
+
+    private static Configuration buildConfigurationFrom(Content content) {
+        Content.LayoutSection layout = content.layout;
         return new Configuration(
-            buildFormatOptionsFrom(file, content.format),
-            content.layout == null ? LayoutOptions.defaults() : buildLayoutOptionsFrom(file, content.layout)
+            new FormatOptions(content.format.indentation),
+            new LayoutOptions(
+                layout.spacing.horizontal,
+                layout.spacing.vertical,
+                layout.activity.width,
+                layout.activity.height,
+                layout.gateway.size,
+                layout.event.size,
+                layout.grid.size,
+                layout.subprocess.padding
+            )
         );
     }
 
-    private static FormatOptions buildFormatOptionsFrom(Path file, Content.FormatSection format) {
-        return new FormatOptions(
-            requireBetween(file, "format.indentation", format.indentation, 0, FormatOptions.MAX_INDENT_SIZE)
-        );
+    private static void validateLayout(Path file, Content.LayoutSection layout) {
+        validateSpacing(file, "layout.spacing.horizontal", layout.spacing.horizontal);
+        validateSpacing(file, "layout.spacing.vertical", layout.spacing.vertical);
+        validateSize(file, "layout.activity.width", layout.activity.width);
+        validateSize(file, "layout.activity.height", layout.activity.height);
+        validateSize(file, "layout.gateway.size", layout.gateway.size);
+        validateSize(file, "layout.event.size", layout.event.size);
+        validateBetween(file, "layout.grid.size", layout.grid.size, 1, LayoutOptions.MAX_GRID);
+        validateSpacing(file, "layout.subprocess.padding", layout.subprocess.padding);
     }
 
-    private static LayoutOptions buildLayoutOptionsFrom(Path file, Content.LayoutSection layout) {
-        return new LayoutOptions(
-            requireSpacing(file, "layout.spacing.horizontal", layout.spacing.horizontal),
-            requireSpacing(file, "layout.spacing.vertical", layout.spacing.vertical),
-            requireSize(file, "layout.activity.width", layout.activity.width),
-            requireSize(file, "layout.activity.height", layout.activity.height),
-            requireSize(file, "layout.gateway.size", layout.gateway.size),
-            requireSize(file, "layout.event.size", layout.event.size),
-            requireBetween(file, "layout.grid.size", layout.grid.size, 1, LayoutOptions.MAX_GRID),
-            requireSpacing(file, "layout.subprocess.padding", layout.subprocess.padding)
-        );
+    private static void validateSpacing(Path file, String key, int value) {
+        validateBetween(file, key, value, 0, LayoutOptions.MAX_SPACING);
     }
 
-    private static int requireSpacing(Path file, String key, int value) {
-        return requireBetween(file, key, value, 0, LayoutOptions.MAX_SPACING);
+    private static void validateSize(Path file, String key, int value) {
+        validateBetween(file, key, value, 1, LayoutOptions.MAX_SIZE);
     }
 
-    private static int requireSize(Path file, String key, int value) {
-        return requireBetween(file, key, value, 1, LayoutOptions.MAX_SIZE);
-    }
-
-    private static int requireBetween(Path file, String key, int value, int min, int max) {
+    private static void validateBetween(Path file, String key, int value, int min, int max) {
         if (value < min || value > max) {
             throw new ConfigurationException(
                 file,
@@ -143,26 +149,6 @@ public final class ConfigurationLoader {
                 null
             );
         }
-        return value;
-    }
-
-    /** Jackson loses the line of an unknown key when it fills a record, so this looks the key up again. */
-    private static int findUnknownPropertyLine(String yaml, UnrecognizedPropertyException e) {
-        JsonPointer path = JsonPointer.empty();
-        for (JacksonException.Reference reference : e.getPath()) {
-            path = path.appendProperty(reference.getPropertyName());
-        }
-        try (JsonParser parser = MAPPER.createParser(yaml)) {
-            while (parser.nextToken() != null) {
-                if (
-                    parser.currentToken() == JsonToken.PROPERTY_NAME
-                    && path.equals(parser.streamReadContext().pathAsPointer())
-                ) {
-                    return parser.currentTokenLocation().getLineNr();
-                }
-            }
-        }
-        throw new IllegalStateException("No key " + path + " in the file that contains it", e);
     }
 
     /** Jackson's own messages mention Java types, so this one uses the keys from the user's file. */
@@ -181,79 +167,61 @@ public final class ConfigurationLoader {
         }
         if (e instanceof MismatchedInputException mismatch && !key.isEmpty()) {
             Class<?> type = mismatch.getTargetType();
-            return "\"" + key + "\" must be " + (Integer.class.equals(type) ? "a whole number" : "a section of keys");
+            return "\"" + key + "\" must be " + (int.class.equals(type) || Integer.class.equals(type)
+                ? "a whole number"
+                : "a section of keys");
         }
         return e.getOriginalMessage();
     }
 
     /**
-     * The file, with a default for every key it leaves out. For a missing section, {@code AS_EMPTY} makes Jackson
-     * create one without values, and its constructor fills in the defaults.
+     * The file, with the defaults for everything it leaves out: Jackson creates these objects and then overwrites only
+     * what the file sets. That is why they are classes and not records, which have to be created with every value.
      */
-    private record Content(
-        @Nullable Integer version,
-        @JsonSetter(nulls = Nulls.AS_EMPTY) FormatSection format,
-        @Nullable LayoutSection layout
-    ) {
-        private record FormatSection(Integer indentation) {
-            @JsonCreator
-            private FormatSection {
-                indentation = Objects.requireNonNullElse(indentation, FormatOptions.defaults().indentSize());
-            }
+    private static final class Content {
+        /** Has no default, because a file without a version is refused. */
+        private @Nullable Integer version;
+        private FormatSection format = new FormatSection();
+        private LayoutSection layout = new LayoutSection();
+
+        /** Camunda Modeler also indents with two spaces. */
+        private static final class FormatSection {
+            private int indentation = 2;
         }
 
-        private record LayoutSection(
-            @JsonSetter(nulls = Nulls.AS_EMPTY) SpacingSection spacing,
-            @JsonSetter(nulls = Nulls.AS_EMPTY) ActivitySection activity,
-            @JsonSetter(nulls = Nulls.AS_EMPTY) GatewaySection gateway,
-            @JsonSetter(nulls = Nulls.AS_EMPTY) EventSection event,
-            @JsonSetter(nulls = Nulls.AS_EMPTY) GridSection grid,
-            @JsonSetter(nulls = Nulls.AS_EMPTY) SubprocessSection subprocess
-        ) {
-            private static final LayoutOptions DEFAULTS = LayoutOptions.defaults();
+        /** The sizes and the grid are Camunda Modeler's, and the gaps are like the ones it leaves. */
+        private static final class LayoutSection {
+            private SpacingSection spacing = new SpacingSection();
+            private ActivitySection activity = new ActivitySection();
+            private GatewaySection gateway = new GatewaySection();
+            private EventSection event = new EventSection();
+            private GridSection grid = new GridSection();
+            private SubprocessSection subprocess = new SubprocessSection();
 
-            private record SpacingSection(Integer horizontal, Integer vertical) {
-                @JsonCreator
-                private SpacingSection {
-                    horizontal = Objects.requireNonNullElse(horizontal, DEFAULTS.horizontalSpacing());
-                    vertical = Objects.requireNonNullElse(vertical, DEFAULTS.verticalSpacing());
-                }
+            private static final class SpacingSection {
+                private int horizontal = 50;
+                private int vertical = 40;
             }
 
-            private record ActivitySection(Integer width, Integer height) {
-                @JsonCreator
-                private ActivitySection {
-                    width = Objects.requireNonNullElse(width, DEFAULTS.activityWidth());
-                    height = Objects.requireNonNullElse(height, DEFAULTS.activityHeight());
-                }
+            private static final class ActivitySection {
+                private int width = 100;
+                private int height = 80;
             }
 
-            private record GatewaySection(Integer size) {
-                @JsonCreator
-                private GatewaySection {
-                    size = Objects.requireNonNullElse(size, DEFAULTS.gatewaySize());
-                }
+            private static final class GatewaySection {
+                private int size = 50;
             }
 
-            private record EventSection(Integer size) {
-                @JsonCreator
-                private EventSection {
-                    size = Objects.requireNonNullElse(size, DEFAULTS.eventSize());
-                }
+            private static final class EventSection {
+                private int size = 36;
             }
 
-            private record GridSection(Integer size) {
-                @JsonCreator
-                private GridSection {
-                    size = Objects.requireNonNullElse(size, DEFAULTS.gridSize());
-                }
+            private static final class GridSection {
+                private int size = 10;
             }
 
-            private record SubprocessSection(Integer padding) {
-                @JsonCreator
-                private SubprocessSection {
-                    padding = Objects.requireNonNullElse(padding, DEFAULTS.subprocessPadding());
-                }
+            private static final class SubprocessSection {
+                private int padding = 30;
             }
         }
     }

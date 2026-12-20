@@ -42,13 +42,14 @@ See [open questions and limitations](../../../docs/open-questions-and-limitation
 | Type | Purpose |
 |---|---|
 | `BpmnLayout` | Entry point. Create one with its options, then call `layout(document)` for each file. |
-| `LayoutOptions` | Spacing, shape sizes, the grid and subprocess padding, with `defaults()`. |
+| `LayoutOptions` | Spacing, shape sizes, the grid and subprocess padding. The defaults are in [bpmn-config](../bpmn-config/README.md). |
 | `LayoutResult` | The laid-out document and whether anything changed. |
 | `BpmnLayoutException` | The file uses something layout doesn't support yet (`isUnsupported()`), or the result failed the safety check (a bug in bpmnfmt). The input is unaffected either way. |
 
 ```java
+LayoutOptions options = new LayoutOptions(50, 40, 100, 80, 50, 36, 10, 30);
 BpmnDocument document = BpmnDocument.read(Files.readAllBytes(path));
-LayoutResult result = new BpmnLayout(LayoutOptions.defaults()).layout(document);
+LayoutResult result = new BpmnLayout(options).layout(document);
 if (result.isChanged()) {
     Files.write(path, result.document().toBytes());
 }

@@ -120,7 +120,7 @@ class FixtureFormattingTest {
     }
 
     private static FormatResult format(BpmnDocument document) {
-        return new BpmnFormatter(FormatOptions.defaults()).format(document);
+        return new BpmnFormatter(new FormatOptions(2)).format(document);
     }
 
     private static List<String> ids(List<? extends BaseElement> elements) {

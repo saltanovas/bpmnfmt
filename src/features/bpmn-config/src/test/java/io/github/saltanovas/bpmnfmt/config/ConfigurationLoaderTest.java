@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import io.github.saltanovas.bpmnfmt.format.FormatOptions;
 import io.github.saltanovas.bpmnfmt.layout.LayoutOptions;
@@ -24,14 +25,34 @@ class ConfigurationLoaderTest {
         Path file = writeConfigurationFile(root, "version: 1\nformat:\n  indentation: 4\n");
 
         assertThat(ConfigurationLoader.loadFrom(file).format()).isEqualTo(new FormatOptions(4));
-        assertThat(ConfigurationLoader.loadFrom(file).layout()).isEqualTo(LayoutOptions.defaults());
+        assertThat(ConfigurationLoader.loadFrom(file).layout()).isEqualTo(ConfigurationLoader.loadDefaults().layout());
+    }
+
+    @Test
+    void setsEveryDefault() {
+        FormatOptions format = ConfigurationLoader.loadDefaults().format();
+        LayoutOptions layout = ConfigurationLoader.loadDefaults().layout();
+
+        assertThat(
+            List.of(
+                format.indentSize(),
+                layout.horizontalSpacing(),
+                layout.verticalSpacing(),
+                layout.activityWidth(),
+                layout.activityHeight(),
+                layout.gatewaySize(),
+                layout.eventSize(),
+                layout.gridSize(),
+                layout.subprocessPadding()
+            )
+        ).allSatisfy(value -> assertThat(value).isPositive());
     }
 
     @Test
     void usesDefaultsForWhatTheFileLeavesOut() throws IOException {
         Path file = writeConfigurationFile(root, "version: 1\n");
 
-        assertThat(ConfigurationLoader.loadFrom(file)).isEqualTo(Configuration.buildWithDefaults());
+        assertThat(ConfigurationLoader.loadFrom(file)).isEqualTo(ConfigurationLoader.loadDefaults());
     }
 
     @ParameterizedTest
@@ -42,7 +63,7 @@ class ConfigurationLoaderTest {
     void usesDefaultsForKeysWithoutAValue(String yaml) throws IOException {
         Path file = writeConfigurationFile(root, "version: 1\n" + yaml + "\n");
 
-        assertThat(ConfigurationLoader.loadFrom(file)).isEqualTo(Configuration.buildWithDefaults());
+        assertThat(ConfigurationLoader.loadFrom(file)).isEqualTo(ConfigurationLoader.loadDefaults());
     }
 
     @Test
@@ -62,7 +83,7 @@ class ConfigurationLoaderTest {
                 padding: 20
             """);
 
-        LayoutOptions defaults = LayoutOptions.defaults();
+        LayoutOptions defaults = ConfigurationLoader.loadDefaults().layout();
         assertThat(ConfigurationLoader.loadFrom(file).layout()).isEqualTo(
             new LayoutOptions(
                 70,
@@ -117,7 +138,7 @@ class ConfigurationLoaderTest {
             "number as key | 'version: 1\nformat:\n  5: 4\n' | 3",
             "null as key | 'version: 1\nformat:\n  ~: 4\n' | 3",
             "quoted key | 'version: 1\nformat:\n  \"in dent\": 4\n' | 3",
-            "section as value | 'version: 1\nformat:\n  x:\n    indent: 4\n' | 3",
+            "section as value | 'version: 1\nformat:\n  x:\n    indent: 4\n' | 4",
             "two unknown keys | 'version: 1\nformat:\n  one: 4\n  two: 4\n' | 3",
             "broken YAML below | 'version: 1\nformat:\n  indent: 4\nlayout: [\n' | 3",
             "Windows line endings | 'version: 1\r\nformat:\r\n  indent: 4\r\n' | 3"}

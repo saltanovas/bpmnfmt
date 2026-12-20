@@ -71,7 +71,7 @@ class BpmnLayoutTest {
 
     @Test
     void putsAStraightProcessInOneLineOnTheGrid() {
-        BpmnDocument result = layout(LINEAR, LayoutOptions.defaults());
+        BpmnDocument result = layout(LINEAR, Fixtures.LAYOUT_OPTIONS);
 
         assertThat(result.geometry().box("Start")).hasValue(new Box(152, 112, 36, 36));
         assertThat(result.geometry().box("Task")).hasValue(new Box(240, 90, 100, 80));
@@ -91,7 +91,7 @@ class BpmnLayoutTest {
 
     @Test
     void changesOnlyTheValuesOfCoordinates() {
-        String text = layout(LINEAR, LayoutOptions.defaults()).text();
+        String text = layout(LINEAR, Fixtures.LAYOUT_OPTIONS).text();
 
         assertThat(text).contains("<dc:Bounds x='152' y='112' width='36' height='36'/>")
             .contains("<di:waypoint x=\"340\" y=\"130\" />\n        <di:waypoint x=\"392\" y=\"130\" />");
@@ -99,7 +99,7 @@ class BpmnLayoutTest {
 
     @Test
     void putsLabelsWhereCamundaModelerPutsThem() {
-        String text = layout(LINEAR, LayoutOptions.defaults()).text();
+        String text = layout(LINEAR, Fixtures.LAYOUT_OPTIONS).text();
 
         // Centred below the start event, 7 under it.
         assertThat(text).contains("<dc:Bounds x=\"130\" y=\"155\" width=\"80\" height=\"14\" />");
@@ -115,7 +115,7 @@ class BpmnLayoutTest {
         System.arraycopy(bom, 0, bytes, 0, bom.length);
         System.arraycopy(body, 0, bytes, bom.length, body.length);
 
-        byte[] result = new BpmnLayout(LayoutOptions.defaults()).layout(BpmnDocument.read(bytes)).document().toBytes();
+        byte[] result = new BpmnLayout(Fixtures.LAYOUT_OPTIONS).layout(BpmnDocument.read(bytes)).document().toBytes();
 
         assertThat(List.of(result[0], result[1], result[2])).containsExactly(bom[0], bom[1], bom[2]);
         String text = new String(result, StandardCharsets.UTF_8);
@@ -124,16 +124,16 @@ class BpmnLayoutTest {
 
     @Test
     void reportsAnUnchangedDocumentAsUnchanged() {
-        BpmnDocument once = layout(LINEAR, LayoutOptions.defaults());
+        BpmnDocument once = layout(LINEAR, Fixtures.LAYOUT_OPTIONS);
 
-        assertThat(new BpmnLayout(LayoutOptions.defaults()).layout(once).isChanged()).isFalse();
+        assertThat(new BpmnLayout(Fixtures.LAYOUT_OPTIONS).layout(once).isChanged()).isFalse();
     }
 
     @Test
     void refusesADocumentWithoutADiagram() {
         String withoutDiagram = LINEAR.replaceAll("(?s)<bpmndi:BPMNDiagram.*</bpmndi:BPMNDiagram>", "");
 
-        assertThatThrownBy(() -> layout(withoutDiagram, LayoutOptions.defaults())).isInstanceOf(
+        assertThatThrownBy(() -> layout(withoutDiagram, Fixtures.LAYOUT_OPTIONS)).isInstanceOf(
             BpmnLayoutException.class
         ).hasMessage("The document has no diagram to lay out");
     }
@@ -151,7 +151,7 @@ class BpmnLayoutTest {
                     + "    </bpmndi:BPMNPlane>"
             );
 
-        assertThatThrownBy(() -> layout(annotated, LayoutOptions.defaults())).isInstanceOf(BpmnLayoutException.class)
+        assertThatThrownBy(() -> layout(annotated, Fixtures.LAYOUT_OPTIONS)).isInstanceOf(BpmnLayoutException.class)
             .hasMessage("Laying out text annotations isn't supported yet: text annotation Note");
     }
 
@@ -162,7 +162,7 @@ class BpmnLayoutTest {
             StandardCharsets.UTF_8
         ).replace("bpmnElement=\"Sub\" isExpanded=\"true\"", "bpmnElement=\"Sub\"");
 
-        assertThatThrownBy(() -> layout(collapsed, LayoutOptions.defaults())).isInstanceOf(BpmnLayoutException.class)
+        assertThatThrownBy(() -> layout(collapsed, Fixtures.LAYOUT_OPTIONS)).isInstanceOf(BpmnLayoutException.class)
             .hasMessageStartingWith("Laying out collapsed subprocesses isn't supported yet: ");
     }
 
@@ -183,7 +183,7 @@ class BpmnLayoutTest {
             StandardCharsets.UTF_8
         ).replace(from, to);
 
-        assertThatThrownBy(() -> layout(changed, LayoutOptions.defaults())).isInstanceOf(BpmnLayoutException.class)
+        assertThatThrownBy(() -> layout(changed, Fixtures.LAYOUT_OPTIONS)).isInstanceOf(BpmnLayoutException.class)
             .hasMessage(message);
     }
 

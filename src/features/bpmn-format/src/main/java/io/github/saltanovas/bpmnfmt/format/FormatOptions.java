@@ -17,9 +17,4 @@ public record FormatOptions(int indentSize) {
             );
         }
     }
-
-    /** Two-space indentation, as Camunda Modeler writes it. */
-    public static FormatOptions defaults() {
-        return new FormatOptions(2);
-    }
 }

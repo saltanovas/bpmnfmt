@@ -13,7 +13,7 @@ import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
 import org.junit.jupiter.api.Test;
 
 class BpmnFormatterTest {
-    private static final BpmnFormatter DEFAULT = new BpmnFormatter(FormatOptions.defaults());
+    private static final BpmnFormatter DEFAULT = new BpmnFormatter(new FormatOptions(2));
 
     private static final Pattern ID = Pattern.compile("<bpmn:(?!sequenceFlow)\\w+ id=\"([^\"]+)\"");
 
@@ -199,7 +199,7 @@ class BpmnFormatterTest {
     }
 
     private static String format(String xml) {
-        return format(xml, FormatOptions.defaults());
+        return format(xml, new FormatOptions(2));
     }
 
     private static String format(String xml, FormatOptions options) {

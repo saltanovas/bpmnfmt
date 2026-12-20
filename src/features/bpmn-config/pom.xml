@@ -15,6 +15,11 @@
   <name>bpmnfmt configuration</name>
   <description>Finds, loads and validates .bpmnfmt.yaml configuration files.</description>
 
+  <properties>
+    <!-- Jackson writes to the fields of the configuration sections, which Error Prone can't see. -->
+    <errorprone.final>-Xep:FieldCanBeFinal:OFF</errorprone.final>
+  </properties>
+
   <dependencies>
     <dependency>
       <groupId>io.github.saltanovas.bpmnfmt</groupId>

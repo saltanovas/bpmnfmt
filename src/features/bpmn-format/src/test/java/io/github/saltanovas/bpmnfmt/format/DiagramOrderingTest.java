@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 
 /** Diagram shapes and edges follow the order of the elements they draw. */
 class DiagramOrderingTest {
-    private static final BpmnFormatter FORMATTER = new BpmnFormatter(FormatOptions.defaults());
+    private static final BpmnFormatter FORMATTER = new BpmnFormatter(new FormatOptions(2));
     private static final String HEADER = """
         <?xml version="1.0" encoding="UTF-8"?>
         <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" \

@@ -9,8 +9,4 @@ import io.github.saltanovas.bpmnfmt.layout.LayoutOptions;
  * @param format settings for the XML formatter
  * @param layout settings for the diagram layout
  */
-public record Configuration(FormatOptions format, LayoutOptions layout) {
-    public static Configuration buildWithDefaults() {
-        return new Configuration(FormatOptions.defaults(), LayoutOptions.defaults());
-    }
-}
+public record Configuration(FormatOptions format, LayoutOptions layout) {}

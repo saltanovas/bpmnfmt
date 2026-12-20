@@ -11,6 +11,9 @@ import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
 
 /** Access to the shared fixture collection in {@code fixtures/}. */
 final class Fixtures {
+    /** The settings that the expected layouts in {@code fixtures/} were made with. */
+    static final LayoutOptions LAYOUT_OPTIONS = new LayoutOptions(50, 40, 100, 80, 50, 36, 10, 30);
+
     /** Set by Maven (see the root pom); a test run without it is a setup error, not a fallback. */
     static final Path ROOT = Path.of(
         Objects.requireNonNull(

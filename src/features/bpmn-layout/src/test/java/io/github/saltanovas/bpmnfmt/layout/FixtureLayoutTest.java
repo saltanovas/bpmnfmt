@@ -43,8 +43,6 @@ class FixtureLayoutTest {
         Pattern.DOTALL
     );
 
-    private static final LayoutOptions OPTIONS = LayoutOptions.defaults();
-
     static Stream<String> supported() throws IOException {
         return Fixtures.valid().filter(fixture -> !REFUSED.containsKey(fixture));
     }
@@ -103,8 +101,10 @@ class FixtureLayoutTest {
                 String type = output.summary(id).type();
                 if (output.scope(id).isEmpty()) {
                     int width = type.endsWith("Gateway")
-                        ? OPTIONS.gatewaySize()
-                        : type.endsWith("Event") ? OPTIONS.eventSize() : OPTIONS.activityWidth();
+                        ? Fixtures.LAYOUT_OPTIONS.gatewaySize()
+                        : type.endsWith("Event")
+                            ? Fixtures.LAYOUT_OPTIONS.eventSize()
+                            : Fixtures.LAYOUT_OPTIONS.activityWidth();
                     assertThat(box.width()).as(id).isEqualTo(width);
                 }
                 for (String other : nodes) {
@@ -130,7 +130,7 @@ class FixtureLayoutTest {
             Box frame = geometry.box(graph.scope().id()).orElseThrow();
             for (String id : graph.nodes()) {
                 Box box = geometry.box(id).orElseThrow();
-                int padding = OPTIONS.subprocessPadding();
+                int padding = Fixtures.LAYOUT_OPTIONS.subprocessPadding();
                 assertThat(box.x()).as(id).isGreaterThanOrEqualTo(frame.x() + padding);
                 assertThat(box.y()).as(id).isGreaterThanOrEqualTo(frame.y() + padding);
                 assertThat(box.x() + box.width()).as(id).isLessThanOrEqualTo(frame.x() + frame.width() - padding);
@@ -301,8 +301,8 @@ class FixtureLayoutTest {
 
         Point before = corner(input, nodes);
         Point after = corner(output, nodes);
-        assertThat(after.x() - before.x()).isGreaterThanOrEqualTo(0).isLessThan(OPTIONS.gridSize());
-        assertThat(after.y() - before.y()).isGreaterThanOrEqualTo(0).isLessThan(OPTIONS.gridSize());
+        assertThat(after.x() - before.x()).isGreaterThanOrEqualTo(0).isLessThan(Fixtures.LAYOUT_OPTIONS.gridSize());
+        assertThat(after.y() - before.y()).isGreaterThanOrEqualTo(0).isLessThan(Fixtures.LAYOUT_OPTIONS.gridSize());
     }
 
     @ParameterizedTest
@@ -312,8 +312,8 @@ class FixtureLayoutTest {
 
         for (String id : nodes(output)) {
             Box box = output.geometry().box(id).orElseThrow();
-            assertThat(box.centerX() % OPTIONS.gridSize()).as(id).isZero();
-            assertThat(box.centerY() % OPTIONS.gridSize()).as(id).isZero();
+            assertThat(box.centerX() % Fixtures.LAYOUT_OPTIONS.gridSize()).as(id).isZero();
+            assertThat(box.centerY() % Fixtures.LAYOUT_OPTIONS.gridSize()).as(id).isZero();
         }
     }
 
@@ -328,7 +328,7 @@ class FixtureLayoutTest {
     }
 
     private static LayoutResult layout(BpmnDocument document) {
-        return new BpmnLayout(OPTIONS).layout(document);
+        return new BpmnLayout(Fixtures.LAYOUT_OPTIONS).layout(document);
     }
 
     private static ControlFlowGraph graph(BpmnDocument document) {

@@ -48,11 +48,6 @@ public record LayoutOptions(
         }
     }
 
-    /** Camunda Modeler's sizes and grid, with gaps like the ones it leaves by default. */
-    public static LayoutOptions defaults() {
-        return new LayoutOptions(50, 40, 100, 80, 50, 36, 10, 30);
-    }
-
     private static void spacing(String name, int value) {
         if (value < 0 || value > MAX_SPACING) {
             throw new IllegalArgumentException(name + " must be between 0 and " + MAX_SPACING + ", was " + value);
