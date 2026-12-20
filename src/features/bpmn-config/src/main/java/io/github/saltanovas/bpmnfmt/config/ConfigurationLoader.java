@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import io.github.saltanovas.bpmnfmt.format.FormatOptions;
@@ -38,6 +39,12 @@ import tools.jackson.dataformat.yaml.YAMLMapper;
 public final class ConfigurationLoader {
     public static final String FILE_NAME = ".bpmnfmt.yaml";
     private static final int SUPPORTED_VERSION = 1;
+
+    /** The sizes, grid and indentation are Camunda Modeler's, and the gaps are like the ones it leaves. */
+    private static final Configuration DEFAULT_CONFIGURATION = new Configuration(
+        new FormatOptions(2),
+        new LayoutOptions(50, 40, 100, 80, 50, 36, 10, 30)
+    );
 
     private static final YAMLMapper MAPPER = YAMLMapper.builder()
         .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
@@ -86,71 +93,129 @@ public final class ConfigurationLoader {
             }
             throw new ConfigurationException(file, line, buildReasonFrom(e), e);
         }
-        if (content.version == null) {
+        if (content.version() == null) {
             throw new ConfigurationException(file, -1, "\"version: " + SUPPORTED_VERSION + "\" is missing", null);
         }
-        if (content.version != SUPPORTED_VERSION) {
+        if (content.version() != SUPPORTED_VERSION) {
             throw new ConfigurationException(
                 file,
                 -1,
-                "version " + content.version + " is not supported; this bpmnfmt reads version " + SUPPORTED_VERSION,
+                "version " + content.version() + " is not supported; this bpmnfmt reads version " + SUPPORTED_VERSION,
                 null
             );
         }
-        validateBetween(file, "format.indentation", content.format.indentation, 0, FormatOptions.MAX_INDENT_SIZE);
-        validateLayout(file, content.layout);
-        return buildConfigurationFrom(content);
+        return buildConfigurationFrom(file, content);
     }
 
     public static Configuration loadDefaults() {
-        return buildConfigurationFrom(new Content());
+        return DEFAULT_CONFIGURATION;
     }
 
-    private static Configuration buildConfigurationFrom(Content content) {
-        Content.LayoutSection layout = content.layout;
+    private static Configuration buildConfigurationFrom(Path file, Content content) {
         return new Configuration(
-            new FormatOptions(content.format.indentation),
-            new LayoutOptions(
-                layout.spacing.horizontal,
-                layout.spacing.vertical,
-                layout.activity.width,
-                layout.activity.height,
-                layout.gateway.size,
-                layout.event.size,
-                layout.grid.size,
-                layout.subprocess.padding
+            new FormatOptions(
+                resolveNumber(
+                    file,
+                    "format.indentation",
+                    readProperty(content.format(), f -> f.indentation()),
+                    DEFAULT_CONFIGURATION.format().indentSize(),
+                    0,
+                    FormatOptions.MAX_INDENT_SIZE
+                )
+            ),
+            resolveLayoutOptionsFrom(file, content.layout())
+        );
+    }
+
+    private static LayoutOptions resolveLayoutOptionsFrom(Path file, Content.@Nullable LayoutSection section) {
+        LayoutOptions defaults = DEFAULT_CONFIGURATION.layout();
+        if (section == null) {
+            return defaults;
+        }
+        return new LayoutOptions(
+            resolveSpacing(
+                file,
+                "layout.spacing.horizontal",
+                readProperty(section.spacing(), s -> s.horizontal()),
+                defaults.horizontalSpacing()
+            ),
+            resolveSpacing(
+                file,
+                "layout.spacing.vertical",
+                readProperty(section.spacing(), s -> s.vertical()),
+                defaults.verticalSpacing()
+            ),
+            resolveSize(
+                file,
+                "layout.activity.width",
+                readProperty(section.activity(), a -> a.width()),
+                defaults.activityWidth()
+            ),
+            resolveSize(
+                file,
+                "layout.activity.height",
+                readProperty(section.activity(), a -> a.height()),
+                defaults.activityHeight()
+            ),
+            resolveSize(
+                file,
+                "layout.gateway.size",
+                readProperty(section.gateway(), g -> g.size()),
+                defaults.gatewaySize()
+            ),
+            resolveSize(
+                file,
+                "layout.event.size",
+                readProperty(section.event(), e -> e.size()),
+                defaults.eventSize()
+            ),
+            resolveNumber(
+                file,
+                "layout.grid.size",
+                readProperty(section.grid(), g -> g.size()),
+                defaults.gridSize(),
+                1,
+                LayoutOptions.MAX_GRID
+            ),
+            resolveSpacing(
+                file,
+                "layout.subprocess.padding",
+                readProperty(section.subprocess(), s -> s.padding()),
+                defaults.subprocessPadding()
             )
         );
     }
 
-    private static void validateLayout(Path file, Content.LayoutSection layout) {
-        validateSpacing(file, "layout.spacing.horizontal", layout.spacing.horizontal);
-        validateSpacing(file, "layout.spacing.vertical", layout.spacing.vertical);
-        validateSize(file, "layout.activity.width", layout.activity.width);
-        validateSize(file, "layout.activity.height", layout.activity.height);
-        validateSize(file, "layout.gateway.size", layout.gateway.size);
-        validateSize(file, "layout.event.size", layout.event.size);
-        validateBetween(file, "layout.grid.size", layout.grid.size, 1, LayoutOptions.MAX_GRID);
-        validateSpacing(file, "layout.subprocess.padding", layout.subprocess.padding);
+    private static <T, R> @Nullable R readProperty(@Nullable T section, Function<T, @Nullable R> accessor) {
+        return section == null ? null : accessor.apply(section);
     }
 
-    private static void validateSpacing(Path file, String key, int value) {
-        validateBetween(file, key, value, 0, LayoutOptions.MAX_SPACING);
+    private static int resolveSpacing(Path file, String key, @Nullable Integer value, int defaultValue) {
+        return resolveNumber(file, key, value, defaultValue, 0, LayoutOptions.MAX_SPACING);
     }
 
-    private static void validateSize(Path file, String key, int value) {
-        validateBetween(file, key, value, 1, LayoutOptions.MAX_SIZE);
+    private static int resolveSize(Path file, String key, @Nullable Integer value, int defaultValue) {
+        return resolveNumber(file, key, value, defaultValue, 1, LayoutOptions.MAX_SIZE);
     }
 
-    private static void validateBetween(Path file, String key, int value, int min, int max) {
-        if (value < min || value > max) {
+    private static int resolveNumber(
+        Path file,
+        String key,
+        @Nullable Integer value,
+        int defaultValue,
+        int min,
+        int max
+    ) {
+        int resolved = Objects.requireNonNullElse(value, defaultValue);
+        if (resolved < min || resolved > max) {
             throw new ConfigurationException(
                 file,
                 -1,
-                key + " must be between " + min + " and " + max + ", was " + value,
+                key + " must be between " + min + " and " + max + ", was " + resolved,
                 null
             );
         }
+        return resolved;
     }
 
     /** Jackson loses the line of an unknown key when it fills a record, so this looks the key up again. */
@@ -193,123 +258,33 @@ public final class ConfigurationLoader {
         return e.getOriginalMessage();
     }
 
-    /**
-     * The file, with the defaults for everything it leaves out. In each section, the constructor without parameters is
-     * for a section that is missing. Jackson calls the other one, with {@code null} for every key that is missing.
-     *
-     * @param version has no default, because a file without a version is refused
-     */
-    private record Content(@Nullable Integer version, FormatSection format, LayoutSection layout) {
-        private Content() {
-            this(null, new FormatSection(), new LayoutSection());
-        }
+    /** What the file says. Everything it leaves out is {@code null}. */
+    private record Content(
+        @Nullable Integer version,
+        @Nullable FormatSection format,
+        @Nullable LayoutSection layout
+    ) {
+        private record FormatSection(@Nullable Integer indentation) {}
 
-        private Content {
-            format = Objects.requireNonNullElseGet(format, FormatSection::new);
-            layout = Objects.requireNonNullElseGet(layout, LayoutSection::new);
-        }
-
-        /** Camunda Modeler also indents with two spaces. */
-        private record FormatSection(Integer indentation) {
-            private FormatSection() {
-                this(2);
-            }
-
-            private FormatSection {
-                indentation = Objects.requireNonNullElse(indentation, 2);
-            }
-        }
-
-        /** The sizes and the grid are Camunda Modeler's, and the gaps are like the ones it leaves. */
         private record LayoutSection(
-            SpacingSection spacing,
-            ActivitySection activity,
-            GatewaySection gateway,
-            EventSection event,
-            GridSection grid,
-            SubprocessSection subprocess
+            @Nullable SpacingSection spacing,
+            @Nullable ActivitySection activity,
+            @Nullable GatewaySection gateway,
+            @Nullable EventSection event,
+            @Nullable GridSection grid,
+            @Nullable SubprocessSection subprocess
         ) {
-            private LayoutSection() {
-                this(
-                    new SpacingSection(),
-                    new ActivitySection(),
-                    new GatewaySection(),
-                    new EventSection(),
-                    new GridSection(),
-                    new SubprocessSection()
-                );
-            }
+            private record SpacingSection(@Nullable Integer horizontal, @Nullable Integer vertical) {}
 
-            private LayoutSection {
-                spacing = Objects.requireNonNullElseGet(spacing, SpacingSection::new);
-                activity = Objects.requireNonNullElseGet(activity, ActivitySection::new);
-                gateway = Objects.requireNonNullElseGet(gateway, GatewaySection::new);
-                event = Objects.requireNonNullElseGet(event, EventSection::new);
-                grid = Objects.requireNonNullElseGet(grid, GridSection::new);
-                subprocess = Objects.requireNonNullElseGet(subprocess, SubprocessSection::new);
-            }
+            private record ActivitySection(@Nullable Integer width, @Nullable Integer height) {}
 
-            private record SpacingSection(Integer horizontal, Integer vertical) {
-                private SpacingSection() {
-                    this(50, 40);
-                }
+            private record GatewaySection(@Nullable Integer size) {}
 
-                private SpacingSection {
-                    horizontal = Objects.requireNonNullElse(horizontal, 50);
-                    vertical = Objects.requireNonNullElse(vertical, 40);
-                }
-            }
+            private record EventSection(@Nullable Integer size) {}
 
-            private record ActivitySection(Integer width, Integer height) {
-                private ActivitySection() {
-                    this(100, 80);
-                }
+            private record GridSection(@Nullable Integer size) {}
 
-                private ActivitySection {
-                    width = Objects.requireNonNullElse(width, 100);
-                    height = Objects.requireNonNullElse(height, 80);
-                }
-            }
-
-            private record GatewaySection(Integer size) {
-                private GatewaySection() {
-                    this(50);
-                }
-
-                private GatewaySection {
-                    size = Objects.requireNonNullElse(size, 50);
-                }
-            }
-
-            private record EventSection(Integer size) {
-                private EventSection() {
-                    this(36);
-                }
-
-                private EventSection {
-                    size = Objects.requireNonNullElse(size, 36);
-                }
-            }
-
-            private record GridSection(Integer size) {
-                private GridSection() {
-                    this(10);
-                }
-
-                private GridSection {
-                    size = Objects.requireNonNullElse(size, 10);
-                }
-            }
-
-            private record SubprocessSection(Integer padding) {
-                private SubprocessSection() {
-                    this(30);
-                }
-
-                private SubprocessSection {
-                    padding = Objects.requireNonNullElse(padding, 30);
-                }
-            }
+            private record SubprocessSection(@Nullable Integer padding) {}
         }
     }
 }
