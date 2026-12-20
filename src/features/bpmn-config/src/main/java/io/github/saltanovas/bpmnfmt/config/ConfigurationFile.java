@@ -50,7 +50,7 @@ public final class ConfigurationFile {
     private ConfigurationFile() {}
 
     /** The configuration that applies to a document: from the nearest file, or the defaults. */
-    public static Configuration readConfigurationFor(Path document) {
+    public static Configuration resolveConfigurationFor(Path document) {
         return findNearestTo(document).map(ConfigurationFile::readConfigurationFrom)
             .orElseGet(Configuration::buildWithDefaults);
     }
@@ -101,12 +101,12 @@ public final class ConfigurationFile {
             );
         }
         return new Configuration(
-            readFormatOptionsFrom(file, content.format),
-            readLayoutOptionsFrom(file, content.layout)
+            resolveFormatOptionsFrom(file, content.format),
+            resolveLayoutOptionsFrom(file, content.layout)
         );
     }
 
-    private static FormatOptions readFormatOptionsFrom(Path file, @Nullable FormatSection section) {
+    private static FormatOptions resolveFormatOptionsFrom(Path file, @Nullable FormatSection section) {
         FormatOptions defaults = FormatOptions.defaults();
         if (section == null || section.indentation == null) {
             return defaults;
@@ -123,7 +123,7 @@ public final class ConfigurationFile {
         return new FormatOptions(indentation);
     }
 
-    private static LayoutOptions readLayoutOptionsFrom(Path file, @Nullable LayoutSection section) {
+    private static LayoutOptions resolveLayoutOptionsFrom(Path file, @Nullable LayoutSection section) {
         LayoutOptions defaults = LayoutOptions.defaults();
         if (section == null) {
             return defaults;
@@ -135,43 +135,26 @@ public final class ConfigurationFile {
         SizeSection grid = section.grid == null ? new SizeSection() : section.grid;
         PaddingSection subprocess = section.subprocess == null ? new PaddingSection() : section.subprocess;
         return new LayoutOptions(
-            getValidSpacingOrDefault(
-                file,
-                "layout.spacing.horizontal",
-                spacing.horizontal,
-                defaults.horizontalSpacing()
-            ),
-            getValidSpacingOrDefault(file, "layout.spacing.vertical", spacing.vertical, defaults.verticalSpacing()),
-            getValidSizeOrDefault(file, "layout.activity.width", activity.width, defaults.activityWidth()),
-            getValidSizeOrDefault(file, "layout.activity.height", activity.height, defaults.activityHeight()),
-            getValidSizeOrDefault(file, "layout.gateway.size", gateway.size, defaults.gatewaySize()),
-            getValidSizeOrDefault(file, "layout.event.size", event.size, defaults.eventSize()),
-            getValidNumberOrDefault(
-                file,
-                "layout.grid.size",
-                grid.size,
-                defaults.gridSize(),
-                1,
-                LayoutOptions.MAX_GRID
-            ),
-            getValidSpacingOrDefault(
-                file,
-                "layout.subprocess.padding",
-                subprocess.padding,
-                defaults.subprocessPadding()
-            )
+            resolveSpacing(file, "layout.spacing.horizontal", spacing.horizontal, defaults.horizontalSpacing()),
+            resolveSpacing(file, "layout.spacing.vertical", spacing.vertical, defaults.verticalSpacing()),
+            resolveSize(file, "layout.activity.width", activity.width, defaults.activityWidth()),
+            resolveSize(file, "layout.activity.height", activity.height, defaults.activityHeight()),
+            resolveSize(file, "layout.gateway.size", gateway.size, defaults.gatewaySize()),
+            resolveSize(file, "layout.event.size", event.size, defaults.eventSize()),
+            resolveNumber(file, "layout.grid.size", grid.size, defaults.gridSize(), 1, LayoutOptions.MAX_GRID),
+            resolveSpacing(file, "layout.subprocess.padding", subprocess.padding, defaults.subprocessPadding())
         );
     }
 
-    private static int getValidSpacingOrDefault(Path file, String key, @Nullable Integer value, int defaultValue) {
-        return getValidNumberOrDefault(file, key, value, defaultValue, 0, LayoutOptions.MAX_SPACING);
+    private static int resolveSpacing(Path file, String key, @Nullable Integer value, int defaultValue) {
+        return resolveNumber(file, key, value, defaultValue, 0, LayoutOptions.MAX_SPACING);
     }
 
-    private static int getValidSizeOrDefault(Path file, String key, @Nullable Integer value, int defaultValue) {
-        return getValidNumberOrDefault(file, key, value, defaultValue, 1, LayoutOptions.MAX_SIZE);
+    private static int resolveSize(Path file, String key, @Nullable Integer value, int defaultValue) {
+        return resolveNumber(file, key, value, defaultValue, 1, LayoutOptions.MAX_SIZE);
     }
 
-    private static int getValidNumberOrDefault(
+    private static int resolveNumber(
         Path file,
         String key,
         @Nullable Integer value,

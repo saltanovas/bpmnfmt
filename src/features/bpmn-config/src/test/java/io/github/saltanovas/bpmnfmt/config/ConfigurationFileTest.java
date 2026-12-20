@@ -121,7 +121,7 @@ class ConfigurationFileTest {
         Files.createDirectories(repository.resolve(".git"));
 
         assertThat(ConfigurationFile.findNearestTo(repository.resolve("process.bpmn"))).isEmpty();
-        assertThat(ConfigurationFile.readConfigurationFor(repository.resolve("process.bpmn"))).isEqualTo(
+        assertThat(ConfigurationFile.resolveConfigurationFor(repository.resolve("process.bpmn"))).isEqualTo(
             Configuration.buildWithDefaults()
         );
     }
