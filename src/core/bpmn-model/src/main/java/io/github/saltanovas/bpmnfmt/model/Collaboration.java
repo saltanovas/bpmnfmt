@@ -59,8 +59,10 @@ public record Collaboration(List<Pool> pools, List<MessageFlow> messageFlows) {
     static Collaboration of(BpmnModelInstance model) {
         List<Pool> pools = new ArrayList<>();
         List<MessageFlow> messageFlows = new ArrayList<>();
-        for (org.operaton.bpm.model.bpmn.instance.Collaboration collaboration : model.getDefinitions()
-            .getChildElementsByType(org.operaton.bpm.model.bpmn.instance.Collaboration.class)) {
+        for (
+            org.operaton.bpm.model.bpmn.instance.Collaboration collaboration : model.getDefinitions()
+                .getChildElementsByType(org.operaton.bpm.model.bpmn.instance.Collaboration.class)
+        ) {
             for (Participant participant : collaboration.getParticipants()) {
                 Process process = participant.getProcess();
                 pools.add(new Pool(participant.getId(), process == null ? null : process.getId()));

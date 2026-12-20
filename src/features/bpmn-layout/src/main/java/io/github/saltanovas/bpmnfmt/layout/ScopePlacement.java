@@ -159,11 +159,13 @@ final class ScopePlacement {
                     )
                 );
             }
-            for (ControlFlowEdge flow : graph.outgoing(id)
-                .stream()
-                .filter(ControlFlowEdge::isSequenceFlow)
-                .sorted(visual.branches())
-                .toList()) {
+            for (
+                ControlFlowEdge flow : graph.outgoing(id)
+                    .stream()
+                    .filter(ControlFlowEdge::isSequenceFlow)
+                    .sorted(visual.branches())
+                    .toList()
+            ) {
                 flows.add(flow);
                 edges.add(
                     host == null

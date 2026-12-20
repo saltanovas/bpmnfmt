@@ -43,7 +43,7 @@ public record ControlFlowEdge(
 
 - Indent with four spaces, and lines are at most 120 characters.
 - If a list of arguments or parameters doesn't fit on one line, put each one on its own line, with the closing `)` on a line of its own.
-- The same goes for conditions: if there are three or more, or they don't fit, each condition goes on its own line, starting with `&&` or `||`. In an `if` or `while`, the conditions then start on the line after `if (`, and `) {` gets a line of its own.
+- The same goes for conditions: if there are three or more, or they don't fit, each condition goes on its own line, starting with `&&` or `||`. In an `if` or `while`, the conditions then start on the line after `if (`, and `) {` gets a line of its own. A `for` header that doesn't fit is laid out the same way, with each of its three parts on its own line.
 - The formatter never joins lines that you split. If a call is wrapped in an odd place, put it on one line and run `spotless:apply` again.
 - A Javadoc `@param` description starts on the same line as the name.
 - Imports come in three groups with a blank line between them: static imports, `java` and `javax`, and everything else.
