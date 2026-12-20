@@ -86,8 +86,7 @@
     <errorprone.own>-XepOpt:EnumSwitchDefault:MaxConstants=10 -XepOpt:ConditionPerLine:MaxOnOneLine=2</errorprone.own>
     <!-- No hidden global state. UnnecessarilyFullyQualified also keeps import-control.xml honest:
          a class used by its full name has no import to check. -->
-    <errorprone.design>-Xep:NonFinalStaticField:ERROR -Xep:MethodCanBeStatic:ERROR -Xep:PrivateConstructorForUtilityClass:ERROR -Xep:SystemExitOutsideMain:ERROR -Xep:UnnecessarilyFullyQualified:ERROR</errorprone.design>
-    <errorprone.final>-Xep:FieldCanBeFinal:ERROR</errorprone.final>
+    <errorprone.design>-Xep:NonFinalStaticField:ERROR -Xep:FieldCanBeFinal:ERROR -Xep:MethodCanBeStatic:ERROR -Xep:PrivateConstructorForUtilityClass:ERROR -Xep:SystemExitOutsideMain:ERROR -Xep:UnnecessarilyFullyQualified:ERROR</errorprone.design>
   </properties>
 
   <dependencyManagement>
@@ -220,7 +219,7 @@
                 One argument, because javac takes a plugin's options as one; it can't contain line
                 breaks, so the checks are listed in errorprone.* properties above.
               -->
-              <arg>-Xplugin:ErrorProne ${errorprone.nullness} ${errorprone.failures} ${errorprone.portability} ${errorprone.unused} ${errorprone.own} ${errorprone.design} ${errorprone.final}</arg>
+              <arg>-Xplugin:ErrorProne ${errorprone.nullness} ${errorprone.failures} ${errorprone.portability} ${errorprone.unused} ${errorprone.own} ${errorprone.design}</arg>
             </compilerArgs>
             <annotationProcessorPaths>
               <path>

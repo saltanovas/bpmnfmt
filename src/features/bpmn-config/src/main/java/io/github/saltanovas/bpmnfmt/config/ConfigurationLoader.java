@@ -8,12 +8,13 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility;
-import com.fasterxml.jackson.annotation.Nulls;
 import io.github.saltanovas.bpmnfmt.format.FormatOptions;
 import io.github.saltanovas.bpmnfmt.layout.LayoutOptions;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonParser;
+import tools.jackson.core.JsonPointer;
+import tools.jackson.core.JsonToken;
 import tools.jackson.core.StreamReadFeature;
 import tools.jackson.core.TokenStreamLocation;
 import tools.jackson.databind.DeserializationFeature;
@@ -39,10 +40,7 @@ public final class ConfigurationLoader {
     private static final int SUPPORTED_VERSION = 1;
 
     private static final YAMLMapper MAPPER = YAMLMapper.builder()
-        .changeDefaultVisibility(visibility -> visibility.withFieldVisibility(Visibility.ANY))
-        .changeDefaultNullHandling(nulls -> nulls.withValueNulls(Nulls.SKIP))
         .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
-        .enable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
         .disable(MapperFeature.ALLOW_COERCION_OF_SCALARS)
         .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
         .build();
@@ -82,7 +80,11 @@ public final class ConfigurationLoader {
             content = MAPPER.readValue(yaml, Content.class);
         } catch (JacksonException e) {
             TokenStreamLocation location = e.getLocation();
-            throw new ConfigurationException(file, location == null ? -1 : location.getLineNr(), buildReasonFrom(e), e);
+            int line = location == null ? -1 : location.getLineNr();
+            if (line < 1 && e instanceof UnrecognizedPropertyException unknown) {
+                line = findUnknownPropertyLine(yaml, unknown);
+            }
+            throw new ConfigurationException(file, line, buildReasonFrom(e), e);
         }
         if (content.version == null) {
             throw new ConfigurationException(file, -1, "\"version: " + SUPPORTED_VERSION + "\" is missing", null);
@@ -151,6 +153,25 @@ public final class ConfigurationLoader {
         }
     }
 
+    /** Jackson loses the line of an unknown key when it fills a record, so this looks the key up again. */
+    private static int findUnknownPropertyLine(String yaml, UnrecognizedPropertyException e) {
+        JsonPointer path = JsonPointer.empty();
+        for (JacksonException.Reference reference : e.getPath()) {
+            path = path.appendProperty(reference.getPropertyName());
+        }
+        try (JsonParser parser = MAPPER.createParser(yaml)) {
+            while (parser.nextToken() != null) {
+                if (
+                    parser.currentToken() == JsonToken.PROPERTY_NAME
+                    && path.equals(parser.streamReadContext().pathAsPointer())
+                ) {
+                    return parser.currentTokenLocation().getLineNr();
+                }
+            }
+        }
+        throw new IllegalStateException("No key " + path + " in the file that contains it", e);
+    }
+
     /** Jackson's own messages mention Java types, so this one uses the keys from the user's file. */
     private static String buildReasonFrom(JacksonException e) {
         String key = e.getPath()
@@ -167,61 +188,127 @@ public final class ConfigurationLoader {
         }
         if (e instanceof MismatchedInputException mismatch && !key.isEmpty()) {
             Class<?> type = mismatch.getTargetType();
-            return "\"" + key + "\" must be " + (int.class.equals(type) || Integer.class.equals(type)
-                ? "a whole number"
-                : "a section of keys");
+            return "\"" + key + "\" must be " + (Integer.class.equals(type) ? "a whole number" : "a section of keys");
         }
         return e.getOriginalMessage();
     }
 
     /**
-     * The file, with the defaults for everything it leaves out: Jackson creates these objects and then overwrites only
-     * what the file sets. That is why they are classes and not records, which have to be created with every value.
+     * The file, with the defaults for everything it leaves out. In each section, the constructor without parameters is
+     * for a section that is missing. Jackson calls the other one, with {@code null} for every key that is missing.
+     *
+     * @param version has no default, because a file without a version is refused
      */
-    private static final class Content {
-        /** Has no default, because a file without a version is refused. */
-        private @Nullable Integer version;
-        private FormatSection format = new FormatSection();
-        private LayoutSection layout = new LayoutSection();
+    private record Content(@Nullable Integer version, FormatSection format, LayoutSection layout) {
+        private Content() {
+            this(null, new FormatSection(), new LayoutSection());
+        }
+
+        private Content {
+            format = Objects.requireNonNullElseGet(format, FormatSection::new);
+            layout = Objects.requireNonNullElseGet(layout, LayoutSection::new);
+        }
 
         /** Camunda Modeler also indents with two spaces. */
-        private static final class FormatSection {
-            private int indentation = 2;
+        private record FormatSection(Integer indentation) {
+            private FormatSection() {
+                this(2);
+            }
+
+            private FormatSection {
+                indentation = Objects.requireNonNullElse(indentation, 2);
+            }
         }
 
         /** The sizes and the grid are Camunda Modeler's, and the gaps are like the ones it leaves. */
-        private static final class LayoutSection {
-            private SpacingSection spacing = new SpacingSection();
-            private ActivitySection activity = new ActivitySection();
-            private GatewaySection gateway = new GatewaySection();
-            private EventSection event = new EventSection();
-            private GridSection grid = new GridSection();
-            private SubprocessSection subprocess = new SubprocessSection();
-
-            private static final class SpacingSection {
-                private int horizontal = 50;
-                private int vertical = 40;
+        private record LayoutSection(
+            SpacingSection spacing,
+            ActivitySection activity,
+            GatewaySection gateway,
+            EventSection event,
+            GridSection grid,
+            SubprocessSection subprocess
+        ) {
+            private LayoutSection() {
+                this(
+                    new SpacingSection(),
+                    new ActivitySection(),
+                    new GatewaySection(),
+                    new EventSection(),
+                    new GridSection(),
+                    new SubprocessSection()
+                );
             }
 
-            private static final class ActivitySection {
-                private int width = 100;
-                private int height = 80;
+            private LayoutSection {
+                spacing = Objects.requireNonNullElseGet(spacing, SpacingSection::new);
+                activity = Objects.requireNonNullElseGet(activity, ActivitySection::new);
+                gateway = Objects.requireNonNullElseGet(gateway, GatewaySection::new);
+                event = Objects.requireNonNullElseGet(event, EventSection::new);
+                grid = Objects.requireNonNullElseGet(grid, GridSection::new);
+                subprocess = Objects.requireNonNullElseGet(subprocess, SubprocessSection::new);
             }
 
-            private static final class GatewaySection {
-                private int size = 50;
+            private record SpacingSection(Integer horizontal, Integer vertical) {
+                private SpacingSection() {
+                    this(50, 40);
+                }
+
+                private SpacingSection {
+                    horizontal = Objects.requireNonNullElse(horizontal, 50);
+                    vertical = Objects.requireNonNullElse(vertical, 40);
+                }
             }
 
-            private static final class EventSection {
-                private int size = 36;
+            private record ActivitySection(Integer width, Integer height) {
+                private ActivitySection() {
+                    this(100, 80);
+                }
+
+                private ActivitySection {
+                    width = Objects.requireNonNullElse(width, 100);
+                    height = Objects.requireNonNullElse(height, 80);
+                }
             }
 
-            private static final class GridSection {
-                private int size = 10;
+            private record GatewaySection(Integer size) {
+                private GatewaySection() {
+                    this(50);
+                }
+
+                private GatewaySection {
+                    size = Objects.requireNonNullElse(size, 50);
+                }
             }
 
-            private static final class SubprocessSection {
-                private int padding = 30;
+            private record EventSection(Integer size) {
+                private EventSection() {
+                    this(36);
+                }
+
+                private EventSection {
+                    size = Objects.requireNonNullElse(size, 36);
+                }
+            }
+
+            private record GridSection(Integer size) {
+                private GridSection() {
+                    this(10);
+                }
+
+                private GridSection {
+                    size = Objects.requireNonNullElse(size, 10);
+                }
+            }
+
+            private record SubprocessSection(Integer padding) {
+                private SubprocessSection() {
+                    this(30);
+                }
+
+                private SubprocessSection {
+                    padding = Objects.requireNonNullElse(padding, 30);
+                }
             }
         }
     }

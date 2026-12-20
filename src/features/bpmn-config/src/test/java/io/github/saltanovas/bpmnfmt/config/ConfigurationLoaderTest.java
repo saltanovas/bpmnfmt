@@ -58,7 +58,8 @@ class ConfigurationLoaderTest {
     @ParameterizedTest
     @ValueSource(
         strings = {"format:", "format:\n  indentation:", "layout:", "layout: {}", "layout:\n  spacing:",
-            "layout:\n  spacing:\n    horizontal:", "layout:\n  gateway: {}"}
+            "layout:\n  spacing:\n    horizontal:", "format: {}", "layout:\n  spacing: {}", "layout:\n  activity: {}",
+            "layout:\n  gateway: {}", "layout:\n  event: {}", "layout:\n  grid: {}", "layout:\n  subprocess: {}"}
     )
     void usesDefaultsForKeysWithoutAValue(String yaml) throws IOException {
         Path file = writeConfigurationFile(root, "version: 1\n" + yaml + "\n");
@@ -138,7 +139,7 @@ class ConfigurationLoaderTest {
             "number as key | 'version: 1\nformat:\n  5: 4\n' | 3",
             "null as key | 'version: 1\nformat:\n  ~: 4\n' | 3",
             "quoted key | 'version: 1\nformat:\n  \"in dent\": 4\n' | 3",
-            "section as value | 'version: 1\nformat:\n  x:\n    indent: 4\n' | 4",
+            "section as value | 'version: 1\nformat:\n  x:\n    indent: 4\n' | 3",
             "two unknown keys | 'version: 1\nformat:\n  one: 4\n  two: 4\n' | 3",
             "broken YAML below | 'version: 1\nformat:\n  indent: 4\nlayout: [\n' | 3",
             "Windows line endings | 'version: 1\r\nformat:\r\n  indent: 4\r\n' | 3"}
