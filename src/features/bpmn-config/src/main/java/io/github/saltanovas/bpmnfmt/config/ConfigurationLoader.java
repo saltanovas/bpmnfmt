@@ -9,9 +9,10 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import org.jspecify.annotations.Nullable;
+
 import io.github.saltanovas.bpmnfmt.format.FormatOptions;
 import io.github.saltanovas.bpmnfmt.layout.LayoutOptions;
-import org.jspecify.annotations.Nullable;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.JsonParser;
 import tools.jackson.core.JsonPointer;
@@ -82,9 +83,10 @@ public final class ConfigurationLoader {
         if (yaml.isBlank()) {
             throw new ConfigurationException(file, -1, "the file is empty", null);
         }
-        Content content;
+
+        @Nullable Content content;
         try {
-            content = MAPPER.readValue(yaml, Content.class);
+            content = MAPPER.readerFor(Content.class).readValue(yaml);
         } catch (JacksonException e) {
             TokenStreamLocation location = e.getLocation();
             int line = location == null ? -1 : location.getLineNr();
@@ -93,17 +95,17 @@ public final class ConfigurationLoader {
             }
             throw new ConfigurationException(file, line, buildReasonFrom(e), e);
         }
+        if (content == null) {
+            throw new ConfigurationException(file, "the file is empty", null);
+        }
+
         if (content.version() == null) {
-            throw new ConfigurationException(file, -1, "\"version: " + SUPPORTED_VERSION + "\" is missing", null);
+            throw new ConfigurationException(file, "\"version: " + SUPPORTED_VERSION + "\" is missing", null);
         }
         if (content.version() != SUPPORTED_VERSION) {
-            throw new ConfigurationException(
-                file,
-                -1,
-                "version " + content.version() + " is not supported; this bpmnfmt reads version " + SUPPORTED_VERSION,
-                null
-            );
+            throw new ConfigurationException(file, "version " + content.version() + " is not supported", null);
         }
+
         return buildConfigurationFrom(file, content);
     }
 
@@ -258,14 +260,12 @@ public final class ConfigurationLoader {
         return e.getOriginalMessage();
     }
 
-    /** What the file says. Everything it leaves out is {@code null}. */
     private record Content(
         @Nullable Integer version,
         @Nullable FormatSection format,
         @Nullable LayoutSection layout
     ) {
         private record FormatSection(@Nullable Integer indentation) {}
-
         private record LayoutSection(
             @Nullable SpacingSection spacing,
             @Nullable ActivitySection activity,
@@ -275,15 +275,10 @@ public final class ConfigurationLoader {
             @Nullable SubprocessSection subprocess
         ) {
             private record SpacingSection(@Nullable Integer horizontal, @Nullable Integer vertical) {}
-
             private record ActivitySection(@Nullable Integer width, @Nullable Integer height) {}
-
             private record GatewaySection(@Nullable Integer size) {}
-
             private record EventSection(@Nullable Integer size) {}
-
             private record GridSection(@Nullable Integer size) {}
-
             private record SubprocessSection(@Nullable Integer padding) {}
         }
     }

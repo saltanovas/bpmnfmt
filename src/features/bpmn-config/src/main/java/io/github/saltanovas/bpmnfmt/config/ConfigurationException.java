@@ -19,6 +19,13 @@ public final class ConfigurationException extends RuntimeException {
         this.line = line;
     }
 
+    ConfigurationException(Path file, String reason, @Nullable Throwable cause) {
+        super(file + ": " + reason, cause);
+        this.reason = reason;
+        this.file = file;
+        this.line = -1;
+    }
+
     public Path getFile() {
         return file;
     }
