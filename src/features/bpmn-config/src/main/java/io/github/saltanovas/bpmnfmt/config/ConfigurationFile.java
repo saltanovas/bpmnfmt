@@ -34,7 +34,6 @@ import tools.jackson.dataformat.yaml.YAMLMapper;
  * an error that names the file and, where known, the line.
  */
 public final class ConfigurationFile {
-    /** The file name bpmnfmt looks for. */
     public static final String NAME = ".bpmnfmt.yaml";
 
     /** The only format version this release reads. */
@@ -49,13 +48,12 @@ public final class ConfigurationFile {
 
     private ConfigurationFile() {}
 
-    /** The configuration that applies to a document: from the nearest file, or the defaults. */
     public static Configuration resolveConfigurationFor(Path document) {
         return findNearestTo(document).map(ConfigurationFile::readConfigurationFrom)
             .orElseGet(Configuration::buildWithDefaults);
     }
 
-    /** The nearest configuration file for a document, if there is one inside its repository. */
+    /** Stops searching at the root of the document's Git repository. */
     public static Optional<Path> findNearestTo(Path document) {
         Path directory = document.toAbsolutePath().normalize().getParent();
         while (directory != null) {
@@ -71,7 +69,6 @@ public final class ConfigurationFile {
         return Optional.empty();
     }
 
-    /** Reads a configuration file. */
     public static Configuration readConfigurationFrom(Path file) {
         String yaml;
         try {
@@ -176,7 +173,7 @@ public final class ConfigurationFile {
         return value;
     }
 
-    /** Jackson's messages name Java types; these name the keys as the user wrote them. */
+    /** Jackson's own messages mention Java types, so this one uses the keys from the user's file. */
     private static String buildReasonFrom(JacksonException e) {
         String key = e.getPath()
             .stream()

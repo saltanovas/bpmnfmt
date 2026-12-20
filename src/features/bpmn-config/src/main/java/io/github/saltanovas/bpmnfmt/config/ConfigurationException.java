@@ -5,7 +5,6 @@ import java.util.OptionalInt;
 
 import org.jspecify.annotations.Nullable;
 
-/** A configuration file that cannot be used, and why. */
 public final class ConfigurationException extends RuntimeException {
     private static final long serialVersionUID = 1L;
 
@@ -20,17 +19,16 @@ public final class ConfigurationException extends RuntimeException {
         this.line = line;
     }
 
-    /** The configuration file. */
     public Path getFile() {
         return file;
     }
 
-    /** What is wrong, without the file and position. */
+    /** Leaves out the file and line, which {@link #getMessage()} includes. */
     public String getReason() {
         return reason;
     }
 
-    /** The 1-based line of the problem, if known. */
+    /** Counts from 1, and is empty if the line is unknown. */
     public OptionalInt getLine() {
         return line > 0 ? OptionalInt.of(line) : OptionalInt.empty();
     }
