@@ -22,8 +22,13 @@ public record LayoutOptions(
     int gridSize,
     int subprocessPadding
 ) {
+    /** The largest spacing accepted. */
     public static final int MAX_SPACING = 1000;
+
+    /** The largest width or height accepted. */
     public static final int MAX_SIZE = 1000;
+
+    /** The largest grid accepted. */
     public static final int MAX_GRID = 100;
 
     /**
