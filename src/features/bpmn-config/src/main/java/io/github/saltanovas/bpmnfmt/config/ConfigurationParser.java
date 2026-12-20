@@ -3,21 +3,14 @@ package io.github.saltanovas.bpmnfmt.config;
 import java.nio.file.Path;
 import java.util.Objects;
 import java.util.function.Function;
-import java.util.stream.Collectors;
-
-import org.jspecify.annotations.Nullable;
 
 import io.github.saltanovas.bpmnfmt.format.FormatOptions;
 import io.github.saltanovas.bpmnfmt.layout.LayoutOptions;
+import org.jspecify.annotations.Nullable;
 import tools.jackson.core.JacksonException;
-import tools.jackson.core.JsonParser;
-import tools.jackson.core.JsonPointer;
-import tools.jackson.core.JsonToken;
 import tools.jackson.core.StreamReadFeature;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.MapperFeature;
-import tools.jackson.databind.exc.MismatchedInputException;
-import tools.jackson.databind.exc.UnrecognizedPropertyException;
 import tools.jackson.dataformat.yaml.YAMLMapper;
 
 /**
@@ -48,24 +41,25 @@ final class ConfigurationParser {
 
     private Configuration parseConfiguration(String yaml) {
         if (yaml.isBlank()) {
-            throw new ConfigurationException(file, "the file is empty", null);
+            throw new ConfigurationException(file, "the file is empty");
         }
 
-        @Nullable Content content;
+        @Nullable
+        Content content;
         try {
             content = MAPPER.readerFor(Content.class).readValue(yaml);
         } catch (JacksonException e) {
-            throw translateJacksonException(yaml, e);
+            throw new ConfigurationException(file, yaml, e);
         }
         if (content == null) {
-            throw new ConfigurationException(file, "the file is empty", null);
+            throw new ConfigurationException(file, "the file is empty");
         }
 
         if (content.version() == null) {
-            throw new ConfigurationException(file, "\"version: " + SUPPORTED_VERSION + "\" is missing", null);
+            throw new ConfigurationException(file, "\"version: " + SUPPORTED_VERSION + "\" is missing");
         }
         if (content.version() != SUPPORTED_VERSION) {
-            throw new ConfigurationException(file, "version " + content.version() + " is not supported", null);
+            throw new ConfigurationException(file, "version " + content.version() + " is not supported");
         }
 
         return new Configuration(
@@ -160,63 +154,10 @@ final class ConfigurationParser {
         if (resolved < min || resolved > max) {
             throw new ConfigurationException(
                 file,
-                key + " must be between " + min + " and " + max + ", was " + resolved,
-                null
+                key + " must be between " + min + " and " + max + ", was " + resolved
             );
         }
         return resolved;
-    }
-
-    private ConfigurationException translateJacksonException(String yaml, JacksonException e) {
-        var location = e.getLocation();
-        int line = location == null ? -1 : location.getLineNr();
-        if (line < 1 && e instanceof UnrecognizedPropertyException unknown) {
-            line = findUnknownPropertyLine(yaml, unknown);
-        }
-        return new ConfigurationException(file, line, buildReasonFrom(e), e);
-    }
-
-    /**
-     * Jackson loses the line of an unknown key when it fills a record, so this looks the key up again. Returns -1 if it
-     * is not found.
-     */
-    private static int findUnknownPropertyLine(String yaml, UnrecognizedPropertyException e) {
-        JsonPointer path = JsonPointer.empty();
-        for (JacksonException.Reference reference : e.getPath()) {
-            path = path.appendProperty(reference.getPropertyName());
-        }
-        try (JsonParser parser = MAPPER.createParser(yaml)) {
-            while (parser.nextToken() != null) {
-                if (
-                    parser.currentToken() == JsonToken.PROPERTY_NAME
-                    && path.equals(parser.streamReadContext().pathAsPointer())
-                ) {
-                    return parser.currentTokenLocation().getLineNr();
-                }
-            }
-        }
-        return -1;
-    }
-
-    /** Jackson's own messages mention Java types, so this one uses the keys from the user's file. */
-    private static String buildReasonFrom(JacksonException e) {
-        String key = e.getPath()
-            .stream()
-            .map(JacksonException.Reference::getPropertyName)
-            .filter(Objects::nonNull)
-            .collect(Collectors.joining("."));
-        if (e instanceof UnrecognizedPropertyException unknown) {
-            return "unknown key \"" + key + "\"; known keys here: " + unknown.getKnownPropertyIds()
-                .stream()
-                .map(String::valueOf)
-                .sorted()
-                .collect(Collectors.joining(", "));
-        }
-        if (e instanceof MismatchedInputException mismatch && !key.isEmpty()) {
-            Class<?> type = mismatch.getTargetType();
-            return "\"" + key + "\" must be " + (Integer.class.equals(type) ? "a whole number" : "a section of keys");
-        }
-        return e.getOriginalMessage();
     }
 
     private record Content(
