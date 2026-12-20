@@ -26,7 +26,7 @@ public final class ConfigurationException extends RuntimeException {
     }
 
     ConfigurationException(Path file, String yaml, JacksonException e) {
-        this(file, findLineOf(yaml, e), buildReasonFrom(e), e);
+        this(file, resolveInvalidConfigurationLineNumber(yaml, e), buildReasonFrom(e), e);
     }
 
     private ConfigurationException(Path file, int line, String reason, @Nullable Throwable cause) {
@@ -40,17 +40,15 @@ public final class ConfigurationException extends RuntimeException {
         return file;
     }
 
-    /** Leaves out the file and line, which {@link #getMessage()} includes. */
     public String getReason() {
         return reason;
     }
 
-    /** Counts from 1, and is empty if the line is unknown. */
     public OptionalInt getLine() {
         return line > 0 ? OptionalInt.of(line) : OptionalInt.empty();
     }
 
-    private static int findLineOf(String yaml, JacksonException e) {
+    private static int resolveInvalidConfigurationLineNumber(String yaml, JacksonException e) {
         var location = e.getLocation();
         int line = location == null ? -1 : location.getLineNr();
         return line < 1 && e instanceof UnrecognizedPropertyException unknown

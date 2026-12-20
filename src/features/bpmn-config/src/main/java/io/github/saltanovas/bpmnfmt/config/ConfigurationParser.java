@@ -69,95 +69,108 @@ final class ConfigurationParser {
     }
 
     private FormatOptions resolveFormatOptions(Content.@Nullable FormatSection section) {
-        FormatOptions defaults = Configuration.defaults().format();
-        if (section == null) {
-            return defaults;
-        }
-        return new FormatOptions(
-            resolveNumber(
-                "format.indentation",
-                section.indentation(),
-                defaults.indentSize(),
-                FormatOptions.MIN_INDENT_SIZE,
-                FormatOptions.MAX_INDENT_SIZE
-            )
-        );
+        return new FormatOptions(resolve(NumericProperty.INDENTATION, section, f -> f.indentation()));
     }
 
     private LayoutOptions resolveLayoutOptions(Content.@Nullable LayoutSection section) {
-        LayoutOptions defaults = Configuration.defaults().layout();
         if (section == null) {
-            return defaults;
+            return Configuration.defaults().layout();
         }
-        var spacing = section.spacing();
-        var activity = section.activity();
         return new LayoutOptions(
-            resolveSpacing(
-                "layout.spacing.horizontal",
-                readProperty(spacing, s -> s.horizontal()),
-                defaults.horizontalSpacing()
-            ),
-            resolveSpacing(
-                "layout.spacing.vertical",
-                readProperty(spacing, s -> s.vertical()),
-                defaults.verticalSpacing()
-            ),
-            resolveSize(
-                "layout.activity.width",
-                readProperty(activity, a -> a.width()),
-                defaults.activityWidth()
-            ),
-            resolveSize(
-                "layout.activity.height",
-                readProperty(activity, a -> a.height()),
-                defaults.activityHeight()
-            ),
-            resolveSize(
-                "layout.gateway.size",
-                readProperty(section.gateway(), g -> g.size()),
-                defaults.gatewaySize()
-            ),
-            resolveSize(
-                "layout.event.size",
-                readProperty(section.event(), e -> e.size()),
-                defaults.eventSize()
-            ),
-            resolveNumber(
-                "layout.grid.size",
-                readProperty(section.grid(), g -> g.size()),
-                defaults.gridSize(),
-                LayoutOptions.MIN_GRID,
-                LayoutOptions.MAX_GRID
-            ),
-            resolveSpacing(
-                "layout.subprocess.padding",
-                readProperty(section.subprocess(), s -> s.padding()),
-                defaults.subprocessPadding()
-            )
+            resolve(NumericProperty.HORIZONTAL_SPACING, section.spacing(), s -> s.horizontal()),
+            resolve(NumericProperty.VERTICAL_SPACING, section.spacing(), s -> s.vertical()),
+            resolve(NumericProperty.ACTIVITY_WIDTH, section.activity(), a -> a.width()),
+            resolve(NumericProperty.ACTIVITY_HEIGHT, section.activity(), a -> a.height()),
+            resolve(NumericProperty.GATEWAY_SIZE, section.gateway(), g -> g.size()),
+            resolve(NumericProperty.EVENT_SIZE, section.event(), e -> e.size()),
+            resolve(NumericProperty.GRID_SIZE, section.grid(), g -> g.size()),
+            resolve(NumericProperty.SUBPROCESS_PADDING, section.subprocess(), s -> s.padding())
         );
     }
 
-    private static <T, R> @Nullable R readProperty(@Nullable T section, Function<T, @Nullable R> accessor) {
-        return section == null ? null : accessor.apply(section);
-    }
-
-    private int resolveSpacing(String key, @Nullable Integer value, int defaultValue) {
-        return resolveNumber(key, value, defaultValue, LayoutOptions.MIN_SPACING, LayoutOptions.MAX_SPACING);
-    }
-
-    private int resolveSize(String key, @Nullable Integer value, int defaultValue) {
-        return resolveNumber(key, value, defaultValue, LayoutOptions.MIN_SIZE, LayoutOptions.MAX_SIZE);
-    }
-
-    private int resolveNumber(String key, @Nullable Integer value, int defaultValue, int min, int max) {
-        int resolved = Objects.requireNonNullElse(value, defaultValue);
-        if (resolved < min || resolved > max) {
+    private <T> int resolve(
+        NumericProperty property,
+        @Nullable T section,
+        Function<T, @Nullable Integer> accessor
+    ) {
+        Integer value = section == null ? null : accessor.apply(section);
+        int resolved = Objects.requireNonNullElse(value, property.defaultValue);
+        if (resolved < property.min || resolved > property.max) {
             throw new ConfigurationException(
                 file,
-                key + " must be between " + min + " and " + max + ", was " + resolved
+                property.key + " must be between " + property.min + " and " + property.max + ", was " + resolved
             );
         }
         return resolved;
+    }
+
+    private enum NumericProperty {
+        INDENTATION(
+            "format.indentation",
+            Configuration.defaults().format().indentSize(),
+            FormatOptions.MIN_INDENT_SIZE,
+            FormatOptions.MAX_INDENT_SIZE
+        ),
+        HORIZONTAL_SPACING(
+            "layout.spacing.horizontal",
+            Configuration.defaults().layout().horizontalSpacing(),
+            LayoutOptions.MIN_SPACING,
+            LayoutOptions.MAX_SPACING
+        ),
+        VERTICAL_SPACING(
+            "layout.spacing.vertical",
+            Configuration.defaults().layout().verticalSpacing(),
+            LayoutOptions.MIN_SPACING,
+            LayoutOptions.MAX_SPACING
+        ),
+        ACTIVITY_WIDTH(
+            "layout.activity.width",
+            Configuration.defaults().layout().activityWidth(),
+            LayoutOptions.MIN_SIZE,
+            LayoutOptions.MAX_SIZE
+        ),
+        ACTIVITY_HEIGHT(
+            "layout.activity.height",
+            Configuration.defaults().layout().activityHeight(),
+            LayoutOptions.MIN_SIZE,
+            LayoutOptions.MAX_SIZE
+        ),
+        GATEWAY_SIZE(
+            "layout.gateway.size",
+            Configuration.defaults().layout().gatewaySize(),
+            LayoutOptions.MIN_SIZE,
+            LayoutOptions.MAX_SIZE
+        ),
+        EVENT_SIZE(
+            "layout.event.size",
+            Configuration.defaults().layout().eventSize(),
+            LayoutOptions.MIN_SIZE,
+            LayoutOptions.MAX_SIZE
+        ),
+        GRID_SIZE(
+            "layout.grid.size",
+            Configuration.defaults().layout().gridSize(),
+            LayoutOptions.MIN_GRID,
+            LayoutOptions.MAX_GRID
+        ),
+        SUBPROCESS_PADDING(
+            "layout.subprocess.padding",
+            Configuration.defaults().layout().subprocessPadding(),
+            LayoutOptions.MIN_SPACING,
+            LayoutOptions.MAX_SPACING
+        );
+
+        private final String key;
+        private final int defaultValue;
+        private final int min;
+        private final int max;
+
+        NumericProperty(String key, int defaultValue, int min, int max) {
+            this.key = key;
+            this.defaultValue = defaultValue;
+            this.min = min;
+            this.max = max;
+        }
     }
 
     private record Content(
