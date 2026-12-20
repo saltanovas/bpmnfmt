@@ -102,7 +102,9 @@ class ConfigurationLoaderTest {
     @ParameterizedTest(name = "{0}")
     @CsvSource(
         delimiter = '|',
-        value = {"empty file | '' | empty", "no version | 'format:\n  indentation: 4\n' | \"version: 1\" is missing",
+        value = {"empty file | '' | empty", "only null | 'null' | the file is empty",
+            "only a document start | '---\n' | the file is empty",
+            "no version | 'format:\n  indentation: 4\n' | \"version: 1\" is missing",
             "newer version | 'version: 2\n' | version 2 is not supported",
             "unknown key | 'version: 1\nformat:\n  indent: 4\n' | unknown key \"format.indent\"; known keys here: indentation",
             "unknown section | 'version: 1\nlint: {}\n' | unknown key \"lint\"",

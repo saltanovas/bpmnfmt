@@ -9,16 +9,14 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import org.jspecify.annotations.Nullable;
-
 import io.github.saltanovas.bpmnfmt.format.FormatOptions;
 import io.github.saltanovas.bpmnfmt.layout.LayoutOptions;
+import org.jspecify.annotations.Nullable;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.JsonParser;
 import tools.jackson.core.JsonPointer;
 import tools.jackson.core.JsonToken;
 import tools.jackson.core.StreamReadFeature;
-import tools.jackson.core.TokenStreamLocation;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.MapperFeature;
 import tools.jackson.databind.exc.MismatchedInputException;
@@ -81,19 +79,15 @@ public final class ConfigurationLoader {
             throw new UncheckedIOException("Cannot read " + file, e);
         }
         if (yaml.isBlank()) {
-            throw new ConfigurationException(file, -1, "the file is empty", null);
+            throw new ConfigurationException(file, "the file is empty", null);
         }
 
-        @Nullable Content content;
+        @Nullable
+        Content content;
         try {
             content = MAPPER.readerFor(Content.class).readValue(yaml);
         } catch (JacksonException e) {
-            TokenStreamLocation location = e.getLocation();
-            int line = location == null ? -1 : location.getLineNr();
-            if (line < 1 && e instanceof UnrecognizedPropertyException unknown) {
-                line = findUnknownPropertyLine(yaml, unknown);
-            }
-            throw new ConfigurationException(file, line, buildReasonFrom(e), e);
+            throw translateJacksonException(file, yaml, e);
         }
         if (content == null) {
             throw new ConfigurationException(file, "the file is empty", null);
@@ -106,121 +100,26 @@ public final class ConfigurationLoader {
             throw new ConfigurationException(file, "version " + content.version() + " is not supported", null);
         }
 
-        return buildConfigurationFrom(file, content);
+        return new ConfigurationResolver(file).resolveConfiguration(content);
     }
 
     public static Configuration loadDefaults() {
         return DEFAULT_CONFIGURATION;
     }
 
-    private static Configuration buildConfigurationFrom(Path file, Content content) {
-        return new Configuration(
-            new FormatOptions(
-                resolveNumber(
-                    file,
-                    "format.indentation",
-                    readProperty(content.format(), f -> f.indentation()),
-                    DEFAULT_CONFIGURATION.format().indentSize(),
-                    0,
-                    FormatOptions.MAX_INDENT_SIZE
-                )
-            ),
-            resolveLayoutOptionsFrom(file, content.layout())
-        );
-    }
-
-    private static LayoutOptions resolveLayoutOptionsFrom(Path file, Content.@Nullable LayoutSection section) {
-        LayoutOptions defaults = DEFAULT_CONFIGURATION.layout();
-        if (section == null) {
-            return defaults;
+    private static ConfigurationException translateJacksonException(Path file, String yaml, JacksonException e) {
+        var location = e.getLocation();
+        int line = location == null ? -1 : location.getLineNr();
+        if (line < 1 && e instanceof UnrecognizedPropertyException unknown) {
+            line = findUnknownPropertyLine(yaml, unknown);
         }
-        return new LayoutOptions(
-            resolveSpacing(
-                file,
-                "layout.spacing.horizontal",
-                readProperty(section.spacing(), s -> s.horizontal()),
-                defaults.horizontalSpacing()
-            ),
-            resolveSpacing(
-                file,
-                "layout.spacing.vertical",
-                readProperty(section.spacing(), s -> s.vertical()),
-                defaults.verticalSpacing()
-            ),
-            resolveSize(
-                file,
-                "layout.activity.width",
-                readProperty(section.activity(), a -> a.width()),
-                defaults.activityWidth()
-            ),
-            resolveSize(
-                file,
-                "layout.activity.height",
-                readProperty(section.activity(), a -> a.height()),
-                defaults.activityHeight()
-            ),
-            resolveSize(
-                file,
-                "layout.gateway.size",
-                readProperty(section.gateway(), g -> g.size()),
-                defaults.gatewaySize()
-            ),
-            resolveSize(
-                file,
-                "layout.event.size",
-                readProperty(section.event(), e -> e.size()),
-                defaults.eventSize()
-            ),
-            resolveNumber(
-                file,
-                "layout.grid.size",
-                readProperty(section.grid(), g -> g.size()),
-                defaults.gridSize(),
-                1,
-                LayoutOptions.MAX_GRID
-            ),
-            resolveSpacing(
-                file,
-                "layout.subprocess.padding",
-                readProperty(section.subprocess(), s -> s.padding()),
-                defaults.subprocessPadding()
-            )
-        );
+        return new ConfigurationException(file, line, buildReasonFrom(e), e);
     }
 
-    private static <T, R> @Nullable R readProperty(@Nullable T section, Function<T, @Nullable R> accessor) {
-        return section == null ? null : accessor.apply(section);
-    }
-
-    private static int resolveSpacing(Path file, String key, @Nullable Integer value, int defaultValue) {
-        return resolveNumber(file, key, value, defaultValue, 0, LayoutOptions.MAX_SPACING);
-    }
-
-    private static int resolveSize(Path file, String key, @Nullable Integer value, int defaultValue) {
-        return resolveNumber(file, key, value, defaultValue, 1, LayoutOptions.MAX_SIZE);
-    }
-
-    private static int resolveNumber(
-        Path file,
-        String key,
-        @Nullable Integer value,
-        int defaultValue,
-        int min,
-        int max
-    ) {
-        int resolved = Objects.requireNonNullElse(value, defaultValue);
-        if (resolved < min || resolved > max) {
-            throw new ConfigurationException(
-                file,
-                -1,
-                key + " must be between " + min + " and " + max + ", was " + resolved,
-                null
-            );
-        }
-        return resolved;
-    }
-
-    /** Jackson loses the line of an unknown key when it fills a record, so this looks the key up again. */
+    /**
+     * Jackson loses the line of an unknown key when it fills a record, so this looks the key up again. Returns -1 if it
+     * is not found.
+     */
     private static int findUnknownPropertyLine(String yaml, UnrecognizedPropertyException e) {
         JsonPointer path = JsonPointer.empty();
         for (JacksonException.Reference reference : e.getPath()) {
@@ -236,7 +135,7 @@ public final class ConfigurationLoader {
                 }
             }
         }
-        throw new IllegalStateException("No key " + path + " in the file that contains it", e);
+        return -1;
     }
 
     /** Jackson's own messages mention Java types, so this one uses the keys from the user's file. */
@@ -258,6 +157,106 @@ public final class ConfigurationLoader {
             return "\"" + key + "\" must be " + (Integer.class.equals(type) ? "a whole number" : "a section of keys");
         }
         return e.getOriginalMessage();
+    }
+
+    /** Uses the default for everything the file leaves out, and refuses values that are out of range. */
+    private record ConfigurationResolver(Path file) {
+        private Configuration resolveConfiguration(Content content) {
+            return new Configuration(resolveFormatOptions(content.format()), resolveLayoutOptions(content.layout()));
+        }
+
+        private FormatOptions resolveFormatOptions(Content.@Nullable FormatSection section) {
+            var defaults = DEFAULT_CONFIGURATION.format();
+            if (section == null) {
+                return defaults;
+            }
+            return new FormatOptions(
+                resolveNumber(
+                    "format.indentation",
+                    section.indentation(),
+                    defaults.indentSize(),
+                    0,
+                    FormatOptions.MAX_INDENT_SIZE
+                )
+            );
+        }
+
+        private LayoutOptions resolveLayoutOptions(Content.@Nullable LayoutSection section) {
+            var defaults = DEFAULT_CONFIGURATION.layout();
+            if (section == null) {
+                return defaults;
+            }
+            var spacing = section.spacing();
+            var activity = section.activity();
+            return new LayoutOptions(
+                resolveSpacing(
+                    "layout.spacing.horizontal",
+                    readProperty(spacing, s -> s.horizontal()),
+                    defaults.horizontalSpacing()
+                ),
+                resolveSpacing(
+                    "layout.spacing.vertical",
+                    readProperty(spacing, s -> s.vertical()),
+                    defaults.verticalSpacing()
+                ),
+                resolveSize(
+                    "layout.activity.width",
+                    readProperty(activity, a -> a.width()),
+                    defaults.activityWidth()
+                ),
+                resolveSize(
+                    "layout.activity.height",
+                    readProperty(activity, a -> a.height()),
+                    defaults.activityHeight()
+                ),
+                resolveSize(
+                    "layout.gateway.size",
+                    readProperty(section.gateway(), g -> g.size()),
+                    defaults.gatewaySize()
+                ),
+                resolveSize(
+                    "layout.event.size",
+                    readProperty(section.event(), e -> e.size()),
+                    defaults.eventSize()
+                ),
+                resolveNumber(
+                    "layout.grid.size",
+                    readProperty(section.grid(), g -> g.size()),
+                    defaults.gridSize(),
+                    1,
+                    LayoutOptions.MAX_GRID
+                ),
+                resolveSpacing(
+                    "layout.subprocess.padding",
+                    readProperty(section.subprocess(), s -> s.padding()),
+                    defaults.subprocessPadding()
+                )
+            );
+        }
+
+        private static <T, R> @Nullable R readProperty(@Nullable T section, Function<T, @Nullable R> accessor) {
+            return section == null ? null : accessor.apply(section);
+        }
+
+        private int resolveSpacing(String key, @Nullable Integer value, int defaultValue) {
+            return resolveNumber(key, value, defaultValue, 0, LayoutOptions.MAX_SPACING);
+        }
+
+        private int resolveSize(String key, @Nullable Integer value, int defaultValue) {
+            return resolveNumber(key, value, defaultValue, 1, LayoutOptions.MAX_SIZE);
+        }
+
+        private int resolveNumber(String key, @Nullable Integer value, int defaultValue, int min, int max) {
+            int resolved = Objects.requireNonNullElse(value, defaultValue);
+            if (resolved < min || resolved > max) {
+                throw new ConfigurationException(
+                    file,
+                    key + " must be between " + min + " and " + max + ", was " + resolved,
+                    null
+                );
+            }
+            return resolved;
+        }
     }
 
     private record Content(
