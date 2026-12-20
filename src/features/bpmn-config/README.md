@@ -58,5 +58,5 @@ Anything bpmnfmt doesn't understand is an error, never ignored: an unknown key, 
 | Type | Purpose |
 |---|---|
 | `ConfigurationFile` | `resolveConfigurationFor(document)`, `findNearestTo(document)` and `readConfigurationFrom(file)`. |
-| `Configuration` | The settings, with `defaults()`: the formatter's and the layout's options. |
+| `Configuration` | The settings, with `buildWithDefaults()`: the formatter's and the layout's options. |
 | `ConfigurationException` | A file that can't be used: the file, the line if known, and the reason. |
