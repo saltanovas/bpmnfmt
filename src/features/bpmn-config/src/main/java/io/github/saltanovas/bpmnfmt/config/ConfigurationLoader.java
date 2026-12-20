@@ -22,7 +22,7 @@ import tools.jackson.databind.exc.UnrecognizedPropertyException;
 import tools.jackson.dataformat.yaml.YAMLMapper;
 
 /**
- * Finds and reads {@code .bpmnfmt.yaml}.
+ * Finds and loads {@code .bpmnfmt.yaml}.
  *
  * <p>
  * The file applies to the BPMN documents in its directory and below. The search for it starts in the document's
@@ -30,14 +30,13 @@ import tools.jackson.dataformat.yaml.YAMLMapper;
  * {@code .git} entry), so a file elsewhere on the machine never applies by accident.
  *
  * <p>
- * Reading is strict: an unknown key, a wrong type, a missing or unsupported {@code version} or an out-of-range value is
+ * Loading is strict: an unknown key, a wrong type, a missing or unsupported {@code version} or an out-of-range value is
  * an error that names the file and, where known, the line.
  */
-public final class ConfigurationFile {
-    public static final String NAME = ".bpmnfmt.yaml";
+public final class ConfigurationLoader {
+    public static final String FILE_NAME = ".bpmnfmt.yaml";
 
-    /** The only format version this release reads. */
-    public static final int VERSION = 1;
+    public static final int SUPPORTED_VERSION = 1;
 
     private static final YAMLMapper MAPPER = YAMLMapper.builder()
         .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
@@ -46,18 +45,13 @@ public final class ConfigurationFile {
         .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
         .build();
 
-    private ConfigurationFile() {}
-
-    public static Configuration resolveConfigurationFor(Path document) {
-        return findNearestTo(document).map(ConfigurationFile::readConfigurationFrom)
-            .orElseGet(Configuration::buildWithDefaults);
-    }
+    private ConfigurationLoader() {}
 
     /** Stops searching at the root of the document's Git repository. */
-    public static Optional<Path> findNearestTo(Path document) {
+    public static Optional<Path> findNearestFileTo(Path document) {
         Path directory = document.toAbsolutePath().normalize().getParent();
         while (directory != null) {
-            Path candidate = directory.resolve(NAME);
+            Path candidate = directory.resolve(FILE_NAME);
             if (Files.isRegularFile(candidate)) {
                 return Optional.of(candidate);
             }
@@ -69,7 +63,7 @@ public final class ConfigurationFile {
         return Optional.empty();
     }
 
-    public static Configuration readConfigurationFrom(Path file) {
+    public static Configuration loadFrom(Path file) {
         String yaml;
         try {
             yaml = Files.readString(file);
@@ -87,13 +81,13 @@ public final class ConfigurationFile {
             throw new ConfigurationException(file, location == null ? -1 : location.getLineNr(), buildReasonFrom(e), e);
         }
         if (content.version == null) {
-            throw new ConfigurationException(file, -1, "\"version: " + VERSION + "\" is missing", null);
+            throw new ConfigurationException(file, -1, "\"version: " + SUPPORTED_VERSION + "\" is missing", null);
         }
-        if (content.version != VERSION) {
+        if (content.version != SUPPORTED_VERSION) {
             throw new ConfigurationException(
                 file,
                 -1,
-                "version " + content.version + " is not supported; this bpmnfmt reads version " + VERSION,
+                "version " + content.version + " is not supported; this bpmnfmt reads version " + SUPPORTED_VERSION,
                 null
             );
         }

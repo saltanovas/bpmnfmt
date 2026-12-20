@@ -1,6 +1,6 @@
 # bpmn-config
 
-Finds, reads and checks `.bpmnfmt.yaml`, the configuration file for a repository or project.
+Finds, loads and checks `.bpmnfmt.yaml`, the configuration file for a repository or project.
 
 Builds on `bpmn-format` and `bpmn-layout` (their options are what the file sets).
 
@@ -49,7 +49,7 @@ A file applies to the BPMN files in its folder and below. For a BPMN file, bpmnf
 
 A caller can also name a file explicitly; then no search happens. The command line does this with `--config`.
 
-## Reading is strict
+## Loading is strict
 
 Anything bpmnfmt doesn't understand is an error, never ignored: an unknown key, a wrong type (`indentation: "4"`), a value out of range, a duplicate key, a missing or newer `version`. The error names the file and, where known, the line. A typo therefore can't quietly leave the defaults in place.
 
@@ -57,6 +57,6 @@ Anything bpmnfmt doesn't understand is an error, never ignored: an unknown key, 
 
 | Type | Purpose |
 |---|---|
-| `ConfigurationFile` | `resolveConfigurationFor(document)`, `findNearestTo(document)` and `readConfigurationFrom(file)`. |
+| `ConfigurationLoader` | `findNearestFileTo(document)` finds the file that applies to a BPMN file, if there is one. `loadFrom(file)` turns a file into a `Configuration`, or refuses it. |
 | `Configuration` | The settings, with `buildWithDefaults()`: the formatter's and the layout's options. |
 | `ConfigurationException` | A file that can't be used: the file, the line if known, and the reason. |

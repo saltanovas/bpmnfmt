@@ -14,7 +14,7 @@ import java.util.Set;
 
 import io.github.saltanovas.bpmnfmt.config.Configuration;
 import io.github.saltanovas.bpmnfmt.config.ConfigurationException;
-import io.github.saltanovas.bpmnfmt.config.ConfigurationFile;
+import io.github.saltanovas.bpmnfmt.config.ConfigurationLoader;
 import io.github.saltanovas.bpmnfmt.format.BpmnFormatException;
 import io.github.saltanovas.bpmnfmt.format.BpmnFormatter;
 import io.github.saltanovas.bpmnfmt.format.FormatResult;
@@ -45,8 +45,8 @@ final class Run {
     private final Inputs inputs;
     private final Main.Streams streams;
     private final Reporter reporter;
-    private final Map<Path, Configuration> configurations = new HashMap<>();
-    private final Set<Path> brokenConfigurations = new HashSet<>();
+    private final Map<Path, Configuration> loadedConfigurations = new HashMap<>();
+    private final Set<Path> brokenConfigurationFiles = new HashSet<>();
     private boolean hasFailed;
     private boolean hasUnformatted;
     private int explained;
@@ -64,18 +64,18 @@ final class Run {
             reporter.error(usage);
             return Main.ERROR;
         }
-        Configuration explicit = null;
+        Configuration explicitConfiguration = null;
         if (inputs.config != null) {
-            explicit = configuration(inputs.config);
-            if (explicit == null) {
+            explicitConfiguration = loadConfigurationOnce(inputs.config);
+            if (explicitConfiguration == null) {
                 return Main.ERROR;
             }
         }
         if (inputs.isStdin) {
-            standardInput(explicit);
+            standardInput(explicitConfiguration);
         } else {
             for (Path file : FileFinder.find(inputs.paths, inputs.include, inputs.exclude)) {
-                file(file, explicit);
+                file(file, explicitConfiguration);
             }
         }
         if (hasFailed) {
@@ -102,11 +102,13 @@ final class Run {
         return null;
     }
 
-    private void standardInput(@Nullable Configuration explicit) {
+    private void standardInput(@Nullable Configuration explicitConfiguration) {
         // Without a location, the document is treated as if it were in the working directory.
         Path location = inputs.stdinFilepath == null ? Path.of("stdin.bpmn") : inputs.stdinFilepath;
         String shown = inputs.stdinFilepath == null ? "<stdin>" : inputs.stdinFilepath.toString();
-        Configuration configuration = explicit == null ? discovered(location) : explicit;
+        Configuration configuration = explicitConfiguration == null
+            ? resolveConfigurationFor(location)
+            : explicitConfiguration;
         if (configuration == null) {
             return;
         }
@@ -130,8 +132,10 @@ final class Run {
         }
     }
 
-    private void file(Path file, @Nullable Configuration explicit) {
-        Configuration configuration = explicit == null ? discovered(file) : explicit;
+    private void file(Path file, @Nullable Configuration explicitConfiguration) {
+        Configuration configuration = explicitConfiguration == null
+            ? resolveConfigurationFor(file)
+            : explicitConfiguration;
         if (configuration == null) {
             return;
         }
@@ -212,34 +216,34 @@ final class Run {
         return null;
     }
 
-    /** The configuration that applies to a document, or {@code null} if it is broken. */
-    private @Nullable Configuration discovered(Path document) {
-        Optional<Path> file = ConfigurationFile.findNearestTo(document);
-        return file.isPresent() ? configuration(file.get()) : Configuration.buildWithDefaults();
+    /** Returns {@code null} if the configuration file that applies is broken. */
+    private @Nullable Configuration resolveConfigurationFor(Path document) {
+        Optional<Path> file = ConfigurationLoader.findNearestFileTo(document);
+        return file.isPresent() ? loadConfigurationOnce(file.get()) : Configuration.buildWithDefaults();
     }
 
-    /** Reads a configuration file once; reports a broken one once and returns {@code null}. */
-    private @Nullable Configuration configuration(Path file) {
+    /** Remembers each file, so a broken one is reported only once. Returns {@code null} for a broken one. */
+    private @Nullable Configuration loadConfigurationOnce(Path file) {
         Path key = file.toAbsolutePath().normalize();
-        if (brokenConfigurations.contains(key)) {
+        if (brokenConfigurationFiles.contains(key)) {
             hasFailed = true;
             return null;
         }
-        Configuration known = configurations.get(key);
-        if (known != null) {
-            return known;
+        Configuration alreadyLoaded = loadedConfigurations.get(key);
+        if (alreadyLoaded != null) {
+            return alreadyLoaded;
         }
         try {
-            Configuration read = ConfigurationFile.readConfigurationFrom(file);
-            configurations.put(key, read);
-            return read;
+            Configuration configuration = ConfigurationLoader.loadFrom(file);
+            loadedConfigurations.put(key, configuration);
+            return configuration;
         } catch (ConfigurationException e) {
-            brokenConfigurations.add(key);
+            brokenConfigurationFiles.add(key);
             hasFailed = true;
             reporter.error(e.getFile().toString(), e.getLine(), OptionalInt.empty(), e.getReason());
             return null;
         } catch (UncheckedIOException e) {
-            brokenConfigurations.add(key);
+            brokenConfigurationFiles.add(key);
             fail(file.toString(), e);
             return null;
         }

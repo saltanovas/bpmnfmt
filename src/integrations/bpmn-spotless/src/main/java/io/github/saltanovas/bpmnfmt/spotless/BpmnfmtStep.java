@@ -15,7 +15,7 @@ import com.diffplug.spotless.FormatterFunc;
 import com.diffplug.spotless.FormatterStep;
 import com.diffplug.spotless.Lint;
 import io.github.saltanovas.bpmnfmt.config.ConfigurationException;
-import io.github.saltanovas.bpmnfmt.config.ConfigurationFile;
+import io.github.saltanovas.bpmnfmt.config.ConfigurationLoader;
 import io.github.saltanovas.bpmnfmt.format.BpmnFormatter;
 import io.github.saltanovas.bpmnfmt.model.BpmnDocument;
 import io.github.saltanovas.bpmnfmt.model.BpmnDocumentException;
@@ -44,31 +44,31 @@ public final class BpmnfmtStep {
     private BpmnfmtStep() {}
 
     /** A step that formats with the settings in this {@code .bpmnfmt.yaml}. */
-    public static FormatterStep create(File configuration) {
-        Objects.requireNonNull(configuration, "configuration");
-        return FormatterStep.create(NAME, State.of(configuration), State::formatter);
+    public static FormatterStep create(File configurationFile) {
+        Objects.requireNonNull(configurationFile, "configurationFile");
+        return FormatterStep.create(NAME, State.of(configurationFile), State::formatter);
     }
 
     /**
      * Everything that decides the result: the bpmnfmt version and the configuration file. Spotless compares states to
      * decide whether files it checked before must be checked again.
      */
-    private record State(String version, FileSignature configuration) implements Serializable {
+    private record State(String version, FileSignature configurationFile) implements Serializable {
         private static final long serialVersionUID = 1L;
 
-        static State of(File configuration) {
+        static State of(File configurationFile) {
             try {
-                return new State(bpmnfmtVersion(), FileSignature.signAsList(configuration));
+                return new State(bpmnfmtVersion(), FileSignature.signAsList(configurationFile));
             } catch (IOException e) {
-                throw new UncheckedIOException("Cannot read " + configuration, e);
+                throw new UncheckedIOException("Cannot read " + configurationFile, e);
             }
         }
 
         FormatterFunc formatter() {
-            File file = configuration.getOnlyFile();
+            File file = configurationFile.getOnlyFile();
             BpmnFormatter formatter;
             try {
-                formatter = new BpmnFormatter(ConfigurationFile.readConfigurationFrom(file.toPath()).format());
+                formatter = new BpmnFormatter(ConfigurationLoader.loadFrom(file.toPath()).format());
             } catch (ConfigurationException e) {
                 throw lint(e.getLine(), Objects.requireNonNull(e.getMessage()));
             }

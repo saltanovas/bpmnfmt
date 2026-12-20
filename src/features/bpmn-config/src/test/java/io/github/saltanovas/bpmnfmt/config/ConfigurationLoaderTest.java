@@ -14,28 +14,28 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-class ConfigurationFileTest {
+class ConfigurationLoaderTest {
     @TempDir
     Path root;
 
     @Test
-    void readsTheIndentation() throws IOException {
-        Path file = write(root, "version: 1\nformat:\n  indentation: 4\n");
+    void loadsTheIndentation() throws IOException {
+        Path file = writeConfigurationFile(root, "version: 1\nformat:\n  indentation: 4\n");
 
-        assertThat(ConfigurationFile.readConfigurationFrom(file).format()).isEqualTo(new FormatOptions(4));
-        assertThat(ConfigurationFile.readConfigurationFrom(file).layout()).isEqualTo(LayoutOptions.defaults());
+        assertThat(ConfigurationLoader.loadFrom(file).format()).isEqualTo(new FormatOptions(4));
+        assertThat(ConfigurationLoader.loadFrom(file).layout()).isEqualTo(LayoutOptions.defaults());
     }
 
     @Test
     void usesDefaultsForWhatTheFileLeavesOut() throws IOException {
-        Path file = write(root, "version: 1\n");
+        Path file = writeConfigurationFile(root, "version: 1\n");
 
-        assertThat(ConfigurationFile.readConfigurationFrom(file)).isEqualTo(Configuration.buildWithDefaults());
+        assertThat(ConfigurationLoader.loadFrom(file)).isEqualTo(Configuration.buildWithDefaults());
     }
 
     @Test
-    void readsTheLayoutSettingsAndKeepsTheDefaultsForTheRest() throws IOException {
-        Path file = write(root, """
+    void loadsTheLayoutSettingsAndKeepsTheDefaultsForTheRest() throws IOException {
+        Path file = writeConfigurationFile(root, """
             version: 1
             layout:
               spacing:
@@ -51,7 +51,7 @@ class ConfigurationFileTest {
             """);
 
         LayoutOptions defaults = LayoutOptions.defaults();
-        assertThat(ConfigurationFile.readConfigurationFrom(file).layout()).isEqualTo(
+        assertThat(ConfigurationLoader.loadFrom(file).layout()).isEqualTo(
             new LayoutOptions(
                 70,
                 defaults.verticalSpacing(),
@@ -82,9 +82,9 @@ class ConfigurationFileTest {
             "duplicate key | 'version: 1\nversion: 1\n' | Duplicate", "not YAML | 'version: [1\n' | ''"}
     )
     void refusesAFileItDoesNotUnderstand(String problem, String yaml, String reason) throws IOException {
-        Path file = write(root, yaml);
+        Path file = writeConfigurationFile(root, yaml);
 
-        assertThatThrownBy(() -> ConfigurationFile.readConfigurationFrom(file)).as(problem)
+        assertThatThrownBy(() -> ConfigurationLoader.loadFrom(file)).as(problem)
             .isInstanceOf(ConfigurationException.class)
             .hasMessageStartingWith(file.toString())
             .hasMessageContaining(reason);
@@ -98,35 +98,32 @@ class ConfigurationFileTest {
             "duplicate key | 'version: 1\nversion: 1\n' | 2"}
     )
     void reportsTheLineOfTheProblem(String problem, String yaml, int line) throws IOException {
-        Path file = write(root, yaml);
+        Path file = writeConfigurationFile(root, yaml);
 
-        assertThatThrownBy(() -> ConfigurationFile.readConfigurationFrom(file)).as(problem)
+        assertThatThrownBy(() -> ConfigurationLoader.loadFrom(file)).as(problem)
             .isInstanceOfSatisfying(ConfigurationException.class, e -> assertThat(e.getLine()).hasValue(line));
     }
 
     @Test
     void findsTheNearestFileAboveTheDocument() throws IOException {
         Files.createDirectory(root.resolve(".git"));
-        Path outer = write(root, "version: 1\n");
-        Path inner = write(Files.createDirectories(root.resolve("a/b")), "version: 1\n");
+        Path outer = writeConfigurationFile(root, "version: 1\n");
+        Path inner = writeConfigurationFile(Files.createDirectories(root.resolve("a/b")), "version: 1\n");
 
-        assertThat(ConfigurationFile.findNearestTo(root.resolve("a/b/c/process.bpmn"))).contains(inner);
-        assertThat(ConfigurationFile.findNearestTo(root.resolve("a/process.bpmn"))).contains(outer);
+        assertThat(ConfigurationLoader.findNearestFileTo(root.resolve("a/b/c/process.bpmn"))).contains(inner);
+        assertThat(ConfigurationLoader.findNearestFileTo(root.resolve("a/process.bpmn"))).contains(outer);
     }
 
     @Test
     void neverLooksOutsideTheRepository() throws IOException {
-        write(root, "version: 1\nformat:\n  indentation: 8\n");
+        writeConfigurationFile(root, "version: 1\nformat:\n  indentation: 8\n");
         Path repository = root.resolve("repo");
         Files.createDirectories(repository.resolve(".git"));
 
-        assertThat(ConfigurationFile.findNearestTo(repository.resolve("process.bpmn"))).isEmpty();
-        assertThat(ConfigurationFile.resolveConfigurationFor(repository.resolve("process.bpmn"))).isEqualTo(
-            Configuration.buildWithDefaults()
-        );
+        assertThat(ConfigurationLoader.findNearestFileTo(repository.resolve("process.bpmn"))).isEmpty();
     }
 
-    private static Path write(Path directory, String yaml) throws IOException {
-        return Files.writeString(directory.resolve(ConfigurationFile.NAME), yaml);
+    private static Path writeConfigurationFile(Path directory, String yaml) throws IOException {
+        return Files.writeString(directory.resolve(ConfigurationLoader.FILE_NAME), yaml);
     }
 }

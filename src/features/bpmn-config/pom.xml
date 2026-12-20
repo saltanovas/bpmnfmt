@@ -13,7 +13,7 @@
 
   <artifactId>bpmn-config</artifactId>
   <name>bpmnfmt configuration</name>
-  <description>Finds, reads and validates .bpmnfmt.yaml configuration files.</description>
+  <description>Finds, loads and validates .bpmnfmt.yaml configuration files.</description>
 
   <dependencies>
     <dependency>
