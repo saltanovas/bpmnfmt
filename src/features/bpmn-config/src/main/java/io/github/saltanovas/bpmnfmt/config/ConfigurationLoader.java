@@ -109,16 +109,9 @@ public final class ConfigurationLoader {
         if (section == null || section.indentation == null) {
             return defaults;
         }
-        int indentation = section.indentation;
-        if (indentation < 0 || indentation > FormatOptions.MAX_INDENT_SIZE) {
-            throw new ConfigurationException(
-                file,
-                -1,
-                "format.indentation must be between 0 and " + FormatOptions.MAX_INDENT_SIZE + ", was " + indentation,
-                null
-            );
-        }
-        return new FormatOptions(indentation);
+        return new FormatOptions(
+            requireBetween(file, "format.indentation", section.indentation, 0, FormatOptions.MAX_INDENT_SIZE)
+        );
     }
 
     private static LayoutOptions resolveLayoutOptionsFrom(Path file, Content.@Nullable LayoutSection section) {
@@ -126,55 +119,59 @@ public final class ConfigurationLoader {
         if (section == null) {
             return defaults;
         }
-        Content.LayoutSection.SpacingSection spacing = section.spacing == null
-            ? new Content.LayoutSection.SpacingSection(null, null)
-            : section.spacing;
-        Content.LayoutSection.ActivitySection activity = section.activity == null
-            ? new Content.LayoutSection.ActivitySection(null, null)
-            : section.activity;
-        Content.LayoutSection.SizeSection gateway = section.gateway == null
-            ? new Content.LayoutSection.SizeSection(null)
-            : section.gateway;
-        Content.LayoutSection.SizeSection event = section.event == null
-            ? new Content.LayoutSection.SizeSection(null)
-            : section.event;
-        Content.LayoutSection.SizeSection grid = section.grid == null
-            ? new Content.LayoutSection.SizeSection(null)
-            : section.grid;
-        Content.LayoutSection.PaddingSection subprocess = section.subprocess == null
-            ? new Content.LayoutSection.PaddingSection(null)
-            : section.subprocess;
+        Optional<Content.LayoutSection.SpacingSection> spacing = Optional.ofNullable(section.spacing);
+        Optional<Content.LayoutSection.ActivitySection> activity = Optional.ofNullable(section.activity);
+        Optional<Content.LayoutSection.SizeSection> gateway = Optional.ofNullable(section.gateway);
+        Optional<Content.LayoutSection.SizeSection> event = Optional.ofNullable(section.event);
+        Optional<Content.LayoutSection.SizeSection> grid = Optional.ofNullable(section.grid);
+        Optional<Content.LayoutSection.PaddingSection> subprocess = Optional.ofNullable(section.subprocess);
         return new LayoutOptions(
-            resolveSpacing(file, "layout.spacing.horizontal", spacing.horizontal, defaults.horizontalSpacing()),
-            resolveSpacing(file, "layout.spacing.vertical", spacing.vertical, defaults.verticalSpacing()),
-            resolveSize(file, "layout.activity.width", activity.width, defaults.activityWidth()),
-            resolveSize(file, "layout.activity.height", activity.height, defaults.activityHeight()),
-            resolveSize(file, "layout.gateway.size", gateway.size, defaults.gatewaySize()),
-            resolveSize(file, "layout.event.size", event.size, defaults.eventSize()),
-            resolveNumber(file, "layout.grid.size", grid.size, defaults.gridSize(), 1, LayoutOptions.MAX_GRID),
-            resolveSpacing(file, "layout.subprocess.padding", subprocess.padding, defaults.subprocessPadding())
+            requireSpacing(
+                file,
+                "layout.spacing.horizontal",
+                spacing.map(gap -> gap.horizontal).orElse(defaults.horizontalSpacing())
+            ),
+            requireSpacing(
+                file,
+                "layout.spacing.vertical",
+                spacing.map(gap -> gap.vertical).orElse(defaults.verticalSpacing())
+            ),
+            requireSize(
+                file,
+                "layout.activity.width",
+                activity.map(shape -> shape.width).orElse(defaults.activityWidth())
+            ),
+            requireSize(
+                file,
+                "layout.activity.height",
+                activity.map(shape -> shape.height).orElse(defaults.activityHeight())
+            ),
+            requireSize(file, "layout.gateway.size", gateway.map(shape -> shape.size).orElse(defaults.gatewaySize())),
+            requireSize(file, "layout.event.size", event.map(shape -> shape.size).orElse(defaults.eventSize())),
+            requireBetween(
+                file,
+                "layout.grid.size",
+                grid.map(cell -> cell.size).orElse(defaults.gridSize()),
+                1,
+                LayoutOptions.MAX_GRID
+            ),
+            requireSpacing(
+                file,
+                "layout.subprocess.padding",
+                subprocess.map(frame -> frame.padding).orElse(defaults.subprocessPadding())
+            )
         );
     }
 
-    private static int resolveSpacing(Path file, String key, @Nullable Integer value, int defaultValue) {
-        return resolveNumber(file, key, value, defaultValue, 0, LayoutOptions.MAX_SPACING);
+    private static int requireSpacing(Path file, String key, int value) {
+        return requireBetween(file, key, value, 0, LayoutOptions.MAX_SPACING);
     }
 
-    private static int resolveSize(Path file, String key, @Nullable Integer value, int defaultValue) {
-        return resolveNumber(file, key, value, defaultValue, 1, LayoutOptions.MAX_SIZE);
+    private static int requireSize(Path file, String key, int value) {
+        return requireBetween(file, key, value, 1, LayoutOptions.MAX_SIZE);
     }
 
-    private static int resolveNumber(
-        Path file,
-        String key,
-        @Nullable Integer value,
-        int defaultValue,
-        int min,
-        int max
-    ) {
-        if (value == null) {
-            return defaultValue;
-        }
+    private static int requireBetween(Path file, String key, int value, int min, int max) {
         if (value < min || value > max) {
             throw new ConfigurationException(
                 file,
