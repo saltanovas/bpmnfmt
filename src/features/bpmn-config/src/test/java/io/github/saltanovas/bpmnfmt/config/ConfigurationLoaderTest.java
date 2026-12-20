@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class ConfigurationLoaderTest {
     @TempDir
@@ -29,6 +30,17 @@ class ConfigurationLoaderTest {
     @Test
     void usesDefaultsForWhatTheFileLeavesOut() throws IOException {
         Path file = writeConfigurationFile(root, "version: 1\n");
+
+        assertThat(ConfigurationLoader.loadFrom(file)).isEqualTo(Configuration.buildWithDefaults());
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {"format:", "format:\n  indentation:", "layout:", "layout: {}", "layout:\n  spacing:",
+            "layout:\n  spacing:\n    horizontal:", "layout:\n  gateway: {}"}
+    )
+    void usesDefaultsForKeysWithoutAValue(String yaml) throws IOException {
+        Path file = writeConfigurationFile(root, "version: 1\n" + yaml + "\n");
 
         assertThat(ConfigurationLoader.loadFrom(file)).isEqualTo(Configuration.buildWithDefaults());
     }

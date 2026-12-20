@@ -8,6 +8,9 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.annotation.Nulls;
 import io.github.saltanovas.bpmnfmt.format.FormatOptions;
 import io.github.saltanovas.bpmnfmt.layout.LayoutOptions;
 import org.jspecify.annotations.Nullable;
@@ -99,67 +102,27 @@ public final class ConfigurationLoader {
             );
         }
         return new Configuration(
-            resolveFormatOptionsFrom(file, content.format),
-            resolveLayoutOptionsFrom(file, content.layout)
+            buildFormatOptionsFrom(file, content.format),
+            content.layout == null ? LayoutOptions.defaults() : buildLayoutOptionsFrom(file, content.layout)
         );
     }
 
-    private static FormatOptions resolveFormatOptionsFrom(Path file, Content.@Nullable FormatSection section) {
-        FormatOptions defaults = FormatOptions.defaults();
-        if (section == null || section.indentation == null) {
-            return defaults;
-        }
+    private static FormatOptions buildFormatOptionsFrom(Path file, Content.FormatSection format) {
         return new FormatOptions(
-            requireBetween(file, "format.indentation", section.indentation, 0, FormatOptions.MAX_INDENT_SIZE)
+            requireBetween(file, "format.indentation", format.indentation, 0, FormatOptions.MAX_INDENT_SIZE)
         );
     }
 
-    private static LayoutOptions resolveLayoutOptionsFrom(Path file, Content.@Nullable LayoutSection section) {
-        LayoutOptions defaults = LayoutOptions.defaults();
-        if (section == null) {
-            return defaults;
-        }
-        Optional<Content.LayoutSection.SpacingSection> spacing = Optional.ofNullable(section.spacing);
-        Optional<Content.LayoutSection.ActivitySection> activity = Optional.ofNullable(section.activity);
-        Optional<Content.LayoutSection.SizeSection> gateway = Optional.ofNullable(section.gateway);
-        Optional<Content.LayoutSection.SizeSection> event = Optional.ofNullable(section.event);
-        Optional<Content.LayoutSection.SizeSection> grid = Optional.ofNullable(section.grid);
-        Optional<Content.LayoutSection.PaddingSection> subprocess = Optional.ofNullable(section.subprocess);
+    private static LayoutOptions buildLayoutOptionsFrom(Path file, Content.LayoutSection layout) {
         return new LayoutOptions(
-            requireSpacing(
-                file,
-                "layout.spacing.horizontal",
-                spacing.map(gap -> gap.horizontal).orElse(defaults.horizontalSpacing())
-            ),
-            requireSpacing(
-                file,
-                "layout.spacing.vertical",
-                spacing.map(gap -> gap.vertical).orElse(defaults.verticalSpacing())
-            ),
-            requireSize(
-                file,
-                "layout.activity.width",
-                activity.map(shape -> shape.width).orElse(defaults.activityWidth())
-            ),
-            requireSize(
-                file,
-                "layout.activity.height",
-                activity.map(shape -> shape.height).orElse(defaults.activityHeight())
-            ),
-            requireSize(file, "layout.gateway.size", gateway.map(shape -> shape.size).orElse(defaults.gatewaySize())),
-            requireSize(file, "layout.event.size", event.map(shape -> shape.size).orElse(defaults.eventSize())),
-            requireBetween(
-                file,
-                "layout.grid.size",
-                grid.map(cell -> cell.size).orElse(defaults.gridSize()),
-                1,
-                LayoutOptions.MAX_GRID
-            ),
-            requireSpacing(
-                file,
-                "layout.subprocess.padding",
-                subprocess.map(frame -> frame.padding).orElse(defaults.subprocessPadding())
-            )
+            requireSpacing(file, "layout.spacing.horizontal", layout.spacing.horizontal),
+            requireSpacing(file, "layout.spacing.vertical", layout.spacing.vertical),
+            requireSize(file, "layout.activity.width", layout.activity.width),
+            requireSize(file, "layout.activity.height", layout.activity.height),
+            requireSize(file, "layout.gateway.size", layout.gateway.size),
+            requireSize(file, "layout.event.size", layout.event.size),
+            requireBetween(file, "layout.grid.size", layout.grid.size, 1, LayoutOptions.MAX_GRID),
+            requireSpacing(file, "layout.subprocess.padding", layout.subprocess.padding)
         );
     }
 
@@ -223,38 +186,75 @@ public final class ConfigurationLoader {
         return e.getOriginalMessage();
     }
 
-    /** The file as written. Every key is optional here and checked after reading. */
+    /**
+     * The file, with a default for every key it leaves out. For a missing section, {@code AS_EMPTY} makes Jackson
+     * create one without values, and its constructor fills in the defaults.
+     */
     private record Content(
         @Nullable Integer version,
-        @Nullable FormatSection format,
+        @JsonSetter(nulls = Nulls.AS_EMPTY) FormatSection format,
         @Nullable LayoutSection layout
     ) {
-        private record FormatSection(
-            @Nullable Integer indentation
-        ) {}
+        private record FormatSection(Integer indentation) {
+            @JsonCreator
+            private FormatSection {
+                indentation = Objects.requireNonNullElse(indentation, FormatOptions.defaults().indentSize());
+            }
+        }
 
         private record LayoutSection(
-            @Nullable SpacingSection spacing,
-            @Nullable ActivitySection activity,
-            @Nullable SizeSection gateway,
-            @Nullable SizeSection event,
-            @Nullable SizeSection grid,
-            @Nullable PaddingSection subprocess
+            @JsonSetter(nulls = Nulls.AS_EMPTY) SpacingSection spacing,
+            @JsonSetter(nulls = Nulls.AS_EMPTY) ActivitySection activity,
+            @JsonSetter(nulls = Nulls.AS_EMPTY) GatewaySection gateway,
+            @JsonSetter(nulls = Nulls.AS_EMPTY) EventSection event,
+            @JsonSetter(nulls = Nulls.AS_EMPTY) GridSection grid,
+            @JsonSetter(nulls = Nulls.AS_EMPTY) SubprocessSection subprocess
         ) {
-            private record SpacingSection(
-                @Nullable Integer horizontal,
-                @Nullable Integer vertical
-            ) {}
-            private record ActivitySection(
-                @Nullable Integer width,
-                @Nullable Integer height
-            ) {}
-            private record SizeSection(
-                @Nullable Integer size
-            ) {}
-            private record PaddingSection(
-                @Nullable Integer padding
-            ) {}
+            private static final LayoutOptions DEFAULTS = LayoutOptions.defaults();
+
+            private record SpacingSection(Integer horizontal, Integer vertical) {
+                @JsonCreator
+                private SpacingSection {
+                    horizontal = Objects.requireNonNullElse(horizontal, DEFAULTS.horizontalSpacing());
+                    vertical = Objects.requireNonNullElse(vertical, DEFAULTS.verticalSpacing());
+                }
+            }
+
+            private record ActivitySection(Integer width, Integer height) {
+                @JsonCreator
+                private ActivitySection {
+                    width = Objects.requireNonNullElse(width, DEFAULTS.activityWidth());
+                    height = Objects.requireNonNullElse(height, DEFAULTS.activityHeight());
+                }
+            }
+
+            private record GatewaySection(Integer size) {
+                @JsonCreator
+                private GatewaySection {
+                    size = Objects.requireNonNullElse(size, DEFAULTS.gatewaySize());
+                }
+            }
+
+            private record EventSection(Integer size) {
+                @JsonCreator
+                private EventSection {
+                    size = Objects.requireNonNullElse(size, DEFAULTS.eventSize());
+                }
+            }
+
+            private record GridSection(Integer size) {
+                @JsonCreator
+                private GridSection {
+                    size = Objects.requireNonNullElse(size, DEFAULTS.gridSize());
+                }
+            }
+
+            private record SubprocessSection(Integer padding) {
+                @JsonCreator
+                private SubprocessSection {
+                    padding = Objects.requireNonNullElse(padding, DEFAULTS.subprocessPadding());
+                }
+            }
         }
     }
 }
