@@ -30,16 +30,14 @@ final class ConfigurationParser {
         .build();
 
     private final Path file;
+    private final Content content;
 
-    private ConfigurationParser(Path file) {
+    private ConfigurationParser(Path file, Content content) {
         this.file = file;
+        this.content = content;
     }
 
     static Configuration parse(Path file, String yaml) {
-        return new ConfigurationParser(file).parseConfiguration(yaml);
-    }
-
-    private Configuration parseConfiguration(String yaml) {
         if (yaml.isBlank()) {
             throw new ConfigurationException(file, "the file is empty");
         }
@@ -55,122 +53,133 @@ final class ConfigurationParser {
             throw new ConfigurationException(file, "the file is empty");
         }
 
+        return new ConfigurationParser(file, content).buildConfiguration();
+    }
+
+    private Configuration buildConfiguration() {
+        validateVersion();
+        return new Configuration(resolveFormatOptions(), resolveLayoutOptions());
+    }
+
+    private void validateVersion() {
         if (content.version() == null) {
             throw new ConfigurationException(file, "\"version: " + SUPPORTED_VERSION + "\" is missing");
         }
         if (content.version() != SUPPORTED_VERSION) {
             throw new ConfigurationException(file, "version " + content.version() + " is not supported");
         }
-
-        return new Configuration(
-            resolveFormatOptions(content.format()),
-            resolveLayoutOptions(content.layout())
-        );
     }
 
-    private FormatOptions resolveFormatOptions(Content.@Nullable FormatSection section) {
-        return new FormatOptions(resolve(NumericProperty.INDENTATION, section, f -> f.indentation()));
+    private FormatOptions resolveFormatOptions() {
+        return new FormatOptions(resolve(NumericProperty.INDENTATION));
     }
 
-    private LayoutOptions resolveLayoutOptions(Content.@Nullable LayoutSection section) {
-        if (section == null) {
-            return Configuration.defaults().layout();
-        }
+    private LayoutOptions resolveLayoutOptions() {
         return new LayoutOptions(
-            resolve(NumericProperty.HORIZONTAL_SPACING, section.spacing(), s -> s.horizontal()),
-            resolve(NumericProperty.VERTICAL_SPACING, section.spacing(), s -> s.vertical()),
-            resolve(NumericProperty.ACTIVITY_WIDTH, section.activity(), a -> a.width()),
-            resolve(NumericProperty.ACTIVITY_HEIGHT, section.activity(), a -> a.height()),
-            resolve(NumericProperty.GATEWAY_SIZE, section.gateway(), g -> g.size()),
-            resolve(NumericProperty.EVENT_SIZE, section.event(), e -> e.size()),
-            resolve(NumericProperty.GRID_SIZE, section.grid(), g -> g.size()),
-            resolve(NumericProperty.SUBPROCESS_PADDING, section.subprocess(), s -> s.padding())
+            resolve(NumericProperty.HORIZONTAL_SPACING),
+            resolve(NumericProperty.VERTICAL_SPACING),
+            resolve(NumericProperty.ACTIVITY_WIDTH),
+            resolve(NumericProperty.ACTIVITY_HEIGHT),
+            resolve(NumericProperty.GATEWAY_SIZE),
+            resolve(NumericProperty.EVENT_SIZE),
+            resolve(NumericProperty.GRID_SIZE),
+            resolve(NumericProperty.SUBPROCESS_PADDING)
         );
     }
 
-    private <T> int resolve(
-        NumericProperty property,
-        @Nullable T section,
-        Function<T, @Nullable Integer> accessor
-    ) {
-        Integer value = section == null ? null : accessor.apply(section);
-        int resolved = Objects.requireNonNullElse(value, property.defaultValue);
-        if (resolved < property.min || resolved > property.max) {
+    private int resolve(NumericProperty property) {
+        int resolved = Objects.requireNonNullElse(property.accessor().apply(content), property.defaultValue());
+        if (resolved < property.min() || resolved > property.max()) {
             throw new ConfigurationException(
                 file,
-                property.key + " must be between " + property.min + " and " + property.max + ", was " + resolved
+                property.key() + " must be between " + property.min() + " and " + property.max() + ", was " + resolved
             );
         }
         return resolved;
     }
 
-    private enum NumericProperty {
-        INDENTATION(
+    private static <T, R> @Nullable R readProperty(@Nullable T section, Function<T, @Nullable R> accessor) {
+        return section == null ? null : accessor.apply(section);
+    }
+
+    private record NumericProperty(
+        String key,
+        int defaultValue,
+        int min,
+        int max,
+        Function<Content, @Nullable Integer> accessor
+    ) {
+        private static final NumericProperty INDENTATION = new NumericProperty(
             "format.indentation",
             Configuration.defaults().format().indentSize(),
             FormatOptions.MIN_INDENT_SIZE,
-            FormatOptions.MAX_INDENT_SIZE
-        ),
-        HORIZONTAL_SPACING(
+            FormatOptions.MAX_INDENT_SIZE,
+            content -> readProperty(content.format(), f -> f.indentation())
+        );
+
+        private static final NumericProperty HORIZONTAL_SPACING = new NumericProperty(
             "layout.spacing.horizontal",
             Configuration.defaults().layout().horizontalSpacing(),
             LayoutOptions.MIN_SPACING,
-            LayoutOptions.MAX_SPACING
-        ),
-        VERTICAL_SPACING(
+            LayoutOptions.MAX_SPACING,
+            content -> readProperty(content.layout(), l -> readProperty(l.spacing(), s -> s.horizontal()))
+        );
+
+        private static final NumericProperty VERTICAL_SPACING = new NumericProperty(
             "layout.spacing.vertical",
             Configuration.defaults().layout().verticalSpacing(),
             LayoutOptions.MIN_SPACING,
-            LayoutOptions.MAX_SPACING
-        ),
-        ACTIVITY_WIDTH(
+            LayoutOptions.MAX_SPACING,
+            content -> readProperty(content.layout(), l -> readProperty(l.spacing(), s -> s.vertical()))
+        );
+
+        private static final NumericProperty ACTIVITY_WIDTH = new NumericProperty(
             "layout.activity.width",
             Configuration.defaults().layout().activityWidth(),
             LayoutOptions.MIN_SIZE,
-            LayoutOptions.MAX_SIZE
-        ),
-        ACTIVITY_HEIGHT(
+            LayoutOptions.MAX_SIZE,
+            content -> readProperty(content.layout(), l -> readProperty(l.activity(), a -> a.width()))
+        );
+
+        private static final NumericProperty ACTIVITY_HEIGHT = new NumericProperty(
             "layout.activity.height",
             Configuration.defaults().layout().activityHeight(),
             LayoutOptions.MIN_SIZE,
-            LayoutOptions.MAX_SIZE
-        ),
-        GATEWAY_SIZE(
+            LayoutOptions.MAX_SIZE,
+            content -> readProperty(content.layout(), l -> readProperty(l.activity(), a -> a.height()))
+        );
+
+        private static final NumericProperty GATEWAY_SIZE = new NumericProperty(
             "layout.gateway.size",
             Configuration.defaults().layout().gatewaySize(),
             LayoutOptions.MIN_SIZE,
-            LayoutOptions.MAX_SIZE
-        ),
-        EVENT_SIZE(
+            LayoutOptions.MAX_SIZE,
+            content -> readProperty(content.layout(), l -> readProperty(l.gateway(), g -> g.size()))
+        );
+
+        private static final NumericProperty EVENT_SIZE = new NumericProperty(
             "layout.event.size",
             Configuration.defaults().layout().eventSize(),
             LayoutOptions.MIN_SIZE,
-            LayoutOptions.MAX_SIZE
-        ),
-        GRID_SIZE(
+            LayoutOptions.MAX_SIZE,
+            content -> readProperty(content.layout(), l -> readProperty(l.event(), e -> e.size()))
+        );
+
+        private static final NumericProperty GRID_SIZE = new NumericProperty(
             "layout.grid.size",
             Configuration.defaults().layout().gridSize(),
             LayoutOptions.MIN_GRID,
-            LayoutOptions.MAX_GRID
-        ),
-        SUBPROCESS_PADDING(
+            LayoutOptions.MAX_GRID,
+            content -> readProperty(content.layout(), l -> readProperty(l.grid(), g -> g.size()))
+        );
+
+        private static final NumericProperty SUBPROCESS_PADDING = new NumericProperty(
             "layout.subprocess.padding",
             Configuration.defaults().layout().subprocessPadding(),
             LayoutOptions.MIN_SPACING,
-            LayoutOptions.MAX_SPACING
+            LayoutOptions.MAX_SPACING,
+            content -> readProperty(content.layout(), l -> readProperty(l.subprocess(), s -> s.padding()))
         );
-
-        private final String key;
-        private final int defaultValue;
-        private final int min;
-        private final int max;
-
-        NumericProperty(String key, int defaultValue, int min, int max) {
-            this.key = key;
-            this.defaultValue = defaultValue;
-            this.min = min;
-            this.max = max;
-        }
     }
 
     private record Content(
