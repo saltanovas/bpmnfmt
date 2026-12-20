@@ -8,11 +8,13 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import io.github.saltanovas.bpmnfmt.format.FormatOptions;
 import io.github.saltanovas.bpmnfmt.layout.LayoutOptions;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonParser;
+import tools.jackson.core.JsonPointer;
+import tools.jackson.core.JsonToken;
 import tools.jackson.core.StreamReadFeature;
 import tools.jackson.core.TokenStreamLocation;
 import tools.jackson.databind.DeserializationFeature;
@@ -22,7 +24,7 @@ import tools.jackson.databind.exc.UnrecognizedPropertyException;
 import tools.jackson.dataformat.yaml.YAMLMapper;
 
 /**
- * Finds and loads {@code .bpmnfmt.yaml}.
+ * Finds and loads {@value #FILE_NAME}.
  *
  * <p>
  * The file applies to the BPMN documents in its directory and below. The search for it starts in the document's
@@ -35,8 +37,7 @@ import tools.jackson.dataformat.yaml.YAMLMapper;
  */
 public final class ConfigurationLoader {
     public static final String FILE_NAME = ".bpmnfmt.yaml";
-
-    public static final int SUPPORTED_VERSION = 1;
+    private static final int SUPPORTED_VERSION = 1;
 
     private static final YAMLMapper MAPPER = YAMLMapper.builder()
         .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
@@ -47,19 +48,21 @@ public final class ConfigurationLoader {
 
     private ConfigurationLoader() {}
 
-    /** Stops searching at the root of the document's Git repository. */
-    public static Optional<Path> findNearestFileTo(Path document) {
-        Path directory = document.toAbsolutePath().normalize().getParent();
-        while (directory != null) {
+    public static Optional<Path> findNearestConfigurationFileFor(Path document) {
+        for (
+            Path directory = document.toAbsolutePath().normalize().getParent();
+            directory != null;
+            directory = directory.getParent()
+        ) {
             Path candidate = directory.resolve(FILE_NAME);
             if (Files.isRegularFile(candidate)) {
                 return Optional.of(candidate);
             }
             if (Files.exists(directory.resolve(".git"))) {
-                return Optional.empty();
+                break;
             }
-            directory = directory.getParent();
         }
+
         return Optional.empty();
     }
 
@@ -78,7 +81,11 @@ public final class ConfigurationLoader {
             content = MAPPER.readValue(yaml, Content.class);
         } catch (JacksonException e) {
             TokenStreamLocation location = e.getLocation();
-            throw new ConfigurationException(file, location == null ? -1 : location.getLineNr(), buildReasonFrom(e), e);
+            int line = location == null ? -1 : location.getLineNr();
+            if (line < 1 && e instanceof UnrecognizedPropertyException unknown) {
+                line = findUnknownPropertyLine(yaml, unknown);
+            }
+            throw new ConfigurationException(file, line, buildReasonFrom(e), e);
         }
         if (content.version == null) {
             throw new ConfigurationException(file, -1, "\"version: " + SUPPORTED_VERSION + "\" is missing", null);
@@ -97,7 +104,7 @@ public final class ConfigurationLoader {
         );
     }
 
-    private static FormatOptions resolveFormatOptionsFrom(Path file, @Nullable FormatSection section) {
+    private static FormatOptions resolveFormatOptionsFrom(Path file, Content.@Nullable FormatSection section) {
         FormatOptions defaults = FormatOptions.defaults();
         if (section == null || section.indentation == null) {
             return defaults;
@@ -114,17 +121,29 @@ public final class ConfigurationLoader {
         return new FormatOptions(indentation);
     }
 
-    private static LayoutOptions resolveLayoutOptionsFrom(Path file, @Nullable LayoutSection section) {
+    private static LayoutOptions resolveLayoutOptionsFrom(Path file, Content.@Nullable LayoutSection section) {
         LayoutOptions defaults = LayoutOptions.defaults();
         if (section == null) {
             return defaults;
         }
-        SpacingSection spacing = section.spacing == null ? new SpacingSection() : section.spacing;
-        ActivitySection activity = section.activity == null ? new ActivitySection() : section.activity;
-        SizeSection gateway = section.gateway == null ? new SizeSection() : section.gateway;
-        SizeSection event = section.event == null ? new SizeSection() : section.event;
-        SizeSection grid = section.grid == null ? new SizeSection() : section.grid;
-        PaddingSection subprocess = section.subprocess == null ? new PaddingSection() : section.subprocess;
+        Content.LayoutSection.SpacingSection spacing = section.spacing == null
+            ? new Content.LayoutSection.SpacingSection(null, null)
+            : section.spacing;
+        Content.LayoutSection.ActivitySection activity = section.activity == null
+            ? new Content.LayoutSection.ActivitySection(null, null)
+            : section.activity;
+        Content.LayoutSection.SizeSection gateway = section.gateway == null
+            ? new Content.LayoutSection.SizeSection(null)
+            : section.gateway;
+        Content.LayoutSection.SizeSection event = section.event == null
+            ? new Content.LayoutSection.SizeSection(null)
+            : section.event;
+        Content.LayoutSection.SizeSection grid = section.grid == null
+            ? new Content.LayoutSection.SizeSection(null)
+            : section.grid;
+        Content.LayoutSection.PaddingSection subprocess = section.subprocess == null
+            ? new Content.LayoutSection.PaddingSection(null)
+            : section.subprocess;
         return new LayoutOptions(
             resolveSpacing(file, "layout.spacing.horizontal", spacing.horizontal, defaults.horizontalSpacing()),
             resolveSpacing(file, "layout.spacing.vertical", spacing.vertical, defaults.verticalSpacing()),
@@ -167,6 +186,25 @@ public final class ConfigurationLoader {
         return value;
     }
 
+    /** Jackson loses the line of an unknown key when it fills a record, so this looks the key up again. */
+    private static int findUnknownPropertyLine(String yaml, UnrecognizedPropertyException e) {
+        JsonPointer path = JsonPointer.empty();
+        for (JacksonException.Reference reference : e.getPath()) {
+            path = path.appendProperty(reference.getPropertyName());
+        }
+        try (JsonParser parser = MAPPER.createParser(yaml)) {
+            while (parser.nextToken() != null) {
+                if (
+                    parser.currentToken() == JsonToken.PROPERTY_NAME
+                    && path.equals(parser.streamReadContext().pathAsPointer())
+                ) {
+                    return parser.currentTokenLocation().getLineNr();
+                }
+            }
+        }
+        throw new IllegalStateException("No key " + path + " in the file that contains it", e);
+    }
+
     /** Jackson's own messages mention Java types, so this one uses the keys from the user's file. */
     private static String buildReasonFrom(JacksonException e) {
         String key = e.getPath()
@@ -188,60 +226,38 @@ public final class ConfigurationLoader {
         return e.getOriginalMessage();
     }
 
-    /**
-     * The file as written; every key is optional here and checked after reading. Plain fields rather than records, so
-     * that Jackson reports the line of an unknown key.
-     */
-    private static final class Content {
-        @JsonProperty
-        private @Nullable Integer version;
-        @JsonProperty
-        private @Nullable FormatSection format;
-        @JsonProperty
-        private @Nullable LayoutSection layout;
-    }
+    /** The file as written. Every key is optional here and checked after reading. */
+    private record Content(
+        @Nullable Integer version,
+        @Nullable FormatSection format,
+        @Nullable LayoutSection layout
+    ) {
+        private record FormatSection(
+            @Nullable Integer indentation
+        ) {}
 
-    private static final class FormatSection {
-        @JsonProperty
-        private @Nullable Integer indentation;
-    }
-
-    private static final class LayoutSection {
-        @JsonProperty
-        private @Nullable SpacingSection spacing;
-        @JsonProperty
-        private @Nullable ActivitySection activity;
-        @JsonProperty
-        private @Nullable SizeSection gateway;
-        @JsonProperty
-        private @Nullable SizeSection event;
-        @JsonProperty
-        private @Nullable SizeSection grid;
-        @JsonProperty
-        private @Nullable PaddingSection subprocess;
-    }
-
-    private static final class PaddingSection {
-        @JsonProperty
-        private @Nullable Integer padding;
-    }
-
-    private static final class SpacingSection {
-        @JsonProperty
-        private @Nullable Integer horizontal;
-        @JsonProperty
-        private @Nullable Integer vertical;
-    }
-
-    private static final class ActivitySection {
-        @JsonProperty
-        private @Nullable Integer width;
-        @JsonProperty
-        private @Nullable Integer height;
-    }
-
-    private static final class SizeSection {
-        @JsonProperty
-        private @Nullable Integer size;
+        private record LayoutSection(
+            @Nullable SpacingSection spacing,
+            @Nullable ActivitySection activity,
+            @Nullable SizeSection gateway,
+            @Nullable SizeSection event,
+            @Nullable SizeSection grid,
+            @Nullable PaddingSection subprocess
+        ) {
+            private record SpacingSection(
+                @Nullable Integer horizontal,
+                @Nullable Integer vertical
+            ) {}
+            private record ActivitySection(
+                @Nullable Integer width,
+                @Nullable Integer height
+            ) {}
+            private record SizeSection(
+                @Nullable Integer size
+            ) {}
+            private record PaddingSection(
+                @Nullable Integer padding
+            ) {}
+        }
     }
 }

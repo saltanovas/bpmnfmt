@@ -218,7 +218,7 @@ final class Run {
 
     /** Returns {@code null} if the configuration file that applies is broken. */
     private @Nullable Configuration resolveConfigurationFor(Path document) {
-        Optional<Path> file = ConfigurationLoader.findNearestFileTo(document);
+        Optional<Path> file = ConfigurationLoader.findNearestConfigurationFileFor(document);
         return file.isPresent() ? loadConfigurationOnce(file.get()) : Configuration.buildWithDefaults();
     }
 

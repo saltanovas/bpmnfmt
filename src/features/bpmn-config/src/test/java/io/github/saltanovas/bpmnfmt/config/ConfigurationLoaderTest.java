@@ -95,7 +95,20 @@ class ConfigurationLoaderTest {
         delimiter = '|',
         value = {"unknown key | 'version: 1\nformat:\n  indent: 4\n' | 3",
             "wrong type | 'version: 1\nformat:\n  indentation: four\n' | 3",
-            "duplicate key | 'version: 1\nversion: 1\n' | 2"}
+            "duplicate key | 'version: 1\nversion: 1\n' | 2",
+            "unknown section | 'version: 1\n\nlint: {}\n' | 3",
+            "nested key | 'version: 1\nlayout:\n  spacing:\n    vertical: 3\n    horizontl: 5\n' | 5",
+            "same name twice | 'version: 1\nlayout:\n  grid:\n    size: 5\nsize: 4\nformat: {}\n' | 5",
+            "slash in key | 'version: 1\nformat:\n  a/b: 4\n' | 3",
+            "tilde in key | 'version: 1\nformat:\n  a~1b: 4\n' | 3",
+            "empty key | 'version: 1\nformat:\n  \"\": 4\n' | 3",
+            "number as key | 'version: 1\nformat:\n  5: 4\n' | 3",
+            "null as key | 'version: 1\nformat:\n  ~: 4\n' | 3",
+            "quoted key | 'version: 1\nformat:\n  \"in dent\": 4\n' | 3",
+            "section as value | 'version: 1\nformat:\n  x:\n    indent: 4\n' | 3",
+            "two unknown keys | 'version: 1\nformat:\n  one: 4\n  two: 4\n' | 3",
+            "broken YAML below | 'version: 1\nformat:\n  indent: 4\nlayout: [\n' | 3",
+            "Windows line endings | 'version: 1\r\nformat:\r\n  indent: 4\r\n' | 3"}
     )
     void reportsTheLineOfTheProblem(String problem, String yaml, int line) throws IOException {
         Path file = writeConfigurationFile(root, yaml);
@@ -110,8 +123,10 @@ class ConfigurationLoaderTest {
         Path outer = writeConfigurationFile(root, "version: 1\n");
         Path inner = writeConfigurationFile(Files.createDirectories(root.resolve("a/b")), "version: 1\n");
 
-        assertThat(ConfigurationLoader.findNearestFileTo(root.resolve("a/b/c/process.bpmn"))).contains(inner);
-        assertThat(ConfigurationLoader.findNearestFileTo(root.resolve("a/process.bpmn"))).contains(outer);
+        assertThat(ConfigurationLoader.findNearestConfigurationFileFor(root.resolve("a/b/c/process.bpmn"))).contains(
+            inner
+        );
+        assertThat(ConfigurationLoader.findNearestConfigurationFileFor(root.resolve("a/process.bpmn"))).contains(outer);
     }
 
     @Test
@@ -120,7 +135,7 @@ class ConfigurationLoaderTest {
         Path repository = root.resolve("repo");
         Files.createDirectories(repository.resolve(".git"));
 
-        assertThat(ConfigurationLoader.findNearestFileTo(repository.resolve("process.bpmn"))).isEmpty();
+        assertThat(ConfigurationLoader.findNearestConfigurationFileFor(repository.resolve("process.bpmn"))).isEmpty();
     }
 
     private static Path writeConfigurationFile(Path directory, String yaml) throws IOException {

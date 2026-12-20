@@ -57,6 +57,6 @@ Anything bpmnfmt doesn't understand is an error, never ignored: an unknown key, 
 
 | Type | Purpose |
 |---|---|
-| `ConfigurationLoader` | `findNearestFileTo(document)` finds the file that applies to a BPMN file, if there is one. `loadFrom(file)` turns a file into a `Configuration`, or refuses it. |
+| `ConfigurationLoader` | `findNearestConfigurationFileFor(document)` finds the file that applies to a BPMN file, if there is one. `loadFrom(file)` turns a file into a `Configuration`, or refuses it. |
 | `Configuration` | The settings, with `buildWithDefaults()`: the formatter's and the layout's options. |
 | `ConfigurationException` | A file that can't be used: the file, the line if known, and the reason. |
