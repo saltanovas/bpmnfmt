@@ -24,14 +24,17 @@ public record LayoutOptions(
 ) {
     public static final int MIN_SPACING = 0;
     public static final int MAX_SPACING = 1000;
+
     public static final int MIN_SIZE = 1;
     public static final int MAX_SIZE = 1000;
+
     public static final int MIN_GRID = 1;
     public static final int MAX_GRID = 100;
 
     /**
-     * Rejects spacing and padding outside {@link #MIN_SPACING} to {@link #MAX_SPACING}, sizes outside {@link #MIN_SIZE}
-     * to {@link #MAX_SIZE} and a grid outside {@link #MIN_GRID} to {@link #MAX_GRID}.
+     * Rejects spacing and padding outside {@link #MIN_SPACING} to {@link #MAX_SPACING},
+     * sizes outside {@link #MIN_SIZE} to {@link #MAX_SIZE},
+     * and a grid outside {@link #MIN_GRID} to {@link #MAX_GRID}.
      */
     public LayoutOptions {
         spacing("horizontalSpacing", horizontalSpacing);

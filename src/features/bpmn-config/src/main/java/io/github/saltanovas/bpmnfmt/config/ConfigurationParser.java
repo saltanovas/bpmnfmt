@@ -4,9 +4,10 @@ import java.nio.file.Path;
 import java.util.Objects;
 import java.util.function.Function;
 
+import org.jspecify.annotations.Nullable;
+
 import io.github.saltanovas.bpmnfmt.format.FormatOptions;
 import io.github.saltanovas.bpmnfmt.layout.LayoutOptions;
-import org.jspecify.annotations.Nullable;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.StreamReadFeature;
 import tools.jackson.databind.DeserializationFeature;
@@ -14,11 +15,11 @@ import tools.jackson.databind.MapperFeature;
 import tools.jackson.dataformat.yaml.YAMLMapper;
 
 /**
- * Turns the text of a configuration file into a {@link Configuration}.
+ * Turns the text of a configuration file into a valid {@link Configuration}.
  *
  * <p>
- * Parsing is strict: an unknown key, a wrong type, a missing or unsupported {@code version} or an out-of-range value is
- * an error that names the file and, where known, the line.
+ * Parsing is strict: an unknown key, a wrong type, a missing or unsupported {@code version} or an out-of-range value
+ * is an error that names the file and, where known, the line.
  */
 final class ConfigurationParser {
     private static final int SUPPORTED_VERSION = 1;
@@ -57,33 +58,27 @@ final class ConfigurationParser {
     }
 
     private Configuration buildConfiguration() {
-        validateVersion();
-        return new Configuration(resolveFormatOptions(), resolveLayoutOptions());
-    }
-
-    private void validateVersion() {
         if (content.version() == null) {
             throw new ConfigurationException(file, "\"version: " + SUPPORTED_VERSION + "\" is missing");
         }
         if (content.version() != SUPPORTED_VERSION) {
             throw new ConfigurationException(file, "version " + content.version() + " is not supported");
         }
-    }
 
-    private FormatOptions resolveFormatOptions() {
-        return new FormatOptions(resolve(NumericProperty.INDENTATION));
-    }
-
-    private LayoutOptions resolveLayoutOptions() {
-        return new LayoutOptions(
-            resolve(NumericProperty.HORIZONTAL_SPACING),
-            resolve(NumericProperty.VERTICAL_SPACING),
-            resolve(NumericProperty.ACTIVITY_WIDTH),
-            resolve(NumericProperty.ACTIVITY_HEIGHT),
-            resolve(NumericProperty.GATEWAY_SIZE),
-            resolve(NumericProperty.EVENT_SIZE),
-            resolve(NumericProperty.GRID_SIZE),
-            resolve(NumericProperty.SUBPROCESS_PADDING)
+        return new Configuration(
+            new FormatOptions(
+                resolve(NumericProperty.INDENTATION)
+            ),
+            new LayoutOptions(
+                resolve(NumericProperty.HORIZONTAL_SPACING),
+                resolve(NumericProperty.VERTICAL_SPACING),
+                resolve(NumericProperty.ACTIVITY_WIDTH),
+                resolve(NumericProperty.ACTIVITY_HEIGHT),
+                resolve(NumericProperty.GATEWAY_SIZE),
+                resolve(NumericProperty.EVENT_SIZE),
+                resolve(NumericProperty.GRID_SIZE),
+                resolve(NumericProperty.SUBPROCESS_PADDING)
+            )
         );
     }
 
@@ -96,10 +91,6 @@ final class ConfigurationParser {
             );
         }
         return resolved;
-    }
-
-    private static <T, R> @Nullable R readProperty(@Nullable T section, Function<T, @Nullable R> accessor) {
-        return section == null ? null : accessor.apply(section);
     }
 
     private record NumericProperty(
@@ -180,6 +171,10 @@ final class ConfigurationParser {
             LayoutOptions.MAX_SPACING,
             content -> readProperty(content.layout(), l -> readProperty(l.subprocess(), s -> s.padding()))
         );
+
+        private static <T, R> @Nullable R readProperty(@Nullable T section, Function<T, @Nullable R> accessor) {
+            return section == null ? null : accessor.apply(section);
+        }
     }
 
     private record Content(
